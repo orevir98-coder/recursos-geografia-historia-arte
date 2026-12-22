@@ -2,7 +2,8 @@
   "use strict";
 
   const CLAVE_VISTA = "recursos_cpr_vista_editorial_v1";
-  const RESPALDO_IMAGEN = "./assets/img/hero-cartografia.webp";
+  const VERSION_ASSETS = "20261222b";
+  const RESPALDO_IMAGEN = "./assets/img/hero-cartografia.webp?v=" + VERSION_ASSETS;
 
   const ORDEN_DISCIPLINAS = [
     "Geografía",
@@ -409,7 +410,33 @@
     if (pendiente && pendiente.dataUrl) {
       return pendiente.dataUrl;
     }
+    if (ruta === "./assets/img/hero-cartografia.webp") {
+      return ruta + "?v=" + VERSION_ASSETS;
+    }
     return ruta;
+  }
+
+  function renderizarCreditoPortada(credito) {
+    elHeroCredito.textContent = "";
+    const limpio = String(credito || "")
+      .replace(/^(Cartografía|Fotografía):\s*/i, "")
+      .trim();
+    if (!limpio) return;
+    elHeroCredito.appendChild(document.createTextNode("Cartografía: "));
+    const marca = "Typus Orbis Terrarum";
+    const idx = limpio.indexOf(marca);
+    if (idx >= 0) {
+      if (idx > 0) {
+        elHeroCredito.appendChild(document.createTextNode(limpio.slice(0, idx)));
+      }
+      elHeroCredito.appendChild(crearEl("em", "", marca));
+      const resto = limpio.slice(idx + marca.length);
+      if (resto) {
+        elHeroCredito.appendChild(document.createTextNode(resto));
+      }
+    } else {
+      elHeroCredito.appendChild(document.createTextNode(limpio));
+    }
   }
 
   function renderizarPortada() {
@@ -422,10 +449,10 @@
       elHeroImagen.dataset.fallbackAplicado = "";
       elHeroImagen.style.visibility = "";
       elHeroImagen.src = obtenerSrcImagen(meta.imagen_cabecera);
-      elHeroImagen.alt = meta.titulo || "Fotografía editorial de cabecera";
+      elHeroImagen.alt = meta.titulo || "Mapamundi Typus Orbis Terrarum de Abraham Ortelius (1570)";
     }
     elHeroImagen.style.objectPosition = encuadreValido(meta.encuadre_cabecera);
-    elHeroCredito.textContent = meta.credito_cabecera ? "Fotografía: " + meta.credito_cabecera : "";
+    renderizarCreditoPortada(meta.credito_cabecera);
 
     elHeroEnlaces.innerHTML = "";
     (meta.enlaces_institucionales || []).forEach((item, idx) => {
@@ -438,13 +465,6 @@
     });
 
     elPieActualizacion.textContent = "Última actualización: " + (meta.actualizado || "—");
-  }
-
-  function sincronizarNavSuperior() {
-    document.querySelectorAll("[data-nav-disciplina]").forEach((btn) => {
-      const disc = btn.getAttribute("data-nav-disciplina");
-      btn.setAttribute("aria-current", String(disc === estado.filtroDisciplina));
-    });
   }
 
   function actualizarBotonesVista() {
@@ -539,7 +559,7 @@
 
     elSelectTipo.value = estado.filtroTipo;
     elSelectOrden.value = estado.orden;
-    elBtnLimpiarBusqueda.hidden = !estado.consulta;
+    elBtnLimpiarBusqueda.hidden = estado.consulta.length === 0;
     elBtnLimpiarFiltros.hidden = !(
       estado.filtroDisciplina !== "todas" ||
       estado.filtroCategoria !== "todas" ||
@@ -551,7 +571,6 @@
 
     actualizarBotonesVista();
     sincronizarDesplegableFiltros(false);
-    sincronizarNavSuperior();
     sincronizarUrl();
   }
 
@@ -1229,18 +1248,17 @@
   });
 
   // Listeners de interfaz pública
-  document.querySelectorAll("[data-nav-disciplina]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      estado.filtroDisciplina = btn.getAttribute("data-nav-disciplina");
-      estado.filtroCategoria = "todas";
-      renderizarTodo();
+  const elNavCatalogo = document.getElementById("nav-catalogo");
+  if (elNavCatalogo) {
+    elNavCatalogo.addEventListener("click", (e) => {
+      e.preventDefault();
       desplazarAlCatalogo();
     });
-  });
+  }
 
   elInputBuscar.addEventListener("input", (e) => {
     estado.consulta = e.target.value;
-    elBtnLimpiarBusqueda.hidden = !estado.consulta;
+    elBtnLimpiarBusqueda.hidden = estado.consulta.length === 0;
     renderizarFiltros();
     renderizarCatalogo();
   });
@@ -1717,6 +1735,7 @@
       }
       estado.datos = data;
       leerParametrosUrl();
+      elBtnLimpiarBusqueda.hidden = estado.consulta.length === 0;
       elEstadoCarga.hidden = true;
       renderizarTodo();
       sincronizarDesplegableFiltros(true);
