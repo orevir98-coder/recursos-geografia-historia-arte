@@ -3,216 +3,281 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Recursos de Geografía, Historia y Arte · CPR Región de Murcia</title>
-  <meta name="description" content="Portal interactivo y editable de recursos digitales de Geografía, Historia, Historia del Arte, Mundo actual, utilidades digitales e inteligencia artificial para el curso del CPR Región de Murcia.">
+  <title>Recursos de Geografía, Historia e Historia del Arte</title>
+  <meta name="description" content="Portal docente de Geografía, Historia, Historia del Arte y humanidades digitales para el curso del Centro de Profesores y Recursos de la Región de Murcia.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/estilos.css">
 </head>
 <body>
-  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+  <a class="skip-link" href="#catalogo">Saltar al catálogo de recursos</a>
 
-  <header class="cabecera" id="cabecera">
-    <div class="cabecera-inner">
-      <div class="cabecera-marca">
-        <a href="#inicio" class="marca-enlace" id="enlace-inicio">
-          <span class="marca-icono" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"/>
-              <path d="M3 12h18"/>
-              <path d="M12 3a14 14 0 0 1 0 18"/>
-              <path d="M12 3a14 14 0 0 0 0 18"/>
-            </svg>
-          </span>
-          <span class="marca-titulo">Recursos de Geografía, Historia y Arte</span>
-          <span class="marca-titulo-corto" aria-hidden="true">Recursos CPR</span>
-        </a>
-        <span class="marca-sub" id="estado-guardado" aria-live="polite">CPR Región de Murcia</span>
+  <!-- Barra fija de administración (visible solo con sesión activa) -->
+  <div class="barra-admin" id="barra-admin" hidden role="region" aria-label="Herramientas de administración del catálogo">
+    <div class="barra-admin-inner">
+      <div class="barra-admin-estado">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="9" rx="1.5"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+        <span id="admin-estado-texto">Modo edición activo</span>
       </div>
-      <nav class="cabecera-acciones" aria-label="Acciones del portal">
-        <button type="button" class="btn-cabecera-secundario" id="btn-imprimir" title="Imprimir o guardar como PDF en DIN A4">Imprimir DIN A4</button>
-        <button type="button" class="btn-cabecera-primario" id="btn-modo-editar" aria-pressed="false">Editar catálogo</button>
+      <div class="barra-admin-acciones">
+        <button type="button" class="btn-admin" id="btn-admin-anadir">Añadir recurso</button>
+        <button type="button" class="btn-admin" id="btn-admin-categorias">Gestionar categorías</button>
+        <button type="button" class="btn-admin" id="btn-admin-exportar">Exportar copia JSON</button>
+        <button type="button" class="btn-admin btn-admin-publicar" id="btn-admin-publicar">Publicar cambios en GitHub</button>
+        <button type="button" class="btn-admin btn-admin-salir" id="btn-admin-cerrar-sesion">Cerrar sesión de edición</button>
+      </div>
+    </div>
+    <p class="barra-admin-progreso" id="admin-progreso" hidden aria-live="polite"></p>
+  </div>
+
+  <!-- Navegación editorial superior -->
+  <header class="cabecera-superior">
+    <div class="cabecera-superior-inner">
+      <a href="#inicio" class="cabecera-marca">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12h18"/>
+          <path d="M12 3a13.5 13.5 0 0 1 0 18"/>
+          <path d="M12 3a13.5 13.5 0 0 0 0 18"/>
+        </svg>
+        <span>Recursos de Geografía, Historia e Historia del Arte</span>
+      </a>
+      <nav class="cabecera-nav" aria-label="Disciplinas principales">
+        <button type="button" class="nav-enlace" data-nav-disciplina="Geografía">Geografía</button>
+        <button type="button" class="nav-enlace" data-nav-disciplina="Historia">Historia</button>
+        <button type="button" class="nav-enlace" data-nav-disciplina="Historia del Arte">Historia del Arte</button>
+        <button type="button" class="nav-enlace" data-nav-disciplina="todas">Todo el catálogo</button>
       </nav>
     </div>
   </header>
 
-  <div class="barra-editor" id="barra-editor" hidden aria-label="Herramientas de edición del catálogo">
-    <div class="barra-editor-inner">
-      <p class="barra-editor-info" id="barra-editor-info">Modo de edición activo: los cambios se guardan en este navegador. Exporta <code>datos.js</code> o JSON para conservar una copia definitiva.</p>
-      <div class="barra-editor-controles">
-        <button type="button" class="btn-editor" id="btn-nuevo-recurso">Añadir recurso</button>
-        <button type="button" class="btn-editor" id="btn-nueva-coleccion">Nueva colección</button>
-        <button type="button" class="btn-editor" id="btn-exportar-js">Exportar datos.js</button>
-        <button type="button" class="btn-editor" id="btn-exportar-json">Exportar JSON</button>
-        <label class="btn-editor btn-editor-label" for="input-importar-json">Importar JSON</label>
-        <input type="file" id="input-importar-json" accept="application/json,.json" hidden>
-        <button type="button" class="btn-editor btn-editor-peligro" id="btn-restaurar">Restaurar original</button>
-      </div>
-    </div>
-  </div>
+  <!-- Cabecera editorial a ancho completo con fotografía histórica/cartográfica real -->
+  <section class="hero-editorial" id="inicio" aria-labelledby="titulo-principal">
+    <img id="hero-imagen" class="hero-imagen" src="./assets/img/hero-cartografia.webp" alt="Cartografía histórica panorámica" fetchpriority="high">
+    <div class="hero-velo" aria-hidden="true"></div>
+    <div class="hero-contenido">
+      <h1 id="titulo-principal" class="hero-titulo">Recursos de Geografía, Historia e Historia del Arte</h1>
+      <p id="hero-subtitulo" class="hero-subtitulo"></p>
 
-  <section class="portada-banda" id="inicio" aria-labelledby="titulo-principal">
-    <div class="portada-inner">
-      <div class="portada-texto">
-        <h1 id="titulo-principal" class="titulo-principal">Recursos de Geografía, Historia y Arte</h1>
-        <p class="portada-descripcion" id="portada-subtitulo"></p>
-        <div class="portada-meta">
-          <p class="portada-autor" id="portada-autor"></p>
-          <p class="portada-enlaces" id="portada-enlaces"></p>
-        </div>
-      </div>
-      <dl class="metricas-panel" aria-label="Resumen del portal">
-        <div class="metrica">
-          <dt>Áreas temáticas</dt>
-          <dd id="metrica-secciones">0</dd>
-        </div>
-        <div class="metrica">
-          <dt>Colecciones</dt>
-          <dd id="metrica-colecciones">0</dd>
-        </div>
-        <div class="metrica">
-          <dt>Recursos</dt>
-          <dd id="metrica-recursos">0</dd>
-        </div>
-        <div class="metrica">
-          <dt>Documentos locales</dt>
-          <dd id="metrica-locales">0</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="areas-banda" aria-label="Acceso rápido por áreas temáticas">
-    <div class="areas-inner">
-      <div class="areas-grid" id="areas-grid"></div>
-    </div>
-  </section>
-
-  <div class="layout">
-    <aside class="indice-lateral" aria-label="Índice de áreas y colecciones">
-      <div class="indice-cabecera-movil">
-        <button type="button" class="btn-toggle-indice" id="btn-toggle-indice" aria-expanded="false" aria-controls="indice-contenido">
-          Índice de colecciones
+      <div class="hero-buscador">
+        <label for="input-buscar" class="sr-only">Buscar recursos por título, descripción o etiquetas</label>
+        <span class="hero-buscador-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+        </span>
+        <input
+          type="search"
+          id="input-buscar"
+          class="hero-input"
+          placeholder="Buscar por título o etiqueta…"
+          autocomplete="off"
+        >
+        <button type="button" class="hero-limpiar-busqueda" id="btn-limpiar-busqueda" hidden aria-label="Borrar búsqueda">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
         </button>
       </div>
-      <div class="indice-contenido" id="indice-contenido">
-        <nav class="indice-nav" id="indice-nav" aria-label="Filtrar por área o colección"></nav>
+
+      <div class="hero-meta">
+        <p id="hero-autor" class="hero-autor"></p>
+        <p id="hero-enlaces" class="hero-enlaces"></p>
       </div>
-    </aside>
+    </div>
+    <p id="hero-credito" class="hero-credito"></p>
+  </section>
 
-    <main class="contenido" id="contenido-principal" tabindex="-1">
-      <section class="controles-busqueda" aria-label="Búsqueda y filtrado">
-        <div class="busqueda-fila-principal">
-          <div class="busqueda-grupo">
-            <label for="input-buscar" class="sr-only">Buscar recursos por título, descripción, dominio o colección</label>
-            <span class="busqueda-icono" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="7"/>
-                <path d="m20 20-3.5-3.5"/>
-              </svg>
-            </span>
-            <input
-              type="search"
-              id="input-buscar"
-              class="input-buscar"
-              placeholder="Buscar por título, tema o dominio…"
-              autocomplete="off"
-            >
+  <!-- Barra combinable de filtros editoriales -->
+  <section class="barra-filtros" aria-label="Filtros del catálogo">
+    <div class="barra-filtros-inner">
+      <div class="filtros-disciplinas" id="filtros-disciplinas" role="group" aria-label="Filtrar por disciplina"></div>
+      <div class="filtros-secundarios">
+        <div class="filtro-par">
+          <label for="select-categoria" class="filtro-label">Categoría</label>
+          <select id="select-categoria" class="filtro-select">
+            <option value="todas">Todas las categorías</option>
+          </select>
+        </div>
+        <div class="filtro-par">
+          <label for="select-tipo" class="filtro-label">Tipo</label>
+          <select id="select-tipo" class="filtro-select">
+            <option value="todos">Todos los tipos</option>
+            <option value="Enlace web">Enlace web</option>
+            <option value="Vídeo o canal">Vídeo o canal</option>
+            <option value="Documento PDF">Documento PDF</option>
+            <option value="Recurso interactivo">Recurso interactivo</option>
+            <option value="Imagen">Imagen</option>
+          </select>
+        </div>
+        <button type="button" class="btn-limpiar-filtros" id="btn-limpiar-filtros" hidden>Restablecer filtros</button>
+        <p class="contador-resultados" id="contador-resultados" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo principal -->
+  <main class="catalogo-contenedor" id="catalogo" tabindex="-1">
+    <div id="estado-carga" class="estado-mensaje" role="status" aria-live="polite">Cargando catálogo de recursos…</div>
+    <div id="listado-catalogo" class="listado-catalogo"></div>
+  </main>
+
+  <!-- Pie de página editorial -->
+  <footer class="pie-editorial">
+    <div class="pie-inner">
+      <div class="pie-info">
+        <p class="pie-titulo">Recursos de Geografía, Historia e Historia del Arte</p>
+        <p class="pie-nota">Portal docente para el Centro de Profesores y Recursos de la Región de Murcia. Datos almacenados en <code>./data/recursos.json</code> y fotografías verificadas en dominio público y licencias abiertas.</p>
+        <p class="pie-actualizacion" id="pie-actualizacion"></p>
+      </div>
+      <div class="pie-acciones">
+        <button type="button" class="btn-pie" id="btn-imprimir">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9V3h12v6"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="7"/>
+          </svg>
+          <span>Imprimir en DIN A4</span>
+        </button>
+        <button type="button" class="btn-pie btn-pie-admin" id="btn-abrir-admin">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="9" rx="1.5"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+          <span>Administrar catálogo</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: acceso de administración con token de GitHub -->
+  <dialog class="modal" id="modal-admin" aria-labelledby="modal-admin-titulo">
+    <form class="modal-form" id="form-admin">
+      <div class="modal-cabecera">
+        <h2 id="modal-admin-titulo" class="modal-titulo">Administrar catálogo</h2>
+        <button type="button" class="btn-cerrar" data-cerrar-modal="modal-admin" aria-label="Cerrar ventana">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-cuerpo">
+        <p class="modal-intro">Introduce un GitHub Fine-Grained Personal Access Token con permiso de lectura y escritura sobre <em>Contents</em> en este repositorio. El token se guarda únicamente en el almacenamiento local de tu navegador.</p>
+        <div class="campo-grid-2">
+          <div class="campo-form">
+            <label for="gh-owner">Usuario de GitHub</label>
+            <input type="text" id="gh-owner" required value="orevir98-coder" autocomplete="off">
           </div>
-
-          <div class="conmutador-vista" role="group" aria-label="Modo de visualización">
-            <button type="button" class="btn-vista" id="btn-vista-tarjetas" data-vista="tarjetas" aria-pressed="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="8" height="8" rx="1"/>
-                <rect x="13" y="3" width="8" height="8" rx="1"/>
-                <rect x="3" y="13" width="8" height="8" rx="1"/>
-                <rect x="13" y="13" width="8" height="8" rx="1"/>
-              </svg>
-              <span>Tarjetas</span>
-            </button>
-            <button type="button" class="btn-vista" id="btn-vista-lista" data-vista="lista" aria-pressed="false">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 6h13M8 12h13M8 18h13"/>
-                <path d="M3 6h.01M3 12h.01M3 18h.01"/>
-              </svg>
-              <span>Lista</span>
-            </button>
+          <div class="campo-form">
+            <label for="gh-branch">Rama</label>
+            <input type="text" id="gh-branch" required value="main" autocomplete="off">
           </div>
         </div>
-
-        <div class="filtros-fila-secundaria">
-          <div class="filtros-grupo">
-            <div class="campo-filtro">
-              <label for="select-tipo" class="filtro-etiqueta">Tipo</label>
-              <select id="select-tipo" class="select-filtro">
-                <option value="todos">Todos los tipos</option>
-                <option value="web">Enlace web</option>
-                <option value="video">Vídeo o canal</option>
-                <option value="pdf">Documento PDF</option>
-                <option value="interactivo">Interactivo</option>
-                <option value="imagen">Imagen</option>
-              </select>
-            </div>
-            <div class="campo-filtro">
-              <label for="select-vista" class="filtro-etiqueta">Mostrar</label>
-              <select id="select-vista" class="select-filtro">
-                <option value="todos">Todo el catálogo</option>
-                <option value="con-descripcion">Con descripción</option>
-                <option value="locales">Archivos locales</option>
-              </select>
-            </div>
-            <button type="button" class="btn-limpiar" id="btn-limpiar-filtros" hidden>Limpiar filtros</button>
-          </div>
-          <p class="resultado-estado" id="resultado-estado" aria-live="polite"></p>
+        <div class="campo-form">
+          <label for="gh-repo">Repositorio</label>
+          <input type="text" id="gh-repo" required value="recursos-geografia-historia-arte" autocomplete="off">
         </div>
-      </section>
+        <div class="campo-form">
+          <label for="gh-token">Token personal de GitHub</label>
+          <input type="password" id="gh-token" required placeholder="github_pat_..." autocomplete="off">
+        </div>
+        <p class="modal-error" id="admin-error" hidden role="alert"></p>
+      </div>
+      <div class="modal-pie">
+        <button type="button" class="btn-secundario" id="btn-modal-cerrar-sesion" hidden>Cerrar sesión de edición</button>
+        <button type="button" class="btn-secundario" data-cerrar-modal="modal-admin">Cancelar</button>
+        <button type="submit" class="btn-primario" id="btn-conectar-gh">Activar edición</button>
+      </div>
+    </form>
+  </dialog>
 
-      <div id="listado-colecciones" class="listado-colecciones"></div>
-
-      <footer class="pie-editorial">
-        <p>Portal estático editable de recursos didácticos. Todos los contenidos se gestionan desde <code>js/datos.js</code> o mediante el modo «Editar catálogo».</p>
-        <p id="pie-actualizacion"></p>
-      </footer>
-    </main>
-  </div>
-
-  <!-- Diálogo para añadir o editar recurso -->
-  <dialog class="modal" id="modal-recurso" aria-labelledby="modal-recurso-titulo">
-    <form class="modal-form" id="form-recurso" method="dialog">
+  <!-- Modal: añadir o editar recurso -->
+  <dialog class="modal modal-ancho" id="modal-recurso" aria-labelledby="modal-recurso-titulo">
+    <form class="modal-form" id="form-recurso">
       <div class="modal-cabecera">
         <h2 id="modal-recurso-titulo" class="modal-titulo">Añadir recurso</h2>
-        <button type="button" class="btn-cerrar" data-cerrar-modal="modal-recurso" aria-label="Cerrar ventana">×</button>
+        <button type="button" class="btn-cerrar" data-cerrar-modal="modal-recurso" aria-label="Cerrar ventana">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
       </div>
       <div class="modal-cuerpo">
         <input type="hidden" id="rec-id">
-        <input type="hidden" id="rec-col-origen">
-        <div class="campo-form">
-          <label for="rec-coleccion">Colección</label>
-          <select id="rec-coleccion" required></select>
-        </div>
         <div class="campo-form">
           <label for="rec-titulo">Título</label>
-          <input type="text" id="rec-titulo" required placeholder="Ej.: Portal del Instituto Geográfico Nacional">
+          <input type="text" id="rec-titulo" required placeholder="Ej.: Instituto Geográfico Nacional">
         </div>
         <div class="campo-form">
-          <label for="rec-url">Enlace (URL o ruta relativa en archivos/)</label>
-          <input type="text" id="rec-url" required placeholder="https://... o archivos/documento.pdf">
+          <label for="rec-url">Enlace del recurso (URL o ruta relativa)</label>
+          <input type="text" id="rec-url" required placeholder="https://... o ./archivos/documento.pdf">
+        </div>
+        <div class="campo-grid-2">
+          <div class="campo-form">
+            <label for="rec-disciplina">Disciplina</label>
+            <select id="rec-disciplina" required></select>
+          </div>
+          <div class="campo-form">
+            <label for="rec-categoria">Categoría</label>
+            <input type="text" id="rec-categoria" list="datalist-categorias" required placeholder="Selecciona o escribe una categoría">
+            <datalist id="datalist-categorias"></datalist>
+          </div>
+        </div>
+        <div class="campo-grid-2">
+          <div class="campo-form">
+            <label for="rec-nivel">Nivel educativo</label>
+            <select id="rec-nivel">
+              <option value="Secundaria y Bachillerato">Secundaria y Bachillerato</option>
+              <option value="2.º de Bachillerato">2.º de Bachillerato</option>
+              <option value="Profesorado">Profesorado</option>
+              <option value="Profesorado y alumnado">Profesorado y alumnado</option>
+              <option value="Todos los niveles">Todos los niveles</option>
+            </select>
+          </div>
+          <div class="campo-form">
+            <label for="rec-tipo">Tipo de recurso</label>
+            <select id="rec-tipo">
+              <option value="Enlace web">Enlace web</option>
+              <option value="Vídeo o canal">Vídeo o canal</option>
+              <option value="Documento PDF">Documento PDF</option>
+              <option value="Recurso interactivo">Recurso interactivo</option>
+              <option value="Imagen">Imagen</option>
+            </select>
+          </div>
         </div>
         <div class="campo-form">
-          <label for="rec-tipo">Tipo de recurso</label>
-          <select id="rec-tipo">
-            <option value="web">Enlace web</option>
-            <option value="video">Vídeo o canal de YouTube</option>
-            <option value="pdf">Documento PDF</option>
-            <option value="interactivo">Recurso interactivo</option>
-            <option value="imagen">Imagen</option>
-          </select>
+          <label for="rec-descripcion">Descripción</label>
+          <textarea id="rec-descripcion" rows="3" placeholder="Síntesis concisa del recurso y su uso didáctico."></textarea>
         </div>
         <div class="campo-form">
-          <label for="rec-descripcion">Descripción o nota docente (opcional)</label>
-          <textarea id="rec-descripcion" rows="4" placeholder="Breve descripción de utilidad para el aula o contenido destacado."></textarea>
+          <label for="rec-etiquetas">Etiquetas (separadas por comas)</label>
+          <input type="text" id="rec-etiquetas" placeholder="Cartografía, datos oficiales, patrimonio">
         </div>
+
+        <fieldset class="grupo-imagen-form">
+          <legend>Fotografía del recurso</legend>
+          <div class="campo-form">
+            <label for="rec-imagen-archivo">Subir imagen desde macOS o iPad (se convierte a WebP, máx. 1200 px)</label>
+            <input type="file" id="rec-imagen-archivo" accept="image/*">
+            <p class="campo-ayuda" id="rec-imagen-estado"></p>
+          </div>
+          <div class="campo-form">
+            <label for="rec-imagen-url">O indicar ruta relativa o URL directa de imagen</label>
+            <input type="text" id="rec-imagen-url" placeholder="./assets/img/...">
+          </div>
+          <div class="campo-form">
+            <label for="rec-credito-imagen">Crédito y licencia de la fotografía</label>
+            <input type="text" id="rec-credito-imagen" placeholder="Autoría · licencia · procedencia">
+          </div>
+          <div class="preview-imagen-form" id="rec-imagen-preview-wrap" hidden>
+            <img id="rec-imagen-preview" src="" alt="Vista previa de la fotografía seleccionada">
+          </div>
+        </fieldset>
       </div>
       <div class="modal-pie">
         <button type="button" class="btn-secundario" data-cerrar-modal="modal-recurso">Cancelar</button>
@@ -221,55 +286,58 @@
     </form>
   </dialog>
 
-  <!-- Diálogo para añadir o editar colección -->
-  <dialog class="modal" id="modal-coleccion" aria-labelledby="modal-coleccion-titulo">
-    <form class="modal-form" id="form-coleccion" method="dialog">
-      <div class="modal-cabecera">
-        <h2 id="modal-coleccion-titulo" class="modal-titulo">Nueva colección</h2>
-        <button type="button" class="btn-cerrar" data-cerrar-modal="modal-coleccion" aria-label="Cerrar ventana">×</button>
-      </div>
-      <div class="modal-cuerpo">
-        <input type="hidden" id="col-id">
-        <div class="campo-form">
-          <label for="col-seccion">Área temática</label>
-          <input type="text" id="col-seccion" list="lista-secciones" required placeholder="Ej.: Historia, Geografía, Mundo actual">
-          <datalist id="lista-secciones"></datalist>
-        </div>
-        <div class="campo-form">
-          <label for="col-titulo">Título de la colección</label>
-          <input type="text" id="col-titulo" required placeholder="Ej.: Cartografía histórica">
-        </div>
-        <div class="campo-form">
-          <label for="col-descripcion">Descripción breve (opcional)</label>
-          <textarea id="col-descripcion" rows="3" placeholder="Explicación del conjunto de recursos."></textarea>
-        </div>
-      </div>
-      <div class="modal-pie">
-        <button type="button" class="btn-secundario" data-cerrar-modal="modal-coleccion">Cancelar</button>
-        <button type="submit" class="btn-primario">Guardar colección</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Visor ampliado (lightbox) para imágenes locales -->
-  <dialog class="modal modal-lightbox" id="modal-lightbox" aria-labelledby="lightbox-titulo">
+  <!-- Modal: gestionar categorías -->
+  <dialog class="modal modal-ancho" id="modal-categorias" aria-labelledby="modal-categorias-titulo">
     <div class="modal-cabecera">
-      <h2 id="lightbox-titulo" class="modal-titulo">Vista ampliada</h2>
-      <button type="button" class="btn-cerrar" data-cerrar-modal="modal-lightbox" aria-label="Cerrar imagen">×</button>
+      <h2 id="modal-categorias-titulo" class="modal-titulo">Gestionar categorías</h2>
+      <button type="button" class="btn-cerrar" data-cerrar-modal="modal-categorias" aria-label="Cerrar ventana">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
     </div>
-    <div class="lightbox-cuerpo">
-      <img id="lightbox-img" src="" alt="">
-      <p id="lightbox-pie" class="lightbox-pie"></p>
+    <div class="modal-cuerpo">
+      <form class="form-nueva-cat" id="form-categoria">
+        <input type="hidden" id="cat-id-edit">
+        <div class="campo-grid-2">
+          <div class="campo-form">
+            <label for="cat-nombre">Nombre de la categoría</label>
+            <input type="text" id="cat-nombre" required placeholder="Ej.: Cartografía histórica">
+          </div>
+          <div class="campo-form">
+            <label for="cat-disciplina">Disciplina</label>
+            <select id="cat-disciplina" required></select>
+          </div>
+        </div>
+        <div class="campo-form">
+          <label for="cat-descripcion">Descripción breve</label>
+          <input type="text" id="cat-descripcion" placeholder="Descripción editorial de la categoría.">
+        </div>
+        <div class="campo-grid-2">
+          <div class="campo-form">
+            <label for="cat-imagen">Ruta de imagen (opcional)</label>
+            <input type="text" id="cat-imagen" placeholder="./assets/img/...">
+          </div>
+          <div class="campo-form">
+            <label for="cat-credito">Crédito de imagen (opcional)</label>
+            <input type="text" id="cat-credito" placeholder="Autoría · licencia">
+          </div>
+        </div>
+        <div class="form-nueva-cat-acciones">
+          <button type="button" class="btn-secundario" id="btn-cancelar-edit-cat" hidden>Cancelar edición</button>
+          <button type="submit" class="btn-primario" id="btn-guardar-cat">Añadir categoría</button>
+        </div>
+      </form>
+      <ul class="lista-gestion-categorias" id="lista-gestion-categorias"></ul>
     </div>
     <div class="modal-pie">
-      <a id="lightbox-enlace" class="btn-secundario" href="#" target="_blank" rel="noopener noreferrer">Abrir archivo original</a>
-      <button type="button" class="btn-primario" data-cerrar-modal="modal-lightbox">Cerrar</button>
+      <button type="button" class="btn-primario" data-cerrar-modal="modal-categorias">Cerrar</button>
     </div>
   </dialog>
 
   <div class="aviso-toast" id="aviso-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/datos.js"></script>
-  <script src="js/app.js"></script>
+  <script src="./js/github-api.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>

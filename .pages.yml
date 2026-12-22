@@ -1,0 +1,179 @@
+media:
+  - name: imagenes
+    label: Imágenes del portal
+    input: assets/img
+    output: ./assets/img
+    categories: [image]
+    extensions: [webp, jpg, jpeg, png]
+    rename: safe
+
+content:
+  - name: catalogo
+    label: Catálogo de recursos
+    type: file
+    path: data/recursos.json
+    format: json
+    fields:
+      - name: meta
+        label: Información editorial
+        type: object
+        fields:
+          - name: titulo
+            label: Título del portal
+            type: string
+            required: true
+          - name: subtitulo
+            label: Subtítulo
+            type: text
+          - name: autor
+            label: Autoría
+            type: string
+          - name: actualizado
+            label: Fecha de actualización
+            type: string
+          - name: imagen_cabecera
+            label: Fotografía de cabecera
+            type: image
+            options:
+              media: imagenes
+          - name: credito_cabecera
+            label: Crédito de la fotografía de cabecera
+            type: string
+          - name: enlaces_institucionales
+            label: Enlaces institucionales
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{etiqueta}"
+            fields:
+              - name: etiqueta
+                label: Etiqueta
+                type: string
+                required: true
+              - name: url
+                label: Enlace
+                type: string
+                required: true
+
+      - name: categorias
+        label: Categorías
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{disciplina} · {nombre}"
+        fields:
+          - name: id
+            label: Identificador
+            type: string
+            required: true
+          - name: nombre
+            label: Nombre de la categoría
+            type: string
+            required: true
+          - name: disciplina
+            label: Disciplina
+            type: select
+            required: true
+            options:
+              values:
+                - Geografía
+                - Historia
+                - Historia del Arte
+                - Mundo actual
+                - Repositorios de recursos
+                - Creación y curación de contenido
+                - Utilidades digitales
+                - Inteligencia artificial
+          - name: descripcion
+            label: Descripción
+            type: text
+          - name: imagen
+            label: Imagen representativa
+            type: image
+            options:
+              media: imagenes
+          - name: credito_imagen
+            label: Crédito y licencia de la imagen
+            type: string
+
+      - name: recursos
+        label: Recursos
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{titulo} ({disciplina})"
+        fields:
+          - name: id
+            label: Identificador
+            type: string
+            required: true
+          - name: titulo
+            label: Título del recurso
+            type: string
+            required: true
+          - name: url
+            label: Enlace o ruta relativa
+            type: string
+            required: true
+          - name: descripcion
+            label: Descripción
+            type: text
+          - name: disciplina
+            label: Disciplina
+            type: select
+            required: true
+            options:
+              values:
+                - Geografía
+                - Historia
+                - Historia del Arte
+                - Mundo actual
+                - Repositorios de recursos
+                - Creación y curación de contenido
+                - Utilidades digitales
+                - Inteligencia artificial
+          - name: categoria
+            label: Categoría
+            type: string
+            required: true
+          - name: nivel
+            label: Nivel educativo
+            type: select
+            options:
+              values:
+                - Secundaria y Bachillerato
+                - 2.º de Bachillerato
+                - Profesorado
+                - Profesorado y alumnado
+                - Todos los niveles
+          - name: tipo
+            label: Tipo de recurso
+            type: select
+            options:
+              values:
+                - Enlace web
+                - Vídeo o canal
+                - Documento PDF
+                - Recurso interactivo
+                - Imagen
+          - name: etiquetas
+            label: Etiquetas
+            type: string
+            list: true
+          - name: imagen
+            label: Fotografía del recurso
+            type: image
+            options:
+              media: imagenes
+          - name: credito_imagen
+            label: Crédito y licencia de la imagen
+            type: string
+          - name: es_local
+            label: Archivo local del repositorio
+            type: boolean
+          - name: aviso_origen
+            label: Aviso de origen (opcional)
+            type: string

@@ -1,45 +1,110 @@
 (function () {
   "use strict";
 
-  const CLAVE_STORAGE = "recursos_cpr_catalogo_v2";
-  const CLAVE_VISTA = "recursos_cpr_vista_v1";
+  const ORDEN_DISCIPLINAS = [
+    "Geografía",
+    "Historia",
+    "Historia del Arte",
+    "Mundo actual",
+    "Repositorios de recursos",
+    "Creación y curación de contenido",
+    "Utilidades digitales",
+    "Inteligencia artificial"
+  ];
 
-  const ETIQUETAS_TIPO = {
-    web: "Enlace web",
-    video: "Vídeo o canal",
-    pdf: "Documento PDF",
-    interactivo: "Recurso interactivo",
-    imagen: "Imagen"
+  const estado = {
+    datos: null,
+    sesion: window.GitHubAdmin.leerSesion(),
+    cambiosPendientes: false,
+    imagenesPendientes: new Map(),
+    imagenSeleccionadaEnForm: null,
+    filtroDisciplina: "todas",
+    filtroCategoria: "todas",
+    filtroTipo: "todos",
+    consulta: ""
   };
 
-  const ICONOS_SVG_AREA = {
-    "utilidades-digitales":
-      '<path d="M12 2 4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/>',
-    "creacion-y-curacion-de-contenido":
-      '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-    "repositorios-de-recursos":
-      '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
-    "historia":
-      '<path d="M3 21h18"/><path d="M5 21V9"/><path d="M9 21V9"/><path d="M15 21V9"/><path d="M19 21V9"/><path d="M2 9l10-6 10 6H2Z"/>',
-    "geografia":
-      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>',
-    "historia-del-arte":
-      '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>',
-    "mundo-actual":
-      '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/><path d="M4.6 9h14.8"/><path d="M4.6 15h14.8"/>',
-    "inteligencia-artificial":
-      '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><circle cx="12" cy="12" r="2"/>',
-    default:
-      '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>'
-  };
+  // Referencias DOM
+  const elBarraAdmin = document.getElementById("barra-admin");
+  const elAdminEstado = document.getElementById("admin-estado-texto");
+  const elAdminProgreso = document.getElementById("admin-progreso");
+  const elBtnAdminAnadir = document.getElementById("btn-admin-anadir");
+  const elBtnAdminCategorias = document.getElementById("btn-admin-categorias");
+  const elBtnAdminExportar = document.getElementById("btn-admin-exportar");
+  const elBtnAdminPublicar = document.getElementById("btn-admin-publicar");
+  const elBtnAdminCerrarSesion = document.getElementById("btn-admin-cerrar-sesion");
 
-  const ICONOS_SVG_TIPO = {
-    web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/>',
-    video: '<rect x="2" y="5" width="20" height="14" rx="3"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/>',
-    pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
-    interactivo: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
-    imagen: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>'
-  };
+  const elHeroImagen = document.getElementById("hero-imagen");
+  const elHeroTitulo = document.getElementById("titulo-principal");
+  const elHeroSubtitulo = document.getElementById("hero-subtitulo");
+  const elHeroAutor = document.getElementById("hero-autor");
+  const elHeroEnlaces = document.getElementById("hero-enlaces");
+  const elHeroCredito = document.getElementById("hero-credito");
+
+  const elInputBuscar = document.getElementById("input-buscar");
+  const elBtnLimpiarBusqueda = document.getElementById("btn-limpiar-busqueda");
+  const elFiltrosDisciplinas = document.getElementById("filtros-disciplinas");
+  const elSelectCategoria = document.getElementById("select-categoria");
+  const elSelectTipo = document.getElementById("select-tipo");
+  const elBtnLimpiarFiltros = document.getElementById("btn-limpiar-filtros");
+  const elContador = document.getElementById("contador-resultados");
+  const elEstadoCarga = document.getElementById("estado-carga");
+  const elListado = document.getElementById("listado-catalogo");
+  const elPieActualizacion = document.getElementById("pie-actualizacion");
+  const elToast = document.getElementById("aviso-toast");
+
+  const modalAdmin = document.getElementById("modal-admin");
+  const formAdmin = document.getElementById("form-admin");
+  const elAdminError = document.getElementById("admin-error");
+  const elBtnModalCerrarSesion = document.getElementById("btn-modal-cerrar-sesion");
+
+  const modalRecurso = document.getElementById("modal-recurso");
+  const formRecurso = document.getElementById("form-recurso");
+  const elRecImagenArchivo = document.getElementById("rec-imagen-archivo");
+  const elRecImagenEstado = document.getElementById("rec-imagen-estado");
+  const elRecImagenUrl = document.getElementById("rec-imagen-url");
+  const elRecCredito = document.getElementById("rec-credito-imagen");
+  const elRecPreviewWrap = document.getElementById("rec-imagen-preview-wrap");
+  const elRecPreview = document.getElementById("rec-imagen-preview");
+
+  const modalCategorias = document.getElementById("modal-categorias");
+  const formCategoria = document.getElementById("form-categoria");
+  const elListaCategorias = document.getElementById("lista-gestion-categorias");
+  const elBtnCancelarEditCat = document.getElementById("btn-cancelar-edit-cat");
+  const elBtnGuardarCat = document.getElementById("btn-guardar-cat");
+
+  let toastTimer = null;
+
+  function mostrarToast(texto) {
+    elToast.textContent = texto;
+    elToast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      elToast.hidden = true;
+    }, 3400);
+  }
+
+  function crearEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined && text !== null) el.textContent = text;
+    return el;
+  }
+
+  function svgLinea(paths, size) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.6");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = paths;
+    return svg;
+  }
 
   function slugify(texto) {
     return String(texto || "")
@@ -50,979 +115,882 @@
       .replace(/^-+|-+$/g, "");
   }
 
-  function svgIcono(paths, size) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("width", String(size));
-    svg.setAttribute("height", String(size));
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "1.9");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = paths;
-    return svg;
-  }
-
-  function clonar(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  }
-
-  function cargarEstadoInicial() {
-    const base = window.DATOS_INICIALES;
-    try {
-      const guardado = localStorage.getItem(CLAVE_STORAGE);
-      if (guardado) {
-        const parsed = JSON.parse(guardado);
-        if (parsed && Array.isArray(parsed.colecciones) && parsed.meta) {
-          return { datos: parsed, hayCambiosLocales: true };
-        }
-      }
-    } catch (_err) {
-      // Si localStorage falla o contiene JSON inválido, se usa la copia original.
-    }
-    return { datos: clonar(base), hayCambiosLocales: false };
-  }
-
-  function cargarVistaInicial() {
-    try {
-      const v = localStorage.getItem(CLAVE_VISTA);
-      if (v === "lista" || v === "tarjetas") return v;
-    } catch (_err) {
-      // Sin acción.
-    }
-    return "tarjetas";
-  }
-
-  const cargado = cargarEstadoInicial();
-
-  const estado = {
-    datos: cargado.datos,
-    hayCambiosLocales: cargado.hayCambiosLocales,
-    modoEditar: false,
-    vista: cargarVistaInicial(),
-    filtroColeccion: "todas",
-    filtroSeccion: "todas",
-    filtroTipo: "todos",
-    filtroVista: "todos",
-    consulta: ""
-  };
-
-  // Referencias al DOM
-  const elEstadoGuardado = document.getElementById("estado-guardado");
-  const elBarraEditor = document.getElementById("barra-editor");
-  const elBtnModoEditar = document.getElementById("btn-modo-editar");
-  const elBtnImprimir = document.getElementById("btn-imprimir");
-  const elAreasGrid = document.getElementById("areas-grid");
-  const elIndiceNav = document.getElementById("indice-nav");
-  const elIndiceContenido = document.getElementById("indice-contenido");
-  const elBtnToggleIndice = document.getElementById("btn-toggle-indice");
-  const elPortadaSub = document.getElementById("portada-subtitulo");
-  const elPortadaAutor = document.getElementById("portada-autor");
-  const elPortadaEnlaces = document.getElementById("portada-enlaces");
-  const elMetSecciones = document.getElementById("metrica-secciones");
-  const elMetColecciones = document.getElementById("metrica-colecciones");
-  const elMetRecursos = document.getElementById("metrica-recursos");
-  const elMetLocales = document.getElementById("metrica-locales");
-  const elInputBuscar = document.getElementById("input-buscar");
-  const elSelectTipo = document.getElementById("select-tipo");
-  const elSelectVista = document.getElementById("select-vista");
-  const elBtnLimpiar = document.getElementById("btn-limpiar-filtros");
-  const elBtnVistaTarjetas = document.getElementById("btn-vista-tarjetas");
-  const elBtnVistaLista = document.getElementById("btn-vista-lista");
-  const elResultadoEstado = document.getElementById("resultado-estado");
-  const elListado = document.getElementById("listado-colecciones");
-  const elPieAct = document.getElementById("pie-actualizacion");
-  const elToast = document.getElementById("aviso-toast");
-
-  const modalRecurso = document.getElementById("modal-recurso");
-  const formRecurso = document.getElementById("form-recurso");
-  const modalColeccion = document.getElementById("modal-coleccion");
-  const formColeccion = document.getElementById("form-coleccion");
-  const modalLightbox = document.getElementById("modal-lightbox");
-
-  let toastTimer = null;
-
-  function mostrarToast(texto) {
-    elToast.textContent = texto;
-    elToast.hidden = false;
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      elToast.hidden = true;
-    }, 3200);
-  }
-
-  function guardarLocal() {
-    estado.datos.meta.actualizado = new Date().toISOString().slice(0, 10);
-    estado.hayCambiosLocales = true;
-    try {
-      localStorage.setItem(CLAVE_STORAGE, JSON.stringify(estado.datos));
-    } catch (_err) {
-      mostrarToast("No se pudo guardar en el almacenamiento local.");
-    }
-    actualizarEstadoGuardado();
-  }
-
-  function actualizarEstadoGuardado() {
-    if (estado.hayCambiosLocales) {
-      elEstadoGuardado.textContent = "Cambios sin exportar";
-      elEstadoGuardado.classList.add("con-cambios");
-    } else {
-      elEstadoGuardado.textContent = "CPR Región de Murcia";
-      elEstadoGuardado.classList.remove("con-cambios");
-    }
-  }
-
-  function esArchivoLocal(url, rec) {
-    if (rec && rec.esLocal) return true;
-    return /^(archivos|\.\/archivos)\//.test(url || "");
-  }
-
-  function esAlojadoEnWakelet(url) {
-    return /media\.wakelet\.com|images\.wakelet\.com|wakelet\.com\/wake\//.test(url || "");
-  }
-
-  function extraerDominio(url, rec) {
-    if (esArchivoLocal(url, rec)) return "Archivo local";
-    try {
-      const u = new URL(url);
-      return u.hostname.replace(/^www\./, "");
-    } catch (_err) {
-      return "";
-    }
-  }
-
-  function crearEl(tag, className, text) {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text !== undefined && text !== null) el.textContent = text;
-    return el;
-  }
-
-  function obtenerSeccionesAgrupadas() {
-    const mapa = new Map();
-    for (const col of estado.datos.colecciones) {
-      const sec = col.seccion || "Sin área";
-      if (!mapa.has(sec)) mapa.set(sec, []);
-      mapa.get(sec).push(col);
-    }
-    return mapa;
-  }
-
-  function desplazarAlContenido() {
-    const target = document.getElementById("contenido-principal");
-    if (!target) return;
-    const rect = target.getBoundingClientRect();
-    if (rect.top < 0 || window.scrollY > 360) {
-      const offset = target.getBoundingClientRect().top + window.scrollY - 82;
-      window.scrollTo({ top: Math.max(0, offset), behavior: "smooth" });
-    }
-  }
-
-  function actualizarConmutadorVista() {
-    const esLista = estado.vista === "lista";
-    elListado.classList.toggle("modo-lista", esLista);
-    elBtnVistaTarjetas.setAttribute("aria-pressed", String(!esLista));
-    elBtnVistaLista.setAttribute("aria-pressed", String(esLista));
-  }
-
-  function sincronizarOpcionWakelet(totalWakelet) {
-    let opt = elSelectVista.querySelector('option[value="wakelet"]');
-    if (totalWakelet > 0 && !opt) {
-      opt = document.createElement("option");
-      opt.value = "wakelet";
-      opt.textContent = "Pendientes de Wakelet";
-      elSelectVista.appendChild(opt);
-    } else if (totalWakelet === 0 && opt) {
-      if (estado.filtroVista === "wakelet") {
-        estado.filtroVista = "todos";
-        elSelectVista.value = "todos";
-      }
-      opt.remove();
-    }
-  }
-
-  function renderizarCabeceraYMetricas() {
-    const { meta, colecciones } = estado.datos;
-    document.getElementById("titulo-principal").textContent = meta.titulo;
-    elPortadaSub.textContent = meta.subtitulo;
-    elPortadaAutor.textContent = meta.autor;
-
-    elPortadaEnlaces.innerHTML = "";
-    (meta.enlacesInstitucionales || []).forEach((item, idx) => {
-      if (idx > 0) elPortadaEnlaces.appendChild(crearEl("span", "sep", "·"));
-      const a = crearEl("a", "", item.etiqueta);
-      a.href = item.url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      elPortadaEnlaces.appendChild(a);
-    });
-
-    const secciones = obtenerSeccionesAgrupadas();
-    let totalRec = 0;
-    let totalLocales = 0;
-    let totalWakelet = 0;
-    for (const col of colecciones) {
-      totalRec += col.recursos.length;
-      for (const r of col.recursos) {
-        if (esArchivoLocal(r.url, r)) totalLocales += 1;
-        if (r.alojadoEnWakelet || esAlojadoEnWakelet(r.url)) totalWakelet += 1;
-      }
-    }
-
-    elMetSecciones.textContent = String(secciones.size);
-    elMetColecciones.textContent = String(colecciones.length);
-    elMetRecursos.textContent = String(totalRec);
-    elMetLocales.textContent = String(totalLocales);
-    elPieAct.textContent = "Última actualización: " + (meta.actualizado || "—");
-    sincronizarOpcionWakelet(totalWakelet);
-    actualizarEstadoGuardado();
-  }
-
-  function renderizarAreasRapidas() {
-    elAreasGrid.innerHTML = "";
-    const grupos = obtenerSeccionesAgrupadas();
-
-    for (const [seccion, cols] of grupos.entries()) {
-      const slug = slugify(seccion);
-      const total = cols.reduce((acc, c) => acc + c.recursos.length, 0);
-      const activa = estado.filtroSeccion === seccion && estado.filtroColeccion === "todas";
-
-      const btn = crearEl("button", "area-tarjeta");
-      btn.type = "button";
-      btn.setAttribute("data-area", slug);
-      btn.setAttribute("aria-pressed", String(activa));
-
-      const icono = crearEl("span", "area-icono");
-      icono.appendChild(svgIcono(ICONOS_SVG_AREA[slug] || ICONOS_SVG_AREA.default, 18));
-
-      const info = crearEl("span", "area-info");
-      info.appendChild(crearEl("span", "area-nombre", seccion));
-      info.appendChild(crearEl("span", "area-cuenta", total === 1 ? "1 recurso" : total + " recursos"));
-
-      btn.append(icono, info);
-      btn.addEventListener("click", () => {
-        if (estado.filtroSeccion === seccion && estado.filtroColeccion === "todas") {
-          estado.filtroSeccion = "todas";
-        } else {
-          estado.filtroSeccion = seccion;
-          estado.filtroColeccion = "todas";
-          if (estado.filtroVista === "wakelet") {
-            estado.filtroVista = "todos";
-            elSelectVista.value = "todos";
-          }
-        }
-        renderizarTodo();
-        desplazarAlContenido();
-      });
-
-      elAreasGrid.appendChild(btn);
-    }
-  }
-
-  function crearBotonIndice(etiqueta, cuenta, activo, onClick, claseExtra) {
-    const li = document.createElement("li");
-    const btn = crearEl("button", claseExtra ? "indice-boton " + claseExtra : "indice-boton");
-    btn.type = "button";
-    if (activo) btn.setAttribute("aria-current", "true");
-    btn.appendChild(crearEl("span", "", etiqueta));
-    btn.appendChild(crearEl("span", "indice-cuenta", String(cuenta)));
-    btn.addEventListener("click", () => {
-      onClick();
-      desplazarAlContenido();
-      if (window.innerWidth <= 1024) {
-        elIndiceContenido.classList.remove("abierto");
-        elBtnToggleIndice.setAttribute("aria-expanded", "false");
-      }
-    });
-    li.appendChild(btn);
-    return li;
-  }
-
-  function renderizarIndice() {
-    elIndiceNav.innerHTML = "";
-    const totalRecursos = estado.datos.colecciones.reduce((acc, c) => acc + c.recursos.length, 0);
-    const totalLocales = estado.datos.colecciones.reduce(
-      (acc, c) => acc + c.recursos.filter((r) => esArchivoLocal(r.url, r)).length,
-      0
-    );
-    const totalWakelet = estado.datos.colecciones.reduce(
-      (acc, c) => acc + c.recursos.filter((r) => r.alojadoEnWakelet || esAlojadoEnWakelet(r.url)).length,
-      0
-    );
-
-    const ulGen = crearEl("ul", "indice-lista indice-filtro-general");
-    ulGen.appendChild(
-      crearBotonIndice(
-        "Todas las colecciones",
-        totalRecursos,
-        estado.filtroColeccion === "todas" &&
-          estado.filtroSeccion === "todas" &&
-          estado.filtroVista === "todos",
-        () => {
-          estado.filtroColeccion = "todas";
-          estado.filtroSeccion = "todas";
-          estado.filtroVista = "todos";
-          elSelectVista.value = "todos";
-          renderizarTodo();
-        }
-      )
-    );
-    if (totalLocales > 0) {
-      ulGen.appendChild(
-        crearBotonIndice(
-          "Archivos locales",
-          totalLocales,
-          estado.filtroVista === "locales",
-          () => {
-            estado.filtroColeccion = "todas";
-            estado.filtroSeccion = "todas";
-            estado.filtroVista = "locales";
-            elSelectVista.value = "locales";
-            renderizarTodo();
-          }
-        )
-      );
-    }
-    if (totalWakelet > 0) {
-      ulGen.appendChild(
-        crearBotonIndice(
-          "Pendientes de Wakelet",
-          totalWakelet,
-          estado.filtroVista === "wakelet",
-          () => {
-            estado.filtroColeccion = "todas";
-            estado.filtroSeccion = "todas";
-            estado.filtroVista = "wakelet";
-            elSelectVista.value = "wakelet";
-            renderizarTodo();
-          },
-          "indice-boton-alerta"
-        )
-      );
-    }
-    elIndiceNav.appendChild(ulGen);
-
-    const grupos = obtenerSeccionesAgrupadas();
-    for (const [seccion, cols] of grupos.entries()) {
-      const slug = slugify(seccion);
-      const bloque = crearEl("div", "indice-grupo");
-      bloque.setAttribute("data-area", slug);
-
-      const titulo = crearEl("h2", "indice-grupo-titulo");
-      titulo.appendChild(crearEl("span", "indice-punto"));
-      titulo.appendChild(document.createTextNode(seccion));
-      bloque.appendChild(titulo);
-
-      const ul = crearEl("ul", "indice-lista");
-      for (const col of cols) {
-        ul.appendChild(
-          crearBotonIndice(
-            col.titulo,
-            col.recursos.length,
-            estado.filtroColeccion === col.id,
-            () => {
-              estado.filtroColeccion = col.id;
-              estado.filtroSeccion = "todas";
-              if (estado.filtroVista === "wakelet") {
-                estado.filtroVista = "todos";
-                elSelectVista.value = "todos";
-              }
-              renderizarTodo();
-            }
-          )
-        );
-      }
-      bloque.appendChild(ul);
-      elIndiceNav.appendChild(bloque);
-    }
-  }
-
-  function recursoCoincide(recurso, col) {
-    if (estado.filtroColeccion !== "todas" && col.id !== estado.filtroColeccion) return false;
-    if (estado.filtroSeccion !== "todas" && col.seccion !== estado.filtroSeccion) return false;
-    if (estado.filtroTipo !== "todos" && recurso.tipo !== estado.filtroTipo) return false;
-    if (estado.filtroVista === "con-descripcion" && !recurso.descripcion) return false;
-    if (estado.filtroVista === "locales" && !esArchivoLocal(recurso.url, recurso)) return false;
-    if (estado.filtroVista === "wakelet" && !(recurso.alojadoEnWakelet || esAlojadoEnWakelet(recurso.url))) {
-      return false;
-    }
-    if (estado.consulta) {
-      const q = estado.consulta.toLowerCase();
-      const texto = [
-        recurso.titulo,
-        recurso.descripcion,
-        recurso.url,
-        recurso.fuente,
-        col.titulo,
-        col.seccion
-      ]
-        .join(" ")
-        .toLowerCase();
-      if (!texto.includes(q)) return false;
-    }
-    return true;
-  }
-
-  function hayFiltrosActivos() {
-    return (
-      estado.filtroColeccion !== "todas" ||
-      estado.filtroSeccion !== "todas" ||
-      estado.filtroTipo !== "todos" ||
-      estado.filtroVista !== "todos" ||
-      estado.consulta.trim() !== ""
-    );
-  }
-
-  function abrirLightbox(recurso) {
-    const img = document.getElementById("lightbox-img");
-    document.getElementById("lightbox-titulo").textContent = recurso.titulo;
-    img.src = recurso.url;
-    img.alt = recurso.titulo;
-    document.getElementById("lightbox-pie").textContent = recurso.descripcion || "";
-    const enlace = document.getElementById("lightbox-enlace");
-    enlace.href = recurso.url;
-    modalLightbox.showModal();
-  }
-
-  function renderizarListado() {
-    elListado.innerHTML = "";
-    elBtnLimpiar.hidden = !hayFiltrosActivos();
-    actualizarConmutadorVista();
-
-    let visibles = 0;
-    let colVisibles = 0;
-
-    for (const col of estado.datos.colecciones) {
-      const slug = slugify(col.seccion);
-      const mostrarColeccionVacia =
-        estado.modoEditar &&
-        col.recursos.length === 0 &&
-        (estado.filtroColeccion === "todas" || estado.filtroColeccion === col.id) &&
-        (estado.filtroSeccion === "todas" || estado.filtroSeccion === col.seccion) &&
-        !estado.consulta;
-
-      const items = col.recursos.filter((r) => recursoCoincide(r, col));
-      if (items.length === 0 && !mostrarColeccionVacia) continue;
-
-      colVisibles += 1;
-      visibles += items.length;
-
-      const section = crearEl("section", "bloque-coleccion");
-      section.id = col.id;
-      section.setAttribute("data-area", slug);
-
-      const cabecera = crearEl("div", "coleccion-cabecera");
-      const titulos = crearEl("div", "coleccion-titulos");
-
-      const areaFila = crearEl("p", "coleccion-area-fila");
-      areaFila.appendChild(svgIcono(ICONOS_SVG_AREA[slug] || ICONOS_SVG_AREA.default, 14));
-      areaFila.appendChild(document.createTextNode(col.seccion));
-      titulos.appendChild(areaFila);
-      titulos.appendChild(crearEl("h2", "coleccion-titulo", col.titulo));
-      cabecera.appendChild(titulos);
-
-      const meta = crearEl("div", "coleccion-meta");
-      meta.appendChild(
-        crearEl("span", "", items.length === 1 ? "1 recurso" : items.length + " recursos")
-      );
-
-      if (estado.modoEditar) {
-        const bAdd = crearEl("button", "btn-mini", "Añadir aquí");
-        bAdd.type = "button";
-        bAdd.addEventListener("click", () => abrirModalRecurso(col.id, null));
-        const bEdit = crearEl("button", "btn-mini", "Editar");
-        bEdit.type = "button";
-        bEdit.addEventListener("click", () => abrirModalColeccion(col));
-        const bDel = crearEl("button", "btn-mini btn-mini-peligro", "Eliminar");
-        bDel.type = "button";
-        bDel.addEventListener("click", () => eliminarColeccion(col.id));
-        meta.append(bAdd, bEdit, bDel);
-      }
-
-      cabecera.appendChild(meta);
-      section.appendChild(cabecera);
-
-      if (col.descripcion) {
-        section.appendChild(crearEl("p", "coleccion-descripcion", col.descripcion));
-      }
-
-      if (items.length > 0) {
-        const ul = crearEl("ul", "lista-recursos");
-        items.forEach((rec) => {
-          const idxReal = col.recursos.findIndex((x) => x.id === rec.id);
-          const local = esArchivoLocal(rec.url, rec);
-          const enWakelet = rec.alojadoEnWakelet || esAlojadoEnWakelet(rec.url);
-          const li = crearEl("li", "recurso-item");
-
-          const principal = crearEl("div", "recurso-principal");
-
-          const cabMeta = crearEl("div", "recurso-cabecera-meta");
-          const tipoIcon = crearEl("span", "recurso-tipo-icono");
-          tipoIcon.appendChild(svgIcono(ICONOS_SVG_TIPO[rec.tipo] || ICONOS_SVG_TIPO.web, 14));
-          cabMeta.appendChild(tipoIcon);
-
-          const fuente = rec.fuente || extraerDominio(rec.url, rec);
-          if (fuente) cabMeta.appendChild(crearEl("span", "", fuente));
-          cabMeta.appendChild(crearEl("span", "sep", "·"));
-          cabMeta.appendChild(crearEl("span", "", ETIQUETAS_TIPO[rec.tipo] || "Enlace web"));
-
-          if (local) {
-            cabMeta.appendChild(crearEl("span", "sep", "·"));
-            cabMeta.appendChild(crearEl("span", "estado-local", "Archivo local"));
-          } else if (enWakelet) {
-            cabMeta.appendChild(crearEl("span", "sep", "·"));
-            cabMeta.appendChild(crearEl("span", "estado-alerta", "Error en Wakelet"));
-          }
-          principal.appendChild(cabMeta);
-
-          const h3 = crearEl("h3", "recurso-titulo");
-          const a = crearEl("a", "", rec.titulo);
-          a.href = rec.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          h3.appendChild(a);
-          principal.appendChild(h3);
-
-          if (rec.descripcion) {
-            principal.appendChild(crearEl("p", "recurso-descripcion", rec.descripcion));
-          }
-
-          if (rec.tipo === "imagen" && local) {
-            const btnPrev = crearEl("button", "recurso-preview-btn");
-            btnPrev.type = "button";
-            btnPrev.setAttribute("aria-label", "Ampliar " + rec.titulo);
-            const img = crearEl("img", "recurso-preview-img");
-            img.src = rec.url;
-            img.alt = rec.titulo;
-            img.loading = "lazy";
-            btnPrev.appendChild(img);
-            btnPrev.addEventListener("click", () => abrirLightbox(rec));
-            principal.appendChild(btnPrev);
-          }
-
-          li.appendChild(principal);
-
-          const pie = crearEl("div", "recurso-pie");
-          if (rec.tipo === "imagen" && local) {
-            const verBtn = crearEl("button", "enlace-abrir", "Ver imagen");
-            verBtn.type = "button";
-            verBtn.addEventListener("click", () => abrirLightbox(rec));
-            pie.appendChild(verBtn);
-          } else {
-            const textoAccion = rec.tipo === "pdf" ? "Abrir PDF ↗" : "Abrir recurso ↗";
-            const abrir = crearEl("a", "enlace-abrir", textoAccion);
-            abrir.href = rec.url;
-            abrir.target = "_blank";
-            abrir.rel = "noopener noreferrer";
-            abrir.setAttribute("aria-label", "Abrir " + rec.titulo);
-            pie.appendChild(abrir);
-          }
-
-          if (estado.modoEditar) {
-            const ctrl = crearEl("div", "controles-item");
-            const bUp = crearEl("button", "btn-mini", "↑");
-            bUp.type = "button";
-            bUp.title = "Subir orden";
-            bUp.disabled = idxReal <= 0;
-            bUp.addEventListener("click", () => moverRecurso(col.id, rec.id, -1));
-
-            const bDown = crearEl("button", "btn-mini", "↓");
-            bDown.type = "button";
-            bDown.title = "Bajar orden";
-            bDown.disabled = idxReal >= col.recursos.length - 1;
-            bDown.addEventListener("click", () => moverRecurso(col.id, rec.id, 1));
-
-            const bEd = crearEl("button", "btn-mini", "Editar");
-            bEd.type = "button";
-            bEd.addEventListener("click", () => abrirModalRecurso(col.id, rec));
-
-            const bEl = crearEl("button", "btn-mini btn-mini-peligro", "Eliminar");
-            bEl.type = "button";
-            bEl.addEventListener("click", () => eliminarRecurso(col.id, rec.id));
-
-            ctrl.append(bUp, bDown, bEd, bEl);
-            pie.appendChild(ctrl);
-          }
-
-          li.appendChild(pie);
-          ul.appendChild(li);
-        });
-        section.appendChild(ul);
-      }
-
-      elListado.appendChild(section);
-    }
-
-    if (colVisibles === 0) {
-      const vacio = crearEl("div", "estado-vacio");
-      vacio.appendChild(crearEl("h2", "", "No hay recursos que coincidan"));
-      vacio.appendChild(
-        crearEl(
-          "p",
-          "",
-          "Prueba a cambiar las palabras de búsqueda o pulsa «Limpiar filtros» para volver a mostrar el catálogo completo."
-        )
-      );
-      elListado.appendChild(vacio);
-    }
-
-    elResultadoEstado.textContent =
-      "Mostrando " +
-      visibles +
-      (visibles === 1 ? " recurso en " : " recursos en ") +
-      colVisibles +
-      (colVisibles === 1 ? " colección." : " colecciones.");
-  }
-
-  function renderizarTodo() {
-    renderizarCabeceraYMetricas();
-    renderizarAreasRapidas();
-    renderizarIndice();
-    renderizarListado();
-  }
-
-  // Gestión de edición
-  function moverRecurso(colId, recId, delta) {
-    const col = estado.datos.colecciones.find((c) => c.id === colId);
-    if (!col) return;
-    const i = col.recursos.findIndex((r) => r.id === recId);
-    const j = i + delta;
-    if (i < 0 || j < 0 || j >= col.recursos.length) return;
-    const tmp = col.recursos[i];
-    col.recursos[i] = col.recursos[j];
-    col.recursos[j] = tmp;
-    guardarLocal();
-    renderizarListado();
-  }
-
-  function eliminarRecurso(colId, recId) {
-    const col = estado.datos.colecciones.find((c) => c.id === colId);
-    if (!col) return;
-    const rec = col.recursos.find((r) => r.id === recId);
-    if (!rec) return;
-    if (!window.confirm("¿Eliminar el recurso «" + rec.titulo + "»?")) return;
-    col.recursos = col.recursos.filter((r) => r.id !== recId);
-    guardarLocal();
-    renderizarTodo();
-    mostrarToast("Recurso eliminado.");
-  }
-
-  function eliminarColeccion(colId) {
-    const col = estado.datos.colecciones.find((c) => c.id === colId);
-    if (!col) return;
-    const aviso =
-      col.recursos.length > 0
-        ? "¿Eliminar la colección «" + col.titulo + "» junto con sus " + col.recursos.length + " recursos?"
-        : "¿Eliminar la colección vacía «" + col.titulo + "»?";
-    if (!window.confirm(aviso)) return;
-    estado.datos.colecciones = estado.datos.colecciones.filter((c) => c.id !== colId);
-    if (estado.filtroColeccion === colId) estado.filtroColeccion = "todas";
-    guardarLocal();
-    renderizarTodo();
-    mostrarToast("Colección eliminada.");
-  }
-
-  function poblarSelectColecciones(seleccionada) {
-    const sel = document.getElementById("rec-coleccion");
-    sel.innerHTML = "";
-    for (const col of estado.datos.colecciones) {
-      const opt = document.createElement("option");
-      opt.value = col.id;
-      opt.textContent = col.seccion + " · " + col.titulo;
-      if (col.id === seleccionada) opt.selected = true;
-      sel.appendChild(opt);
-    }
-  }
-
-  function poblarDatalistSecciones() {
-    const dl = document.getElementById("lista-secciones");
-    dl.innerHTML = "";
-    for (const sec of obtenerSeccionesAgrupadas().keys()) {
-      const opt = document.createElement("option");
-      opt.value = sec;
-      dl.appendChild(opt);
-    }
-  }
-
-  function abrirModalRecurso(colId, recurso) {
-    if (estado.datos.colecciones.length === 0) {
-      mostrarToast("Crea primero una colección.");
-      return;
-    }
-    const idCol = colId || estado.datos.colecciones[0].id;
-    poblarSelectColecciones(idCol);
-    document.getElementById("modal-recurso-titulo").textContent = recurso
-      ? "Editar recurso"
-      : "Añadir recurso";
-    document.getElementById("rec-id").value = recurso ? recurso.id : "";
-    document.getElementById("rec-col-origen").value = recurso ? idCol : "";
-    document.getElementById("rec-titulo").value = recurso ? recurso.titulo : "";
-    document.getElementById("rec-url").value = recurso ? recurso.url : "";
-    document.getElementById("rec-tipo").value = recurso ? recurso.tipo : "web";
-    document.getElementById("rec-descripcion").value = recurso ? recurso.descripcion || "" : "";
-    modalRecurso.showModal();
-    document.getElementById("rec-titulo").focus();
-  }
-
-  function abrirModalColeccion(col) {
-    poblarDatalistSecciones();
-    document.getElementById("modal-coleccion-titulo").textContent = col
-      ? "Editar colección"
-      : "Nueva colección";
-    document.getElementById("col-id").value = col ? col.id : "";
-    document.getElementById("col-seccion").value = col ? col.seccion : "";
-    document.getElementById("col-titulo").value = col ? col.titulo : "";
-    document.getElementById("col-descripcion").value = col ? col.descripcion || "" : "";
-    modalColeccion.showModal();
-    document.getElementById("col-seccion").focus();
-  }
-
   function generarId(prefijo) {
     return prefijo + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
   }
 
-  function descargarArchivo(nombre, contenido, mime) {
-    const blob = new Blob([contenido], { type: mime });
+  function obtenerDisciplinas() {
+    const set = new Set();
+    (estado.datos.categorias || []).forEach((c) => {
+      if (c.disciplina) set.add(c.disciplina);
+    });
+    (estado.datos.recursos || []).forEach((r) => {
+      if (r.disciplina) set.add(r.disciplina);
+    });
+    const lista = Array.from(set);
+    lista.sort((a, b) => {
+      const ia = ORDEN_DISCIPLINAS.indexOf(a);
+      const ib = ORDEN_DISCIPLINAS.indexOf(b);
+      if (ia === -1 && ib === -1) return a.localeCompare(b, "es");
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+    return lista;
+  }
+
+  function marcarCambiosPendientes() {
+    estado.cambiosPendientes = true;
+    estado.datos.meta.actualizado = new Date().toISOString().slice(0, 10);
+    actualizarBarraAdmin();
+  }
+
+  function actualizarBarraAdmin() {
+    const activa = Boolean(estado.sesion);
+    elBarraAdmin.hidden = !activa;
+    elBtnModalCerrarSesion.hidden = !activa;
+    if (!activa) {
+      elAdminProgreso.hidden = true;
+      return;
+    }
+    const base = "Edición activa en " + estado.sesion.owner + "/" + estado.sesion.repo + " (" + estado.sesion.branch + ")";
+    if (estado.cambiosPendientes) {
+      const nImg = estado.imagenesPendientes.size;
+      const extra = nImg > 0 ? " · " + nImg + (nImg === 1 ? " imagen pendiente" : " imágenes pendientes") : "";
+      elAdminEstado.textContent = base + " · cambios sin publicar" + extra;
+    } else {
+      elAdminEstado.textContent = base;
+    }
+  }
+
+  function renderizarPortada() {
+    const meta = estado.datos.meta || {};
+    document.title = meta.titulo || "Recursos de Geografía, Historia e Historia del Arte";
+    elHeroTitulo.textContent = meta.titulo || "";
+    elHeroSubtitulo.textContent = meta.subtitulo || "";
+    elHeroAutor.textContent = meta.autor || "";
+    if (meta.imagen_cabecera) {
+      elHeroImagen.src = meta.imagen_cabecera;
+      elHeroImagen.alt = meta.titulo || "Fotografía editorial de cabecera";
+    }
+    elHeroCredito.textContent = meta.credito_cabecera ? "Fotografía: " + meta.credito_cabecera : "";
+
+    elHeroEnlaces.innerHTML = "";
+    (meta.enlaces_institucionales || []).forEach((item, idx) => {
+      if (idx > 0) elHeroEnlaces.appendChild(crearEl("span", "sep", "·"));
+      const a = crearEl("a", "", item.etiqueta);
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      elHeroEnlaces.appendChild(a);
+    });
+
+    elPieActualizacion.textContent = "Última actualización: " + (meta.actualizado || "—");
+  }
+
+  function sincronizarNavSuperior() {
+    document.querySelectorAll("[data-nav-disciplina]").forEach((btn) => {
+      const disc = btn.getAttribute("data-nav-disciplina");
+      btn.setAttribute("aria-current", String(disc === estado.filtroDisciplina));
+    });
+  }
+
+  function renderizarFiltros() {
+    const disciplinas = obtenerDisciplinas();
+    elFiltrosDisciplinas.innerHTML = "";
+
+    const btnTodas = crearEl("button", "btn-disciplina", "Todas");
+    btnTodas.type = "button";
+    btnTodas.setAttribute("aria-pressed", String(estado.filtroDisciplina === "todas"));
+    btnTodas.addEventListener("click", () => {
+      estado.filtroDisciplina = "todas";
+      estado.filtroCategoria = "todas";
+      renderizarTodo();
+    });
+    elFiltrosDisciplinas.appendChild(btnTodas);
+
+    disciplinas.forEach((disc) => {
+      const btn = crearEl("button", "btn-disciplina", disc);
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", String(estado.filtroDisciplina === disc));
+      btn.addEventListener("click", () => {
+        estado.filtroDisciplina = disc;
+        estado.filtroCategoria = "todas";
+        renderizarTodo();
+      });
+      elFiltrosDisciplinas.appendChild(btn);
+    });
+
+    // Categorías combinables según disciplina seleccionada
+    const categoriasDisponibles = [];
+    const seen = new Set();
+    (estado.datos.categorias || []).forEach((c) => {
+      if (estado.filtroDisciplina === "todas" || c.disciplina === estado.filtroDisciplina) {
+        if (!seen.has(c.nombre)) {
+          seen.add(c.nombre);
+          categoriasDisponibles.push(c.nombre);
+        }
+      }
+    });
+    (estado.datos.recursos || []).forEach((r) => {
+      if (estado.filtroDisciplina === "todas" || r.disciplina === estado.filtroDisciplina) {
+        if (r.categoria && !seen.has(r.categoria)) {
+          seen.add(r.categoria);
+          categoriasDisponibles.push(r.categoria);
+        }
+      }
+    });
+
+    elSelectCategoria.innerHTML = "";
+    const optAll = document.createElement("option");
+    optAll.value = "todas";
+    optAll.textContent = "Todas las categorías";
+    elSelectCategoria.appendChild(optAll);
+
+    categoriasDisponibles.forEach((cat) => {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      if (cat === estado.filtroCategoria) opt.selected = true;
+      elSelectCategoria.appendChild(opt);
+    });
+
+    elSelectTipo.value = estado.filtroTipo;
+    elBtnLimpiarBusqueda.hidden = !estado.consulta;
+    elBtnLimpiarFiltros.hidden = !(
+      estado.filtroDisciplina !== "todas" ||
+      estado.filtroCategoria !== "todas" ||
+      estado.filtroTipo !== "todos" ||
+      estado.consulta.trim() !== ""
+    );
+    sincronizarNavSuperior();
+  }
+
+  function recursoCoincide(r) {
+    if (estado.filtroDisciplina !== "todas" && r.disciplina !== estado.filtroDisciplina) return false;
+    if (estado.filtroCategoria !== "todas" && r.categoria !== estado.filtroCategoria) return false;
+    if (estado.filtroTipo !== "todos" && r.tipo !== estado.filtroTipo) return false;
+    if (estado.consulta.trim()) {
+      const q = estado.consulta.trim().toLowerCase();
+      const etiquetasTxt = Array.isArray(r.etiquetas) ? r.etiquetas.join(" ") : "";
+      const pajar = [r.titulo, r.descripcion, etiquetasTxt, r.disciplina, r.categoria, r.tipo, r.url]
+        .join(" ")
+        .toLowerCase();
+      if (!pajar.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function obtenerSrcImagen(ruta) {
+    if (!ruta) return "";
+    const pendiente = estado.imagenesPendientes.get(ruta);
+    if (pendiente && pendiente.dataUrl) {
+      return pendiente.dataUrl;
+    }
+    return ruta;
+  }
+
+  function renderizarTarjeta(rec, idxGlobal, totalGlobal) {
+    const li = crearEl("li", "tarjeta-recurso");
+
+    // Imagen 16:9
+    const linkImg = crearEl("a", "tarjeta-imagen-enlace");
+    linkImg.href = rec.url;
+    linkImg.target = "_blank";
+    linkImg.rel = "noopener noreferrer";
+    linkImg.setAttribute("tabindex", "-1");
+    linkImg.setAttribute("aria-hidden", "true");
+
+    const img = crearEl("img", "tarjeta-imagen");
+    img.src = obtenerSrcImagen(rec.imagen) || (estado.datos.meta && estado.datos.meta.imagen_cabecera) || "";
+    img.alt = rec.titulo;
+    img.loading = "lazy";
+    img.decoding = "async";
+    linkImg.appendChild(img);
+    li.appendChild(linkImg);
+
+    // Cuerpo
+    const cuerpo = crearEl("div", "tarjeta-cuerpo");
+
+    const tags = crearEl("div", "tarjeta-etiquetas");
+    const tagDisc = crearEl("span", "etiqueta etiqueta-disciplina", rec.disciplina);
+    tagDisc.setAttribute("data-disc", slugify(rec.disciplina));
+    tags.appendChild(tagDisc);
+    if (rec.categoria && rec.categoria !== rec.disciplina) {
+      tags.appendChild(crearEl("span", "etiqueta", rec.categoria));
+    }
+    cuerpo.appendChild(tags);
+
+    const h3 = crearEl("h3", "tarjeta-titulo");
+    const aTit = crearEl("a", "", rec.titulo);
+    aTit.href = rec.url;
+    aTit.target = "_blank";
+    aTit.rel = "noopener noreferrer";
+    h3.appendChild(aTit);
+    cuerpo.appendChild(h3);
+
+    if (rec.descripcion) {
+      cuerpo.appendChild(crearEl("p", "tarjeta-descripcion", rec.descripcion));
+    }
+
+    if (rec.aviso_origen) {
+      cuerpo.appendChild(crearEl("p", "tarjeta-aviso", rec.aviso_origen));
+    }
+
+    const metaTxt = [rec.tipo, rec.nivel, rec.es_local ? "Archivo local" : ""]
+      .filter(Boolean)
+      .join(" · ");
+    cuerpo.appendChild(crearEl("p", "tarjeta-meta-linea", metaTxt));
+    li.appendChild(cuerpo);
+
+    // Pie con enlace, controles de edición y crédito fotográfico
+    const pie = crearEl("div", "tarjeta-pie");
+    const filaAcc = crearEl("div", "tarjeta-acciones-fila");
+
+    const enlaceAbrir = crearEl("a", "tarjeta-enlace");
+    enlaceAbrir.href = rec.url;
+    enlaceAbrir.target = "_blank";
+    enlaceAbrir.rel = "noopener noreferrer";
+    enlaceAbrir.appendChild(crearEl("span", "", rec.tipo === "Documento PDF" ? "Abrir documento" : "Abrir recurso"));
+    enlaceAbrir.appendChild(svgLinea('<path d="M7 17 17 7"/><path d="M8 7h9v9"/>', 13));
+    filaAcc.appendChild(enlaceAbrir);
+
+    if (estado.sesion) {
+      const ctrl = crearEl("div", "tarjeta-controles-admin");
+
+      const bUp = crearEl("button", "btn-mini", "Subir");
+      bUp.type = "button";
+      bUp.disabled = idxGlobal <= 0;
+      bUp.setAttribute("aria-label", "Subir orden de " + rec.titulo);
+      bUp.addEventListener("click", () => moverRecurso(rec.id, -1));
+
+      const bDown = crearEl("button", "btn-mini", "Bajar");
+      bDown.type = "button";
+      bDown.disabled = idxGlobal >= totalGlobal - 1;
+      bDown.setAttribute("aria-label", "Bajar orden de " + rec.titulo);
+      bDown.addEventListener("click", () => moverRecurso(rec.id, 1));
+
+      const bEdit = crearEl("button", "btn-mini", "Editar");
+      bEdit.type = "button";
+      bEdit.addEventListener("click", () => abrirModalRecurso(rec));
+
+      const bDel = crearEl("button", "btn-mini btn-mini-peligro", "Eliminar");
+      bDel.type = "button";
+      bDel.addEventListener("click", () => eliminarRecurso(rec.id));
+
+      ctrl.append(bUp, bDown, bEdit, bDel);
+      filaAcc.appendChild(ctrl);
+    }
+
+    pie.appendChild(filaAcc);
+
+    if (rec.credito_imagen) {
+      pie.appendChild(crearEl("p", "tarjeta-credito", "Fotografía: " + rec.credito_imagen));
+    }
+
+    li.appendChild(pie);
+    return li;
+  }
+
+  function renderizarCatalogo() {
+    elListado.innerHTML = "";
+    const todos = estado.datos.recursos || [];
+    const filtrados = todos.filter(recursoCoincide);
+
+    elContador.textContent =
+      "Mostrando " + filtrados.length + " de " + todos.length + (todos.length === 1 ? " recurso" : " recursos");
+
+    if (filtrados.length === 0) {
+      const vacio = crearEl("div", "estado-vacio");
+      vacio.appendChild(crearEl("h2", "", "No se encontraron recursos"));
+      vacio.appendChild(
+        crearEl(
+          "p",
+          "",
+          "Prueba con otro término de búsqueda o pulsa «Restablecer filtros» para volver al catálogo completo."
+        )
+      );
+      elListado.appendChild(vacio);
+      return;
+    }
+
+    // Mapa de metadatos de categorías
+    const mapaCat = new Map();
+    (estado.datos.categorias || []).forEach((c) => {
+      mapaCat.set(c.disciplina + "||" + c.nombre, c);
+    });
+
+    // Agrupar preservando el orden actual de recursos/categorías
+    const grupos = new Map();
+    filtrados.forEach((rec) => {
+      const key = rec.disciplina + "||" + rec.categoria;
+      if (!grupos.has(key)) {
+        const infoCat = mapaCat.get(key) || {
+          nombre: rec.categoria,
+          disciplina: rec.disciplina,
+          descripcion: ""
+        };
+        grupos.set(key, { info: infoCat, items: [] });
+      }
+      grupos.get(key).items.push(rec);
+    });
+
+    for (const grupo of grupos.values()) {
+      const sec = crearEl("section", "seccion-categoria");
+
+      const cab = crearEl("div", "categoria-cabecera");
+      const meta = crearEl("div", "categoria-meta");
+      meta.appendChild(crearEl("p", "categoria-disciplina", grupo.info.disciplina));
+      meta.appendChild(crearEl("h2", "categoria-titulo", grupo.info.nombre));
+      if (grupo.info.descripcion) {
+        meta.appendChild(crearEl("p", "categoria-descripcion", grupo.info.descripcion));
+      }
+      cab.appendChild(meta);
+      cab.appendChild(
+        crearEl(
+          "span",
+          "categoria-cuenta",
+          grupo.items.length === 1 ? "1 recurso" : grupo.items.length + " recursos"
+        )
+      );
+      sec.appendChild(cab);
+
+      const ul = crearEl("ul", "rejilla-recursos");
+      grupo.items.forEach((rec) => {
+        const idxGlobal = todos.findIndex((x) => x.id === rec.id);
+        ul.appendChild(renderizarTarjeta(rec, idxGlobal, todos.length));
+      });
+      sec.appendChild(ul);
+      elListado.appendChild(sec);
+    }
+  }
+
+  function renderizarTodo() {
+    if (!estado.datos) return;
+    actualizarBarraAdmin();
+    renderizarPortada();
+    renderizarFiltros();
+    renderizarCatalogo();
+  }
+
+  function desplazarAlCatalogo() {
+    const target = document.querySelector(".barra-filtros");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  // Operaciones CRUD en memoria
+  function moverRecurso(id, delta) {
+    const arr = estado.datos.recursos;
+    const i = arr.findIndex((r) => r.id === id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= arr.length) return;
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+    marcarCambiosPendientes();
+    renderizarCatalogo();
+  }
+
+  function eliminarRecurso(id) {
+    const rec = estado.datos.recursos.find((r) => r.id === id);
+    if (!rec) return;
+    if (!window.confirm("¿Eliminar el recurso «" + rec.titulo + "»?")) return;
+    estado.datos.recursos = estado.datos.recursos.filter((r) => r.id !== id);
+    marcarCambiosPendientes();
+    renderizarTodo();
+    mostrarToast("Recurso eliminado. Pulsa «Publicar cambios en GitHub» para guardar.");
+  }
+
+  function poblarSelectDisciplinas(selectEl, seleccionada) {
+    selectEl.innerHTML = "";
+    const lista = obtenerDisciplinas();
+    ORDEN_DISCIPLINAS.forEach((d) => {
+      if (!lista.includes(d)) lista.push(d);
+    });
+    lista.forEach((disc) => {
+      const opt = document.createElement("option");
+      opt.value = disc;
+      opt.textContent = disc;
+      if (disc === seleccionada) opt.selected = true;
+      selectEl.appendChild(opt);
+    });
+  }
+
+  function poblarDatalistCategorias() {
+    const dl = document.getElementById("datalist-categorias");
+    dl.innerHTML = "";
+    const set = new Set();
+    (estado.datos.categorias || []).forEach((c) => set.add(c.nombre));
+    set.forEach((nombre) => {
+      const opt = document.createElement("option");
+      opt.value = nombre;
+      dl.appendChild(opt);
+    });
+  }
+
+  function actualizarPreviewImagen(src) {
+    if (src) {
+      elRecPreview.src = src;
+      elRecPreviewWrap.hidden = false;
+    } else {
+      elRecPreview.src = "";
+      elRecPreviewWrap.hidden = true;
+    }
+  }
+
+  function abrirModalRecurso(rec) {
+    estado.imagenSeleccionadaEnForm = null;
+    elRecImagenArchivo.value = "";
+    elRecImagenEstado.textContent = "";
+
+    const selDisc = document.getElementById("rec-disciplina");
+    poblarSelectDisciplinas(selDisc, rec ? rec.disciplina : (estado.filtroDisciplina !== "todas" ? estado.filtroDisciplina : "Geografía"));
+    poblarDatalistCategorias();
+
+    document.getElementById("modal-recurso-titulo").textContent = rec ? "Editar recurso" : "Añadir recurso";
+    document.getElementById("rec-id").value = rec ? rec.id : "";
+    document.getElementById("rec-titulo").value = rec ? rec.titulo : "";
+    document.getElementById("rec-url").value = rec ? rec.url : "";
+    document.getElementById("rec-categoria").value = rec ? rec.categoria : (estado.filtroCategoria !== "todas" ? estado.filtroCategoria : "");
+    document.getElementById("rec-nivel").value = rec ? (rec.nivel || "Secundaria y Bachillerato") : "Secundaria y Bachillerato";
+    document.getElementById("rec-tipo").value = rec ? (rec.tipo || "Enlace web") : "Enlace web";
+    document.getElementById("rec-descripcion").value = rec ? (rec.descripcion || "") : "";
+    document.getElementById("rec-etiquetas").value = rec && Array.isArray(rec.etiquetas) ? rec.etiquetas.join(", ") : "";
+    elRecImagenUrl.value = rec ? (rec.imagen || "") : "";
+    elRecCredito.value = rec ? (rec.credito_imagen || "") : "";
+
+    actualizarPreviewImagen(rec ? obtenerSrcImagen(rec.imagen) : "");
+    modalRecurso.showModal();
+    document.getElementById("rec-titulo").focus();
+  }
+
+  function renderizarListaCategorias() {
+    elListaCategorias.innerHTML = "";
+    (estado.datos.categorias || []).forEach((cat) => {
+      const li = crearEl("li", "item-gestion-cat");
+      const info = crearEl("div", "item-gestion-cat-info");
+      info.appendChild(crearEl("p", "item-gestion-cat-nombre", cat.nombre));
+      const count = estado.datos.recursos.filter(
+        (r) => r.disciplina === cat.disciplina && r.categoria === cat.nombre
+      ).length;
+      info.appendChild(
+        crearEl(
+          "p",
+          "item-gestion-cat-meta",
+          cat.disciplina + " · " + count + (count === 1 ? " recurso" : " recursos")
+        )
+      );
+      li.appendChild(info);
+
+      const acc = crearEl("div", "item-gestion-cat-acciones");
+      const bEd = crearEl("button", "btn-mini", "Editar");
+      bEd.type = "button";
+      bEd.addEventListener("click", () => {
+        document.getElementById("cat-id-edit").value = cat.id;
+        document.getElementById("cat-nombre").value = cat.nombre;
+        poblarSelectDisciplinas(document.getElementById("cat-disciplina"), cat.disciplina);
+        document.getElementById("cat-descripcion").value = cat.descripcion || "";
+        document.getElementById("cat-imagen").value = cat.imagen || "";
+        document.getElementById("cat-credito").value = cat.credito_imagen || "";
+        elBtnGuardarCat.textContent = "Guardar categoría";
+        elBtnCancelarEditCat.hidden = false;
+        document.getElementById("cat-nombre").focus();
+      });
+
+      const bDel = crearEl("button", "btn-mini btn-mini-peligro", "Eliminar");
+      bDel.type = "button";
+      bDel.addEventListener("click", () => {
+        const msg =
+          count > 0
+            ? "¿Eliminar la categoría «" + cat.nombre + "» y sus " + count + " recursos asociados?"
+            : "¿Eliminar la categoría «" + cat.nombre + "»?";
+        if (!window.confirm(msg)) return;
+        estado.datos.categorias = estado.datos.categorias.filter((c) => c.id !== cat.id);
+        if (count > 0) {
+          estado.datos.recursos = estado.datos.recursos.filter(
+            (r) => !(r.disciplina === cat.disciplina && r.categoria === cat.nombre)
+          );
+        }
+        if (estado.filtroCategoria === cat.nombre) estado.filtroCategoria = "todas";
+        marcarCambiosPendientes();
+        renderizarListaCategorias();
+        renderizarTodo();
+        mostrarToast("Categoría eliminada.");
+      });
+
+      acc.append(bEd, bDel);
+      li.appendChild(acc);
+      elListaCategorias.appendChild(li);
+    });
+  }
+
+  function resetearFormCategoria() {
+    formCategoria.reset();
+    document.getElementById("cat-id-edit").value = "";
+    poblarSelectDisciplinas(document.getElementById("cat-disciplina"), "Geografía");
+    elBtnGuardarCat.textContent = "Añadir categoría";
+    elBtnCancelarEditCat.hidden = true;
+  }
+
+  function exportarJson() {
+    const contenido = JSON.stringify(estado.datos, null, 2) + "\n";
+    const blob = new Blob([contenido], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = nombre;
+    a.download = "recursos.json";
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+    mostrarToast("Copia de recursos.json descargada.");
   }
 
-  // Eventos de formulario
-  formRecurso.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const recId = document.getElementById("rec-id").value;
-    const colOrigenId = document.getElementById("rec-col-origen").value;
-    const colDestinoId = document.getElementById("rec-coleccion").value;
-    const titulo = document.getElementById("rec-titulo").value.trim();
-    const url = document.getElementById("rec-url").value.trim();
-    const tipo = document.getElementById("rec-tipo").value;
-    const descripcion = document.getElementById("rec-descripcion").value.trim();
+  function abrirModalAdmin() {
+    elAdminError.hidden = true;
+    const cfg = estado.sesion || window.GitHubAdmin.CONFIG_DEFECTO;
+    document.getElementById("gh-owner").value = cfg.owner || "orevir98-coder";
+    document.getElementById("gh-repo").value = cfg.repo || "recursos-geografia-historia-arte";
+    document.getElementById("gh-branch").value = cfg.branch || "main";
+    document.getElementById("gh-token").value = cfg.token || "";
+    elBtnModalCerrarSesion.hidden = !estado.sesion;
+    modalAdmin.showModal();
+    document.getElementById("gh-token").focus();
+  }
 
-    if (!titulo || !url) return;
+  function cerrarSesionEdicion() {
+    window.GitHubAdmin.borrarSesion();
+    estado.sesion = null;
+    elAdminProgreso.hidden = true;
+    actualizarBarraAdmin();
+    renderizarCatalogo();
+    if (modalAdmin.open) modalAdmin.close();
+    mostrarToast("Sesión de edición cerrada y token borrado.");
+  }
 
-    const colDestino = estado.datos.colecciones.find((c) => c.id === colDestinoId);
-    if (!colDestino) return;
-
-    const esLocal = /^(archivos|\.\/archivos)\//.test(url);
-    const nuevoObj = {
-      id: recId || generarId("rec"),
-      titulo,
-      url,
-      descripcion,
-      tipo,
-      fuente: esLocal ? "Archivo local" : extraerDominio(url),
-      esLocal,
-      alojadoEnWakelet: esAlojadoEnWakelet(url)
-    };
-
-    if (recId && colOrigenId) {
-      const colOrigen = estado.datos.colecciones.find((c) => c.id === colOrigenId);
-      if (colOrigenId === colDestinoId && colOrigen) {
-        const idx = colOrigen.recursos.findIndex((r) => r.id === recId);
-        if (idx >= 0) colOrigen.recursos[idx] = nuevoObj;
-      } else {
-        if (colOrigen) colOrigen.recursos = colOrigen.recursos.filter((r) => r.id !== recId);
-        colDestino.recursos.push(nuevoObj);
-      }
-      mostrarToast("Recurso actualizado.");
-    } else {
-      colDestino.recursos.unshift(nuevoObj);
-      mostrarToast("Recurso añadido.");
-    }
-
-    guardarLocal();
-    modalRecurso.close();
-    renderizarTodo();
-  });
-
-  formColeccion.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const colId = document.getElementById("col-id").value;
-    const seccion = document.getElementById("col-seccion").value.trim();
-    const titulo = document.getElementById("col-titulo").value.trim();
-    const descripcion = document.getElementById("col-descripcion").value.trim();
-
-    if (!seccion || !titulo) return;
-
-    if (colId) {
-      const col = estado.datos.colecciones.find((c) => c.id === colId);
-      if (col) {
-        col.seccion = seccion;
-        col.titulo = titulo;
-        col.descripcion = descripcion;
-      }
-      mostrarToast("Colección actualizada.");
-    } else {
-      estado.datos.colecciones.push({
-        id: generarId("col"),
-        seccion,
-        titulo,
-        descripcion,
-        urlOrigen: null,
-        recursos: []
-      });
-      mostrarToast("Colección creada.");
-    }
-
-    guardarLocal();
-    modalColeccion.close();
-    renderizarTodo();
-  });
-
-  // Botones cerrar modal
-  document.querySelectorAll("[data-cerrar-modal]").forEach((btn) => {
+  // Listeners de interfaz
+  document.querySelectorAll("[data-nav-disciplina]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const id = btn.getAttribute("data-cerrar-modal");
-      const dlg = document.getElementById(id);
-      if (dlg) dlg.close();
+      estado.filtroDisciplina = btn.getAttribute("data-nav-disciplina");
+      estado.filtroCategoria = "todas";
+      renderizarTodo();
+      desplazarAlCatalogo();
     });
   });
 
-  // Cerrar lightbox al hacer clic fuera del contenido
-  modalLightbox.addEventListener("click", (e) => {
-    if (e.target === modalLightbox) modalLightbox.close();
-  });
-
-  // Eventos de interfaz
-  elBtnModoEditar.addEventListener("click", () => {
-    estado.modoEditar = !estado.modoEditar;
-    elBtnModoEditar.setAttribute("aria-pressed", String(estado.modoEditar));
-    elBtnModoEditar.textContent = estado.modoEditar ? "Salir de edición" : "Editar catálogo";
-    elBarraEditor.hidden = !estado.modoEditar;
-    renderizarListado();
-  });
-
-  elBtnImprimir.addEventListener("click", () => window.print());
-
-  elBtnToggleIndice.addEventListener("click", () => {
-    const abierto = elIndiceContenido.classList.toggle("abierto");
-    elBtnToggleIndice.setAttribute("aria-expanded", String(abierto));
-  });
-
-  elBtnVistaTarjetas.addEventListener("click", () => {
-    estado.vista = "tarjetas";
-    try { localStorage.setItem(CLAVE_VISTA, "tarjetas"); } catch (_err) {}
-    actualizarConmutadorVista();
-  });
-
-  elBtnVistaLista.addEventListener("click", () => {
-    estado.vista = "lista";
-    try { localStorage.setItem(CLAVE_VISTA, "lista"); } catch (_err) {}
-    actualizarConmutadorVista();
-  });
-
-  document.getElementById("btn-nuevo-recurso").addEventListener("click", () => {
-    const colId = estado.filtroColeccion !== "todas" ? estado.filtroColeccion : null;
-    abrirModalRecurso(colId, null);
-  });
-
-  document.getElementById("btn-nueva-coleccion").addEventListener("click", () => {
-    abrirModalColeccion(null);
-  });
-
-  document.getElementById("btn-exportar-js").addEventListener("click", () => {
-    const contenido =
-      "/* Archivo de datos editable del repositorio.\n" +
-      "   Puedes modificarlo a mano o exportarlo desde el botón 'Editar catálogo' de la propia web. */\n" +
-      "window.DATOS_INICIALES = " +
-      JSON.stringify(estado.datos, null, 2) +
-      ";\n";
-    descargarArchivo("datos.js", contenido, "text/javascript;charset=utf-8");
-    mostrarToast("Descargado datos.js.");
-  });
-
-  document.getElementById("btn-exportar-json").addEventListener("click", () => {
-    descargarArchivo(
-      "recursos.json",
-      JSON.stringify(estado.datos, null, 2),
-      "application/json;charset=utf-8"
-    );
-    mostrarToast("Descargado recursos.json.");
-  });
-
-  document.getElementById("input-importar-json").addEventListener("change", (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result));
-        if (!parsed || !Array.isArray(parsed.colecciones) || !parsed.meta) {
-          throw new Error("Formato no válido");
-        }
-        estado.datos = parsed;
-        estado.filtroColeccion = "todas";
-        estado.filtroSeccion = "todas";
-        guardarLocal();
-        renderizarTodo();
-        mostrarToast("Catálogo importado correctamente.");
-      } catch (_err) {
-        mostrarToast("El archivo JSON no tiene el formato esperado.");
-      } finally {
-        e.target.value = "";
-      }
-    };
-    reader.readAsText(file, "utf-8");
-  });
-
-  document.getElementById("btn-restaurar").addEventListener("click", () => {
-    if (!window.confirm("¿Restaurar el catálogo al contenido original de datos.js y descartar cambios locales?")) {
-      return;
-    }
-    try {
-      localStorage.removeItem(CLAVE_STORAGE);
-    } catch (_err) {
-      // Sin acción.
-    }
-    estado.datos = clonar(window.DATOS_INICIALES);
-    estado.hayCambiosLocales = false;
-    estado.filtroColeccion = "todas";
-    estado.filtroSeccion = "todas";
-    estado.filtroVista = "todos";
-    elSelectVista.value = "todos";
-    renderizarTodo();
-    mostrarToast("Catálogo restaurado.");
-  });
-
-  // Filtros en tiempo real
   elInputBuscar.addEventListener("input", (e) => {
     estado.consulta = e.target.value;
-    renderizarListado();
+    elBtnLimpiarBusqueda.hidden = !estado.consulta;
+    renderizarFiltros();
+    renderizarCatalogo();
+  });
+
+  elBtnLimpiarBusqueda.addEventListener("click", () => {
+    estado.consulta = "";
+    elInputBuscar.value = "";
+    elBtnLimpiarBusqueda.hidden = true;
+    renderizarFiltros();
+    renderizarCatalogo();
+    elInputBuscar.focus();
+  });
+
+  elSelectCategoria.addEventListener("change", (e) => {
+    estado.filtroCategoria = e.target.value;
+    renderizarFiltros();
+    renderizarCatalogo();
   });
 
   elSelectTipo.addEventListener("change", (e) => {
     estado.filtroTipo = e.target.value;
-    renderizarListado();
+    renderizarFiltros();
+    renderizarCatalogo();
   });
 
-  elSelectVista.addEventListener("change", (e) => {
-    estado.filtroVista = e.target.value;
-    if (estado.filtroVista === "wakelet" || estado.filtroVista === "locales") {
-      estado.filtroColeccion = "todas";
-      estado.filtroSeccion = "todas";
-    }
-    renderizarTodo();
-  });
-
-  elBtnLimpiar.addEventListener("click", () => {
-    estado.consulta = "";
+  elBtnLimpiarFiltros.addEventListener("click", () => {
+    estado.filtroDisciplina = "todas";
+    estado.filtroCategoria = "todas";
     estado.filtroTipo = "todos";
-    estado.filtroVista = "todos";
-    estado.filtroColeccion = "todas";
-    estado.filtroSeccion = "todas";
+    estado.consulta = "";
     elInputBuscar.value = "";
-    elSelectTipo.value = "todos";
-    elSelectVista.value = "todos";
     renderizarTodo();
   });
 
-  renderizarTodo();
+  document.getElementById("btn-imprimir").addEventListener("click", () => window.print());
+  document.getElementById("btn-abrir-admin").addEventListener("click", abrirModalAdmin);
+  elBtnAdminCerrarSesion.addEventListener("click", cerrarSesionEdicion);
+  elBtnModalCerrarSesion.addEventListener("click", cerrarSesionEdicion);
+  elBtnAdminAnadir.addEventListener("click", () => abrirModalRecurso(null));
+  elBtnAdminExportar.addEventListener("click", exportarJson);
+
+  elBtnAdminCategorias.addEventListener("click", () => {
+    resetearFormCategoria();
+    renderizarListaCategorias();
+    modalCategorias.showModal();
+  });
+
+  elBtnCancelarEditCat.addEventListener("click", resetearFormCategoria);
+
+  document.querySelectorAll("[data-cerrar-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dlg = document.getElementById(btn.getAttribute("data-cerrar-modal"));
+      if (dlg) dlg.close();
+    });
+  });
+
+  // Conexión con GitHub API
+  formAdmin.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    elAdminError.hidden = true;
+    const cfg = {
+      owner: document.getElementById("gh-owner").value.trim(),
+      repo: document.getElementById("gh-repo").value.trim(),
+      branch: document.getElementById("gh-branch").value.trim(),
+      token: document.getElementById("gh-token").value.trim()
+    };
+    const btn = document.getElementById("btn-conectar-gh");
+    btn.disabled = true;
+    btn.textContent = "Verificando…";
+    try {
+      await window.GitHubAdmin.validarConexion(cfg);
+      estado.sesion = window.GitHubAdmin.guardarSesion(cfg);
+      modalAdmin.close();
+      actualizarBarraAdmin();
+      renderizarCatalogo();
+      mostrarToast("Sesión de edición activada.");
+    } catch (err) {
+      elAdminError.textContent = err && err.message ? err.message : "No se pudo validar el token.";
+      elAdminError.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Activar edición";
+    }
+  });
+
+  // Selección y compresión WebP de imagen en el navegador
+  elRecImagenArchivo.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    elRecImagenEstado.textContent = "Optimizando imagen a formato WebP (máx. 1200 px)…";
+    try {
+      const opt = await window.GitHubAdmin.comprimirImagenAWebP(file, {
+        maxAncho: 1200,
+        maxBytes: 150 * 1024
+      });
+      const baseSlug = slugify(document.getElementById("rec-titulo").value || file.name.replace(/\.[^.]+$/, "")).slice(0, 32) || "imagen";
+      const rutaNueva = "./assets/img/subida-" + baseSlug + "-" + Date.now().toString(36) + ".webp";
+      estado.imagenSeleccionadaEnForm = {
+        ruta: rutaNueva,
+        base64: opt.base64,
+        dataUrl: opt.dataUrl,
+        sizeKb: Math.round(opt.sizeBytes / 1024)
+      };
+      elRecImagenUrl.value = rutaNueva;
+      actualizarPreviewImagen(opt.dataUrl);
+      elRecImagenEstado.textContent =
+        "Lista para subir: " + opt.width + "×" + opt.height + " px · " + Math.round(opt.sizeBytes / 1024) + " KB (WebP).";
+    } catch (err) {
+      estado.imagenSeleccionadaEnForm = null;
+      elRecImagenEstado.textContent = err && err.message ? err.message : "Error al procesar la imagen.";
+    }
+  });
+
+  elRecImagenUrl.addEventListener("input", () => {
+    if (!estado.imagenSeleccionadaEnForm || elRecImagenUrl.value.trim() !== estado.imagenSeleccionadaEnForm.ruta) {
+      actualizarPreviewImagen(elRecImagenUrl.value.trim());
+    }
+  });
+
+  // Guardar recurso (alta o edición)
+  formRecurso.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = document.getElementById("rec-id").value;
+    const titulo = document.getElementById("rec-titulo").value.trim();
+    const url = document.getElementById("rec-url").value.trim();
+    const disciplina = document.getElementById("rec-disciplina").value.trim();
+    const categoria = document.getElementById("rec-categoria").value.trim();
+    const nivel = document.getElementById("rec-nivel").value;
+    const tipo = document.getElementById("rec-tipo").value;
+    const descripcion = document.getElementById("rec-descripcion").value.trim();
+    const etiquetas = document
+      .getElementById("rec-etiquetas")
+      .value.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const imagenRuta = elRecImagenUrl.value.trim() || (estado.datos.meta && estado.datos.meta.imagen_cabecera) || "";
+    const creditoImagen = elRecCredito.value.trim();
+
+    if (!titulo || !url || !disciplina || !categoria) return;
+
+    if (estado.imagenSeleccionadaEnForm && imagenRuta === estado.imagenSeleccionadaEnForm.ruta) {
+      estado.imagenesPendientes.set(imagenRuta, {
+        base64: estado.imagenSeleccionadaEnForm.base64,
+        dataUrl: estado.imagenSeleccionadaEnForm.dataUrl
+      });
+    }
+
+    // Asegurar que la categoría exista
+    const existeCat = estado.datos.categorias.some(
+      (c) => c.disciplina === disciplina && c.nombre === categoria
+    );
+    if (!existeCat) {
+      estado.datos.categorias.push({
+        id: generarId("cat"),
+        nombre: categoria,
+        disciplina: disciplina,
+        descripcion: "",
+        imagen: imagenRuta,
+        credito_imagen: creditoImagen
+      });
+    }
+
+    const nuevo = {
+      id: id || generarId("rec"),
+      titulo: titulo,
+      url: url,
+      descripcion: descripcion,
+      disciplina: disciplina,
+      categoria: categoria,
+      nivel: nivel,
+      tipo: tipo,
+      etiquetas: etiquetas,
+      imagen: imagenRuta,
+      credito_imagen: creditoImagen,
+      es_local: /^\.\/archivos\//.test(url),
+      aviso_origen: ""
+    };
+
+    if (id) {
+      const idx = estado.datos.recursos.findIndex((r) => r.id === id);
+      if (idx >= 0) estado.datos.recursos[idx] = nuevo;
+      mostrarToast("Recurso actualizado. Pulsa «Publicar cambios en GitHub» para guardar.");
+    } else {
+      estado.datos.recursos.unshift(nuevo);
+      mostrarToast("Recurso añadido. Pulsa «Publicar cambios en GitHub» para guardar.");
+    }
+
+    estado.imagenSeleccionadaEnForm = null;
+    marcarCambiosPendientes();
+    modalRecurso.close();
+    renderizarTodo();
+  });
+
+  // Guardar categoría (alta o edición)
+  formCategoria.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const idEdit = document.getElementById("cat-id-edit").value;
+    const nombre = document.getElementById("cat-nombre").value.trim();
+    const disciplina = document.getElementById("cat-disciplina").value.trim();
+    const descripcion = document.getElementById("cat-descripcion").value.trim();
+    const imagen = document.getElementById("cat-imagen").value.trim() || (estado.datos.meta && estado.datos.meta.imagen_cabecera) || "";
+    const credito = document.getElementById("cat-credito").value.trim();
+
+    if (!nombre || !disciplina) return;
+
+    if (idEdit) {
+      const cat = estado.datos.categorias.find((c) => c.id === idEdit);
+      if (cat) {
+        const oldNombre = cat.nombre;
+        const oldDisc = cat.disciplina;
+        cat.nombre = nombre;
+        cat.disciplina = disciplina;
+        cat.descripcion = descripcion;
+        cat.imagen = imagen;
+        cat.credito_imagen = credito;
+        estado.datos.recursos.forEach((r) => {
+          if (r.disciplina === oldDisc && r.categoria === oldNombre) {
+            r.disciplina = disciplina;
+            r.categoria = nombre;
+          }
+        });
+      }
+      mostrarToast("Categoría actualizada.");
+    } else {
+      estado.datos.categorias.push({
+        id: generarId("cat"),
+        nombre: nombre,
+        disciplina: disciplina,
+        descripcion: descripcion,
+        imagen: imagen,
+        credito_imagen: credito
+      });
+      mostrarToast("Categoría añadida.");
+    }
+
+    marcarCambiosPendientes();
+    resetearFormCategoria();
+    renderizarListaCategorias();
+    renderizarTodo();
+  });
+
+  // Publicar cambios en GitHub con comprobación de SHA actualizado
+  elBtnAdminPublicar.addEventListener("click", async () => {
+    if (!estado.sesion) {
+      abrirModalAdmin();
+      return;
+    }
+    elBtnAdminPublicar.disabled = true;
+    elAdminProgreso.hidden = false;
+    elAdminProgreso.textContent = "Iniciando publicación en GitHub…";
+    try {
+      const res = await window.GitHubAdmin.publicarCambios(
+        estado.sesion,
+        estado.datos,
+        estado.imagenesPendientes,
+        (msg) => {
+          elAdminProgreso.textContent = msg;
+        }
+      );
+      estado.cambiosPendientes = false;
+      estado.imagenesPendientes.clear();
+      actualizarBarraAdmin();
+      elAdminProgreso.innerHTML = "";
+      elAdminProgreso.appendChild(
+        document.createTextNode(
+          "Cambios publicados correctamente" +
+            (res.commitSha ? " (commit " + res.commitSha + ")" : "") +
+            ". GitHub Pages tardará entre 30 y 60 segundos en reflejarlos. "
+        )
+      );
+      if (res.commitUrl) {
+        const a = crearEl("a", "", "Ver commit en GitHub");
+        a.href = res.commitUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        elAdminProgreso.appendChild(a);
+      }
+      mostrarToast("Cambios publicados en GitHub.");
+    } catch (err) {
+      elAdminProgreso.textContent =
+        "No se pudo publicar: " + (err && err.message ? err.message : "error desconocido.");
+      mostrarToast("Error al publicar en GitHub.");
+    } finally {
+      elBtnAdminPublicar.disabled = false;
+    }
+  });
+
+  // Carga inicial desde ./data/recursos.json
+  async function iniciar() {
+    try {
+      const resp = await fetch("./data/recursos.json", { cache: "no-store" });
+      if (!resp.ok) {
+        throw new Error("HTTP " + resp.status);
+      }
+      const data = await resp.json();
+      if (!data || !Array.isArray(data.recursos) || !Array.isArray(data.categorias)) {
+        throw new Error("Estructura JSON no válida");
+      }
+      estado.datos = data;
+      elEstadoCarga.hidden = true;
+      renderizarTodo();
+    } catch (err) {
+      elEstadoCarga.textContent =
+        "No se pudo cargar ./data/recursos.json (" +
+        (err && err.message ? err.message : "error de red") +
+        "). Abre el portal desde un servidor web o GitHub Pages.";
+    }
+  }
+
+  iniciar();
 })();

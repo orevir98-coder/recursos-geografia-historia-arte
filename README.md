@@ -1,31 +1,35 @@
-# Recursos de Geografía, Historia y Arte · CPR Región de Murcia
+# Recursos de Geografía, Historia e Historia del Arte
 
-Portal web interactivo, estático y editable que reúne **8 áreas temáticas, 16 colecciones y 188 recursos** para el curso del Centro de Profesores y Recursos de la Región de Murcia.
+Portal docente de estética editorial publicado en GitHub Pages para el curso del Centro de Profesores y Recursos de la Región de Murcia.
 
-**Acceso público (GitHub Pages):** https://orevir98-coder.github.io/recursos-geografia-historia-arte/
+**Dirección pública:** https://orevir98-coder.github.io/recursos-geografia-historia-arte/
 
-## Características principales
+## Estructura del proyecto
 
-1. **Identidad visual diferenciada por áreas temáticas:** cabecera institucional en azul marino y dorado, con paleta cromática propia para cada disciplina (*Utilidades digitales*, *Creación y curación de contenido*, *Repositorios de recursos*, *Historia*, *Geografía*, *Historia del Arte*, *Mundo actual* e *Inteligencia artificial*).
-2. **Navegación y filtrado rápido:** acceso directo por área, índice lateral colapsable en móvil, buscador por título/tema/dominio, filtro por tipo de recurso, filtro de archivos locales y conmutador de vista (**Tarjetas** / **Lista**).
-3. **Documentos locales integrados:** los archivos descargados de Wakelet se sirven directamente desde `archivos/` (`licencias-de-uso.pdf`, `maldita-fakes.pdf` e `infografia-herramientas-digitales.png` con visor ampliado *lightbox*).
-4. **Colección incorporada:** los 16 enlaces de *Repositorios de Historia del Arte* están integrados como colección nativa dentro de *Historia del Arte*.
-5. **Impresión en DIN A4:** el botón **Imprimir DIN A4** genera un dossier limpio con todas las URL visibles.
+- `index.html`, `css/estilos.css`: interfaz editorial en paleta papel cálido (`#FAF9F6`), blanco puro (`#FFFFFF`), líneas divisorias finas (`#E5E2DA`), texto antracita (`#1A1A1A`) y acento azul marino académico (`#1B365D`), con tipografías *Newsreader* e *Inter*.
+- `data/recursos.json`: catálogo completo desacoplado del código (**16 categorías** y **188 recursos**).
+- `assets/img/`: **48 fotografías reales, obras de arte y mapas históricos** descargados de Wikimedia Commons con licencias abiertas verificadas y optimizados localmente en formato `.webp` (ancho máximo de 1200 px, entre 31 KB y 150 KB por archivo).
+- `archivos/`: documentos locales migrados desde Wakelet (`licencias-de-uso.pdf`, `maldita-fakes.pdf` e `infografia-herramientas-digitales.png`).
+- `js/app.js` y `js/github-api.js`: buscador en tiempo real, filtros combinables por disciplina, categoría y tipo, y sistema de edición directa desde el navegador mediante la API REST de GitHub (Contents API) con redimensionado y compresión WebP en el cliente.
+- `.pages.yml`: configuración alternativa compatible con [Pages CMS](https://pagescms.org/).
+- `scripts/migrar_y_descargar_imagenes.py`: script empleado para la migración íntegra de datos y la descarga y optimización verificada de imágenes.
 
-## Cómo modificar los contenidos
+## Cómo administrar el catálogo desde el navegador
 
-1. **Desde la propia web (sin tocar código):**
-   - Pulsa **Editar catálogo** en la cabecera.
-   - Añade, edita, mueve de colección, reordena (`↑` / `↓`) o elimina recursos y colecciones.
-   - Los cambios se guardan temporalmente en el navegador (`localStorage`).
-   - Pulsa **Exportar datos.js** y sustituye el archivo `js/datos.js` en este repositorio (también puedes usar **Exportar JSON** e **Importar JSON**).
-2. **Editando directamente el archivo de datos:**
-   - Modifica `js/datos.js` (y mantén `datos/recursos.json` si usas copia JSON) y sube el cambio a la rama `main` de GitHub para que GitHub Pages se actualice automáticamente.
+1. Pulsa **Administrar catálogo** en el pie de página.
+2. Introduce un *GitHub Fine-Grained Personal Access Token* con permiso de lectura y escritura sobre *Contents* únicamente para el repositorio `orevir98-coder/recursos-geografia-historia-arte`. El token se almacena solo en `localStorage` del navegador.
+3. Usa la barra superior fija para añadir recursos (con subida de imagen optimizada a WebP mediante HTML5 Canvas), gestionar categorías, reordenar o eliminar tarjetas, exportar una copia JSON y pulsar **Publicar cambios en GitHub**.
+4. Cada publicación consulta siempre el `sha` actualizado de los archivos antes del commit para evitar conflictos.
+5. Pulsa **Cerrar sesión de edición** para borrar el token del navegador cuando termines.
 
-## Cómo cambiar colores o tipografías
+## Alternativa con Pages CMS
 
-Todas las variables visuales y los colores de las 8 áreas temáticas están agrupados al principio de `css/estilos.css` en `:root` y `[data-area="..."]`.
+Puedes conectar este mismo repositorio en `pagescms.org`, que leerá automáticamente el archivo `.pages.yml` de la raíz para editar `./data/recursos.json` y subir imágenes a `./assets/img/`.
 
-## Incidencia conocida heredada de Wakelet
+## Rama de respaldo
 
-El PDF *Licencias y derechos de autor.pdf* (en *Licencias de uso*) devuelve un error `HTTP 403 AccessDenied` desde el almacenamiento S3 de Wakelet (`201806-dcs-uploaded-doc`), por lo que no se pudo descargar. Permanece señalado en el filtro **Pendientes de Wakelet** para sustituirlo fácilmente por una copia local desde **Editar catálogo**.
+La versión anterior del portal se conserva intacta en la rama `respaldo-original`.
+
+## Incidencia heredada de Wakelet
+
+El recurso *Licencias y derechos de autor.pdf* (en *Licencias de uso*) devuelve `HTTP 403 AccessDenied` en el almacenamiento S3 original de Wakelet, por lo que no se pudo descargar. Permanece señalado con aviso en su tarjeta para que puedas sustituirlo por tu copia local desde **Administrar catálogo**.
