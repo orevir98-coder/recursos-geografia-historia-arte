@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Recursos de Geografía, Historia e Historia del Arte</title>
   <meta name="description" content="Selección de fuentes digitales, cartografía, patrimonio y herramientas didácticas de Geografía, Historia e Historia del Arte para el curso del Centro de Profesores y Recursos de la Región de Murcia.">
   <meta name="theme-color" content="#1B365D">
@@ -40,7 +40,7 @@
         <button type="button" class="btn-admin" id="btn-admin-categorias">Gestionar categorías</button>
         <button type="button" class="btn-admin" id="btn-admin-portada">Editar portada</button>
         <button type="button" class="btn-admin" id="btn-admin-exportar">Exportar copia JSON</button>
-        <label class="btn-admin btn-admin-label" for="input-importar-json">Importar copia JSON</label>
+        <button type="button" class="btn-admin" id="btn-admin-importar">Importar copia JSON</button>
         <input type="file" id="input-importar-json" accept="application/json,.json" hidden>
         <button type="button" class="btn-admin btn-admin-publicar" id="btn-admin-publicar">Publicar cambios en GitHub</button>
         <button type="button" class="btn-admin btn-admin-salir" id="btn-admin-cerrar-sesion">Cerrar sesión de edición</button>
@@ -72,7 +72,7 @@
 
   <!-- Cabecera editorial a ancho completo con fotografía histórica/cartográfica real -->
   <section class="hero-editorial" id="inicio" aria-labelledby="titulo-principal">
-    <img id="hero-imagen" class="hero-imagen" src="./assets/img/hero-cartografia.webp" alt="Cartografía histórica panorámica" width="900" height="572" fetchpriority="high">
+    <img id="hero-imagen" class="hero-imagen" src="./assets/img/hero-cartografia.webp" alt="Cartografía histórica panorámica" width="1600" height="1016" fetchpriority="high">
     <div class="hero-velo" aria-hidden="true"></div>
     <div class="hero-contenido">
       <h1 id="titulo-principal" class="hero-titulo">Recursos de Geografía, Historia e Historia del Arte</h1>
@@ -112,58 +112,68 @@
   <section class="barra-filtros" aria-label="Filtros del catálogo">
     <div class="barra-filtros-inner">
       <div class="filtros-disciplinas" id="filtros-disciplinas" role="group" aria-label="Filtrar por disciplina"></div>
-      <div class="filtros-secundarios">
-        <div class="filtro-par">
-          <label for="select-categoria" class="filtro-label">Categoría</label>
-          <select id="select-categoria" class="filtro-select">
-            <option value="todas">Todas las categorías</option>
-          </select>
+
+      <details class="filtros-desplegable" id="filtros-desplegable" open>
+        <summary class="filtros-desplegable-btn" id="filtros-desplegable-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4"/>
+          </svg>
+          <span id="filtros-desplegable-texto">Más filtros y vista</span>
+        </summary>
+        <div class="filtros-secundarios">
+          <div class="filtro-par">
+            <label for="select-categoria" class="filtro-label">Categoría</label>
+            <select id="select-categoria" class="filtro-select">
+              <option value="todas">Todas las categorías</option>
+            </select>
+          </div>
+          <div class="filtro-par">
+            <label for="select-nivel" class="filtro-label">Nivel</label>
+            <select id="select-nivel" class="filtro-select">
+              <option value="todos">Todos los niveles</option>
+            </select>
+          </div>
+          <div class="filtro-par">
+            <label for="select-tipo" class="filtro-label">Tipo</label>
+            <select id="select-tipo" class="filtro-select">
+              <option value="todos">Todos los tipos</option>
+              <option value="Enlace web">Enlace web</option>
+              <option value="Vídeo o canal">Vídeo o canal</option>
+              <option value="Documento PDF">Documento PDF</option>
+              <option value="Recurso interactivo">Recurso interactivo</option>
+              <option value="Imagen">Imagen</option>
+            </select>
+          </div>
+          <div class="filtro-par">
+            <label for="select-orden" class="filtro-label">Orden</label>
+            <select id="select-orden" class="filtro-select">
+              <option value="editorial">Orden editorial</option>
+              <option value="az">Alfabético A-Z</option>
+              <option value="recientes">Más recientes</option>
+            </select>
+          </div>
+          <div class="conmutador-vista" role="group" aria-label="Modo de visualización">
+            <button type="button" class="btn-vista" id="btn-vista-cuadricula" aria-pressed="true" aria-label="Vista en cuadrícula" title="Vista en cuadrícula">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="8" height="8" rx="1"/>
+                <rect x="13" y="3" width="8" height="8" rx="1"/>
+                <rect x="3" y="13" width="8" height="8" rx="1"/>
+                <rect x="13" y="13" width="8" height="8" rx="1"/>
+              </svg>
+              <span>Cuadrícula</span>
+            </button>
+            <button type="button" class="btn-vista" id="btn-vista-lista" aria-pressed="false" aria-label="Vista en lista compacta" title="Vista en lista compacta">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 6h13M8 12h13M8 18h13"/>
+                <path d="M3 6h.01M3 12h.01M3 18h.01"/>
+              </svg>
+              <span>Lista</span>
+            </button>
+          </div>
+          <button type="button" class="btn-limpiar-filtros" id="btn-limpiar-filtros" hidden>Restablecer filtros</button>
         </div>
-        <div class="filtro-par">
-          <label for="select-nivel" class="filtro-label">Nivel</label>
-          <select id="select-nivel" class="filtro-select">
-            <option value="todos">Todos los niveles</option>
-          </select>
-        </div>
-        <div class="filtro-par">
-          <label for="select-tipo" class="filtro-label">Tipo</label>
-          <select id="select-tipo" class="filtro-select">
-            <option value="todos">Todos los tipos</option>
-            <option value="Enlace web">Enlace web</option>
-            <option value="Vídeo o canal">Vídeo o canal</option>
-            <option value="Documento PDF">Documento PDF</option>
-            <option value="Recurso interactivo">Recurso interactivo</option>
-            <option value="Imagen">Imagen</option>
-          </select>
-        </div>
-        <div class="filtro-par">
-          <label for="select-orden" class="filtro-label">Orden</label>
-          <select id="select-orden" class="filtro-select">
-            <option value="editorial">Orden editorial</option>
-            <option value="az">Alfabético A-Z</option>
-            <option value="recientes">Más recientes</option>
-          </select>
-        </div>
-        <div class="conmutador-vista" role="group" aria-label="Modo de visualización">
-          <button type="button" class="btn-vista" id="btn-vista-cuadricula" aria-pressed="true" aria-label="Vista en cuadrícula" title="Vista en cuadrícula">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="8" height="8" rx="1"/>
-              <rect x="13" y="3" width="8" height="8" rx="1"/>
-              <rect x="3" y="13" width="8" height="8" rx="1"/>
-              <rect x="13" y="13" width="8" height="8" rx="1"/>
-            </svg>
-            <span>Cuadrícula</span>
-          </button>
-          <button type="button" class="btn-vista" id="btn-vista-lista" aria-pressed="false" aria-label="Vista en lista compacta" title="Vista en lista compacta">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M8 6h13M8 12h13M8 18h13"/>
-              <path d="M3 6h.01M3 12h.01M3 18h.01"/>
-            </svg>
-            <span>Lista</span>
-          </button>
-        </div>
-        <button type="button" class="btn-limpiar-filtros" id="btn-limpiar-filtros" hidden>Restablecer filtros</button>
-      </div>
+      </details>
+
       <div class="filtros-resumen">
         <p class="contador-resultados" id="contador-resultados" aria-live="polite"></p>
         <button type="button" class="btn-copiar-vista" id="btn-copiar-vista">
@@ -192,14 +202,6 @@
         <p class="pie-actualizacion" id="pie-actualizacion"></p>
       </div>
       <div class="pie-acciones">
-        <button type="button" class="btn-pie" id="btn-imprimir">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 9V3h12v6"/>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-            <rect x="6" y="14" width="12" height="7"/>
-          </svg>
-          <span>Imprimir en DIN A4</span>
-        </button>
         <button type="button" class="btn-pie btn-pie-admin" id="btn-abrir-admin">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="4" y="11" width="16" height="9" rx="1.5"/>
@@ -223,7 +225,7 @@
     </div>
     <div class="modal-cuerpo ficha-cuerpo">
       <div class="ficha-imagen-wrap">
-        <img id="ficha-imagen" alt="">
+        <img id="ficha-imagen" alt="" loading="lazy" decoding="async">
       </div>
       <p class="ficha-credito" id="ficha-credito"></p>
       <div class="ficha-etiquetas" id="ficha-etiquetas"></div>
@@ -268,7 +270,7 @@
         </div>
         <div class="campo-form">
           <label for="gh-token">Token personal de GitHub</label>
-          <input type="password" id="gh-token" required placeholder="github_pat_..." autocomplete="off">
+          <input type="password" id="gh-token" required placeholder="github_pat_…" autocomplete="off">
         </div>
         <p class="modal-error" id="admin-error" hidden role="alert"></p>
       </div>
@@ -307,20 +309,30 @@
         <fieldset class="grupo-imagen-form">
           <legend>Fotografía de cabecera</legend>
           <div class="campo-form">
-            <label for="portada-imagen-archivo">Subir nueva imagen desde macOS o iPad (se convierte a WebP, máx. 1200 px)</label>
+            <label for="portada-imagen-archivo">Subir nueva imagen desde macOS o iPad (se convierte a WebP, máx. 1600 px)</label>
             <input type="file" id="portada-imagen-archivo" accept="image/*">
             <p class="campo-ayuda" id="portada-imagen-estado"></p>
           </div>
-          <div class="campo-form">
-            <label for="portada-imagen-url">O indicar ruta relativa o URL directa</label>
-            <input type="text" id="portada-imagen-url" placeholder="./assets/img/hero-cartografia.webp">
+          <div class="campo-grid-2">
+            <div class="campo-form">
+              <label for="portada-imagen-url">O indicar ruta relativa o URL directa</label>
+              <input type="text" id="portada-imagen-url" placeholder="./assets/img/hero-cartografia.webp">
+            </div>
+            <div class="campo-form">
+              <label for="portada-encuadre">Encuadre vertical</label>
+              <select id="portada-encuadre">
+                <option value="center">Centro</option>
+                <option value="top">Superior</option>
+                <option value="bottom">Inferior</option>
+              </select>
+            </div>
           </div>
           <div class="campo-form">
             <label for="portada-credito">Crédito y licencia de la fotografía</label>
             <input type="text" id="portada-credito" placeholder="autoría · licencia · procedencia">
           </div>
           <div class="preview-imagen-form" id="portada-imagen-preview-wrap" hidden>
-            <img id="portada-imagen-preview" alt="Vista previa de la fotografía de cabecera">
+            <img id="portada-imagen-preview" alt="Vista previa de la fotografía de cabecera" loading="lazy" decoding="async">
           </div>
         </fieldset>
       </div>
@@ -350,7 +362,7 @@
         </div>
         <div class="campo-form">
           <label for="rec-url">Enlace del recurso (URL o ruta relativa)</label>
-          <input type="text" id="rec-url" required placeholder="https://... o ./archivos/documento.pdf">
+          <input type="text" id="rec-url" required placeholder="https://… o ./archivos/documento.pdf">
         </div>
         <div class="campo-grid-2">
           <div class="campo-form">
@@ -369,7 +381,6 @@
             <select id="rec-nivel">
               <option value="ESO">ESO</option>
               <option value="1.º de Bachillerato">1.º de Bachillerato</option>
-              <option value="2.º de Bachillerato">2.º de Bachillerato</option>
               <option value="2.º de Bachillerato (PAU)">2.º de Bachillerato (PAU)</option>
               <option value="Secundaria y Bachillerato">Secundaria y Bachillerato</option>
               <option value="Universidad / UNED">Universidad / UNED</option>
@@ -408,7 +419,7 @@
           <div class="campo-grid-2">
             <div class="campo-form">
               <label for="rec-imagen-url">O indicar ruta relativa o URL directa de imagen</label>
-              <input type="text" id="rec-imagen-url" placeholder="./assets/img/...">
+              <input type="text" id="rec-imagen-url" placeholder="./assets/img/…">
             </div>
             <div class="campo-form">
               <label for="rec-encuadre">Encuadre vertical</label>
@@ -424,7 +435,7 @@
             <input type="text" id="rec-credito-imagen" placeholder="autoría · licencia · procedencia">
           </div>
           <div class="preview-imagen-form" id="rec-imagen-preview-wrap" hidden>
-            <img id="rec-imagen-preview" alt="Vista previa de la fotografía seleccionada">
+            <img id="rec-imagen-preview" alt="Vista previa de la fotografía seleccionada" loading="lazy" decoding="async">
           </div>
         </fieldset>
       </div>
@@ -472,7 +483,7 @@
           <div class="campo-grid-2">
             <div class="campo-form">
               <label for="cat-imagen">O indicar ruta relativa o URL directa</label>
-              <input type="text" id="cat-imagen" placeholder="./assets/img/...">
+              <input type="text" id="cat-imagen" placeholder="./assets/img/…">
             </div>
             <div class="campo-form">
               <label for="cat-credito">Crédito de imagen</label>
@@ -480,7 +491,7 @@
             </div>
           </div>
           <div class="preview-imagen-form" id="cat-imagen-preview-wrap" hidden>
-            <img id="cat-imagen-preview" alt="Vista previa de la imagen de categoría">
+            <img id="cat-imagen-preview" alt="Vista previa de la imagen de categoría" loading="lazy" decoding="async">
           </div>
         </fieldset>
         <div class="form-nueva-cat-acciones">

@@ -19,7 +19,8 @@
         "etiqueta": "Instagram",
         "url": "https://www.instagram.com/cpr.regiondemurcia/?hl=es"
       }
-    ]
+    ],
+    "encuadre_cabecera": "center"
   },
   "categorias": [
     {
@@ -745,7 +746,7 @@
       "descripcion": "Recopilamos 13 documentales de historia para que los estudiantes de Secundaria y Bachillerato profundicen amplíen sus conocimientos",
       "disciplina": "Historia",
       "categoria": "Historia",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "Audiovisual",
@@ -1042,7 +1043,7 @@
       "descripcion": "Introducción a la Historia del Arte (presentaciones, vídeos y documentos), tema 1: raíces del arte europeo, arte en la Prehistoria, arte clásico (Grecia y Roma), arquitectura y escultura romana.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa",
@@ -1060,7 +1061,7 @@
       "descripcion": "Canal de YouTube con vídeos sobre Historia del Arte.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Vídeo o canal",
       "etiquetas": [
         "Audiovisual",
@@ -1078,7 +1079,7 @@
       "descripcion": "Este es el sitio de Antonio Calero, profesor de Historia del IES Puerto de la Torre, de Málaga.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa",
@@ -1096,7 +1097,7 @@
       "descripcion": "Aula virtual de Bachillerato y ESO para Historia de España, Geografía de España e Historia del Arte, de Domingo Roa Bravo, profesor del Instituto Diego de Guzmán y Quesada de Huelva.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa",
@@ -1114,7 +1115,7 @@
       "descripcion": "Materiales y recursos para 2.º de Bachillerato.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa",
@@ -1132,7 +1133,7 @@
       "descripcion": "Temario completo de Historia del Arte publicado en el portal educativo del IES Sabuco.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa"
@@ -1149,7 +1150,7 @@
       "descripcion": "",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "Bachillerato"
@@ -1166,7 +1167,7 @@
       "descripcion": "Recopilación de enlaces sobre introducción a la Historia del Arte, arte rupestre, Mesopotamia y Egipto.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa"
@@ -1183,7 +1184,7 @@
       "descripcion": "Índice de unidades: introducción a la Historia del Arte, arte griego, romano, románico, gótico, islámico y posteriores.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa"
@@ -1200,7 +1201,7 @@
       "descripcion": "Asociación Proyecto Clío (Luis A. Ortega, M.ª Pilar Rivero y Chimo Soler): conjunto de 25 unidades didácticas para el desarrollo del temario de Historia del Arte universal de 2.º de Bachillerato.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa",
@@ -1218,7 +1219,7 @@
       "descripcion": "Blog de recursos para clase de historia, geografía y arte: resúmenes, actividades, esquemas y TIC para alumnado y profesorado.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "Repositorios de Historia del Arte"
@@ -1235,7 +1236,7 @@
       "descripcion": "",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa",
@@ -1253,7 +1254,7 @@
       "descripcion": "",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa"
@@ -1270,7 +1271,7 @@
       "descripcion": "Materiales para el curso sobre proyectos de arte, artistas y obras de referencia.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "IA educativa"
@@ -1287,7 +1288,7 @@
       "descripcion": "Página web creada por el profesor José Antonio Palomo Molano como herramienta de trabajo y banco de recursos para el alumnado de Ciencias Sociales del IES Tierrablanca, en La Zarza (Badajoz).",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "REA"
@@ -1304,7 +1305,7 @@
       "descripcion": "La Historia del Arte tiene por objeto de estudio la obra de arte como producto resultante de la inteligencia, la creatividad y la actuación humanas en diversas sociedades y culturas.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato",
+      "nivel": "2.º de Bachillerato (PAU)",
       "tipo": "Enlace web",
       "etiquetas": [
         "REA",
