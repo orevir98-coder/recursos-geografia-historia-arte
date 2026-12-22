@@ -669,7 +669,7 @@ def main():
     out_data = {
         "meta": {
             "titulo": "Recursos de Geografía, Historia e Historia del Arte",
-            "subtitulo": "Selección docente de fuentes digitales, cartografía, patrimonio y herramientas didácticas para el curso del Centro de Profesores y Recursos de la Región de Murcia.",
+            "subtitulo": "Selección de fuentes digitales, cartografía, patrimonio y herramientas didácticas para el curso del Centro de Profesores y Recursos de la Región de Murcia.",
             "autor": "Alfredo Rivero Rodríguez · Profesor de Geografía e Historia (IES Juan Sebastián Elcano, Cartagena)",
             "actualizado": "2026-12-22",
             "imagen_cabecera": hero_info["path"],
