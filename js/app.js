@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  const CLAVE_VISTA = "recursos_cpr_vista_editorial_v1";
+
   const ORDEN_DISCIPLINAS = [
     "Geografía",
     "Historia",
@@ -12,15 +14,42 @@
     "Inteligencia artificial"
   ];
 
+  const ORDEN_NIVELES = [
+    "ESO",
+    "1.º de Bachillerato",
+    "2.º de Bachillerato",
+    "2.º de Bachillerato (PAU)",
+    "Secundaria y Bachillerato",
+    "Universidad / UNED",
+    "Profesorado",
+    "Profesorado y alumnado",
+    "Todos los niveles"
+  ];
+
+  function leerVistaPreferida() {
+    try {
+      const v = localStorage.getItem(CLAVE_VISTA);
+      if (v === "lista" || v === "cuadricula") return v;
+    } catch (_err) {
+      // Sin acción.
+    }
+    return "cuadricula";
+  }
+
   const estado = {
     datos: null,
     sesion: window.GitHubAdmin.leerSesion(),
-    cambiosPendientes: false,
+    contadorCambios: 0,
     imagenesPendientes: new Map(),
-    imagenSeleccionadaEnForm: null,
+    imagenSeleccionadaRecurso: null,
+    imagenSeleccionadaCategoria: null,
+    imagenSeleccionadaPortada: null,
     filtroDisciplina: "todas",
     filtroCategoria: "todas",
+    filtroNivel: "todos",
     filtroTipo: "todos",
+    orden: "editorial",
+    vista: leerVistaPreferida(),
     consulta: ""
   };
 
@@ -30,7 +59,9 @@
   const elAdminProgreso = document.getElementById("admin-progreso");
   const elBtnAdminAnadir = document.getElementById("btn-admin-anadir");
   const elBtnAdminCategorias = document.getElementById("btn-admin-categorias");
+  const elBtnAdminPortada = document.getElementById("btn-admin-portada");
   const elBtnAdminExportar = document.getElementById("btn-admin-exportar");
+  const elInputImportarJson = document.getElementById("input-importar-json");
   const elBtnAdminPublicar = document.getElementById("btn-admin-publicar");
   const elBtnAdminCerrarSesion = document.getElementById("btn-admin-cerrar-sesion");
 
@@ -45,30 +76,51 @@
   const elBtnLimpiarBusqueda = document.getElementById("btn-limpiar-busqueda");
   const elFiltrosDisciplinas = document.getElementById("filtros-disciplinas");
   const elSelectCategoria = document.getElementById("select-categoria");
+  const elSelectNivel = document.getElementById("select-nivel");
   const elSelectTipo = document.getElementById("select-tipo");
+  const elSelectOrden = document.getElementById("select-orden");
+  const elBtnVistaCuadricula = document.getElementById("btn-vista-cuadricula");
+  const elBtnVistaLista = document.getElementById("btn-vista-lista");
   const elBtnLimpiarFiltros = document.getElementById("btn-limpiar-filtros");
+  const elBtnCopiarVista = document.getElementById("btn-copiar-vista");
   const elContador = document.getElementById("contador-resultados");
   const elEstadoCarga = document.getElementById("estado-carga");
   const elListado = document.getElementById("listado-catalogo");
   const elPieActualizacion = document.getElementById("pie-actualizacion");
   const elToast = document.getElementById("aviso-toast");
 
+  const modalFicha = document.getElementById("modal-ficha");
   const modalAdmin = document.getElementById("modal-admin");
   const formAdmin = document.getElementById("form-admin");
   const elAdminError = document.getElementById("admin-error");
   const elBtnModalCerrarSesion = document.getElementById("btn-modal-cerrar-sesion");
+
+  const modalPortada = document.getElementById("modal-portada");
+  const formPortada = document.getElementById("form-portada");
+  const elPortadaArchivo = document.getElementById("portada-imagen-archivo");
+  const elPortadaEstado = document.getElementById("portada-imagen-estado");
+  const elPortadaUrl = document.getElementById("portada-imagen-url");
+  const elPortadaCredito = document.getElementById("portada-credito");
+  const elPortadaPreviewWrap = document.getElementById("portada-imagen-preview-wrap");
+  const elPortadaPreview = document.getElementById("portada-imagen-preview");
 
   const modalRecurso = document.getElementById("modal-recurso");
   const formRecurso = document.getElementById("form-recurso");
   const elRecImagenArchivo = document.getElementById("rec-imagen-archivo");
   const elRecImagenEstado = document.getElementById("rec-imagen-estado");
   const elRecImagenUrl = document.getElementById("rec-imagen-url");
+  const elRecEncuadre = document.getElementById("rec-encuadre");
   const elRecCredito = document.getElementById("rec-credito-imagen");
   const elRecPreviewWrap = document.getElementById("rec-imagen-preview-wrap");
   const elRecPreview = document.getElementById("rec-imagen-preview");
 
   const modalCategorias = document.getElementById("modal-categorias");
   const formCategoria = document.getElementById("form-categoria");
+  const elCatArchivo = document.getElementById("cat-imagen-archivo");
+  const elCatEstado = document.getElementById("cat-imagen-estado");
+  const elCatImagen = document.getElementById("cat-imagen");
+  const elCatPreviewWrap = document.getElementById("cat-imagen-preview-wrap");
+  const elCatPreview = document.getElementById("cat-imagen-preview");
   const elListaCategorias = document.getElementById("lista-gestion-categorias");
   const elBtnCancelarEditCat = document.getElementById("btn-cancelar-edit-cat");
   const elBtnGuardarCat = document.getElementById("btn-guardar-cat");
@@ -106,17 +158,37 @@
     return svg;
   }
 
-  function slugify(texto) {
+  function normalizarTexto(texto) {
     return String(texto || "")
-      .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  }
+
+  function slugify(texto) {
+    return normalizarTexto(texto)
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "");
   }
 
   function generarId(prefijo) {
     return prefijo + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+  }
+
+  function encuadreValido(valor) {
+    if (valor === "top" || valor === "bottom" || valor === "center") return valor;
+    return "center";
+  }
+
+  function establecerPreview(imgEl, wrapEl, src, encuadre) {
+    if (src) {
+      imgEl.src = src;
+      imgEl.style.objectPosition = encuadreValido(encuadre);
+      wrapEl.hidden = false;
+    } else {
+      imgEl.removeAttribute("src");
+      wrapEl.hidden = true;
+    }
   }
 
   function obtenerDisciplinas() {
@@ -139,10 +211,84 @@
     return lista;
   }
 
-  function marcarCambiosPendientes() {
-    estado.cambiosPendientes = true;
+  function obtenerNiveles() {
+    const set = new Set();
+    (estado.datos.recursos || []).forEach((r) => {
+      if (r.nivel) set.add(r.nivel);
+    });
+    const lista = Array.from(set);
+    lista.sort((a, b) => {
+      const ia = ORDEN_NIVELES.indexOf(a);
+      const ib = ORDEN_NIVELES.indexOf(b);
+      if (ia === -1 && ib === -1) return a.localeCompare(b, "es");
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+    return lista;
+  }
+
+  function leerParametrosUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    const disc = params.get("disciplina");
+    const cat = params.get("categoria");
+    const nivel = params.get("nivel");
+    const tipo = params.get("tipo");
+    const orden = params.get("orden");
+    const vista = params.get("vista");
+
+    if (q !== null) {
+      estado.consulta = q;
+      elInputBuscar.value = q;
+    }
+    if (disc) estado.filtroDisciplina = disc;
+    if (cat) estado.filtroCategoria = cat;
+    if (nivel) estado.filtroNivel = nivel;
+    if (tipo) estado.filtroTipo = tipo;
+    if (orden === "editorial" || orden === "az" || orden === "recientes") estado.orden = orden;
+    if (vista === "lista" || vista === "cuadricula") estado.vista = vista;
+  }
+
+  function sincronizarUrl() {
+    const params = new URLSearchParams();
+    if (estado.consulta.trim()) params.set("q", estado.consulta.trim());
+    if (estado.filtroDisciplina !== "todas") params.set("disciplina", estado.filtroDisciplina);
+    if (estado.filtroCategoria !== "todas") params.set("categoria", estado.filtroCategoria);
+    if (estado.filtroNivel !== "todos") params.set("nivel", estado.filtroNivel);
+    if (estado.filtroTipo !== "todos") params.set("tipo", estado.filtroTipo);
+    if (estado.orden !== "editorial") params.set("orden", estado.orden);
+    if (estado.vista !== "cuadricula") params.set("vista", estado.vista);
+
+    const qs = params.toString();
+    const nuevaUrl = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+    window.history.replaceState(null, "", nuevaUrl);
+  }
+
+  function marcarCambioLocal() {
+    estado.contadorCambios += 1;
     estado.datos.meta.actualizado = new Date().toISOString().slice(0, 10);
     actualizarBarraAdmin();
+  }
+
+  function contarImagenesReferenciadasPendientes() {
+    const refs = new Set();
+    if (estado.datos && estado.datos.meta && estado.datos.meta.imagen_cabecera) {
+      refs.add(estado.datos.meta.imagen_cabecera);
+    }
+    if (estado.datos) {
+      (estado.datos.categorias || []).forEach((c) => {
+        if (c.imagen) refs.add(c.imagen);
+      });
+      (estado.datos.recursos || []).forEach((r) => {
+        if (r.imagen) refs.add(r.imagen);
+      });
+    }
+    let count = 0;
+    for (const ruta of estado.imagenesPendientes.keys()) {
+      if (refs.has(ruta)) count += 1;
+    }
+    return count;
   }
 
   function actualizarBarraAdmin() {
@@ -154,13 +300,29 @@
       return;
     }
     const base = "Edición activa en " + estado.sesion.owner + "/" + estado.sesion.repo + " (" + estado.sesion.branch + ")";
-    if (estado.cambiosPendientes) {
-      const nImg = estado.imagenesPendientes.size;
-      const extra = nImg > 0 ? " · " + nImg + (nImg === 1 ? " imagen pendiente" : " imágenes pendientes") : "";
-      elAdminEstado.textContent = base + " · cambios sin publicar" + extra;
+    if (estado.contadorCambios > 0) {
+      const nImg = contarImagenesReferenciadasPendientes();
+      const txtCambios =
+        estado.contadorCambios === 1
+          ? "1 cambio sin publicar"
+          : estado.contadorCambios + " cambios sin publicar";
+      const txtImg =
+        nImg > 0
+          ? " · " + nImg + (nImg === 1 ? " imagen pendiente" : " imágenes pendientes")
+          : "";
+      elAdminEstado.textContent = base + " · " + txtCambios + txtImg;
     } else {
       elAdminEstado.textContent = base;
     }
+  }
+
+  function obtenerSrcImagen(ruta) {
+    if (!ruta) return "";
+    const pendiente = estado.imagenesPendientes.get(ruta);
+    if (pendiente && pendiente.dataUrl) {
+      return pendiente.dataUrl;
+    }
+    return ruta;
   }
 
   function renderizarPortada() {
@@ -170,7 +332,7 @@
     elHeroSubtitulo.textContent = meta.subtitulo || "";
     elHeroAutor.textContent = meta.autor || "";
     if (meta.imagen_cabecera) {
-      elHeroImagen.src = meta.imagen_cabecera;
+      elHeroImagen.src = obtenerSrcImagen(meta.imagen_cabecera);
       elHeroImagen.alt = meta.titulo || "Fotografía editorial de cabecera";
     }
     elHeroCredito.textContent = meta.credito_cabecera ? "Fotografía: " + meta.credito_cabecera : "";
@@ -193,6 +355,13 @@
       const disc = btn.getAttribute("data-nav-disciplina");
       btn.setAttribute("aria-current", String(disc === estado.filtroDisciplina));
     });
+  }
+
+  function actualizarBotonesVista() {
+    const esLista = estado.vista === "lista";
+    elListado.classList.toggle("modo-lista", esLista);
+    elBtnVistaCuadricula.setAttribute("aria-pressed", String(!esLista));
+    elBtnVistaLista.setAttribute("aria-pressed", String(esLista));
   }
 
   function renderizarFiltros() {
@@ -223,29 +392,33 @@
 
     // Categorías combinables según disciplina seleccionada
     const categoriasDisponibles = [];
-    const seen = new Set();
+    const seenCat = new Set();
     (estado.datos.categorias || []).forEach((c) => {
       if (estado.filtroDisciplina === "todas" || c.disciplina === estado.filtroDisciplina) {
-        if (!seen.has(c.nombre)) {
-          seen.add(c.nombre);
+        if (!seenCat.has(c.nombre)) {
+          seenCat.add(c.nombre);
           categoriasDisponibles.push(c.nombre);
         }
       }
     });
     (estado.datos.recursos || []).forEach((r) => {
       if (estado.filtroDisciplina === "todas" || r.disciplina === estado.filtroDisciplina) {
-        if (r.categoria && !seen.has(r.categoria)) {
-          seen.add(r.categoria);
+        if (r.categoria && !seenCat.has(r.categoria)) {
+          seenCat.add(r.categoria);
           categoriasDisponibles.push(r.categoria);
         }
       }
     });
 
+    if (estado.filtroCategoria !== "todas" && !seenCat.has(estado.filtroCategoria)) {
+      estado.filtroCategoria = "todas";
+    }
+
     elSelectCategoria.innerHTML = "";
-    const optAll = document.createElement("option");
-    optAll.value = "todas";
-    optAll.textContent = "Todas las categorías";
-    elSelectCategoria.appendChild(optAll);
+    const optAllCat = document.createElement("option");
+    optAllCat.value = "todas";
+    optAllCat.textContent = "Todas las categorías";
+    elSelectCategoria.appendChild(optAllCat);
 
     categoriasDisponibles.forEach((cat) => {
       const opt = document.createElement("option");
@@ -255,45 +428,125 @@
       elSelectCategoria.appendChild(opt);
     });
 
+    // Niveles educativos sincronizados con data/recursos.json
+    const niveles = obtenerNiveles();
+    if (estado.filtroNivel !== "todos" && !niveles.includes(estado.filtroNivel)) {
+      estado.filtroNivel = "todos";
+    }
+    elSelectNivel.innerHTML = "";
+    const optAllNiv = document.createElement("option");
+    optAllNiv.value = "todos";
+    optAllNiv.textContent = "Todos los niveles";
+    elSelectNivel.appendChild(optAllNiv);
+
+    niveles.forEach((niv) => {
+      const opt = document.createElement("option");
+      opt.value = niv;
+      opt.textContent = niv;
+      if (niv === estado.filtroNivel) opt.selected = true;
+      elSelectNivel.appendChild(opt);
+    });
+
     elSelectTipo.value = estado.filtroTipo;
+    elSelectOrden.value = estado.orden;
     elBtnLimpiarBusqueda.hidden = !estado.consulta;
     elBtnLimpiarFiltros.hidden = !(
       estado.filtroDisciplina !== "todas" ||
       estado.filtroCategoria !== "todas" ||
+      estado.filtroNivel !== "todos" ||
       estado.filtroTipo !== "todos" ||
+      estado.orden !== "editorial" ||
       estado.consulta.trim() !== ""
     );
+
+    actualizarBotonesVista();
     sincronizarNavSuperior();
+    sincronizarUrl();
   }
 
   function recursoCoincide(r) {
     if (estado.filtroDisciplina !== "todas" && r.disciplina !== estado.filtroDisciplina) return false;
     if (estado.filtroCategoria !== "todas" && r.categoria !== estado.filtroCategoria) return false;
+    if (estado.filtroNivel !== "todos" && r.nivel !== estado.filtroNivel) return false;
     if (estado.filtroTipo !== "todos" && r.tipo !== estado.filtroTipo) return false;
     if (estado.consulta.trim()) {
-      const q = estado.consulta.trim().toLowerCase();
+      const q = normalizarTexto(estado.consulta.trim());
       const etiquetasTxt = Array.isArray(r.etiquetas) ? r.etiquetas.join(" ") : "";
-      const pajar = [r.titulo, r.descripcion, etiquetasTxt, r.disciplina, r.categoria, r.tipo, r.url]
-        .join(" ")
-        .toLowerCase();
+      const pajar = normalizarTexto(
+        [r.titulo, r.descripcion, etiquetasTxt, r.disciplina, r.categoria, r.nivel, r.tipo, r.url].join(" ")
+      );
       if (!pajar.includes(q)) return false;
     }
     return true;
   }
 
-  function obtenerSrcImagen(ruta) {
-    if (!ruta) return "";
-    const pendiente = estado.imagenesPendientes.get(ruta);
-    if (pendiente && pendiente.dataUrl) {
-      return pendiente.dataUrl;
+  function abrirFichaRecurso(rec) {
+    document.getElementById("ficha-titulo").textContent = rec.titulo;
+
+    const img = document.getElementById("ficha-imagen");
+    const src = obtenerSrcImagen(rec.imagen) || (estado.datos.meta && estado.datos.meta.imagen_cabecera) || "";
+    if (src) {
+      img.src = src;
+      img.alt = rec.titulo;
+      img.style.objectPosition = encuadreValido(rec.encuadre_imagen);
+    } else {
+      img.removeAttribute("src");
     }
-    return ruta;
+
+    const credEl = document.getElementById("ficha-credito");
+    credEl.textContent = rec.credito_imagen ? "Fotografía: " + rec.credito_imagen : "";
+    credEl.hidden = !rec.credito_imagen;
+
+    const etiqEl = document.getElementById("ficha-etiquetas");
+    etiqEl.innerHTML = "";
+    const tagDisc = crearEl("span", "etiqueta etiqueta-disciplina", rec.disciplina);
+    tagDisc.setAttribute("data-disc", slugify(rec.disciplina));
+    etiqEl.appendChild(tagDisc);
+    if (rec.categoria && rec.categoria !== rec.disciplina) {
+      etiqEl.appendChild(crearEl("span", "etiqueta", rec.categoria));
+    }
+
+    document.getElementById("ficha-meta").textContent = [
+      rec.tipo,
+      rec.nivel,
+      rec.es_local ? "Archivo local" : ""
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    const descEl = document.getElementById("ficha-descripcion");
+    descEl.textContent = rec.descripcion || "Sin descripción detallada registrada.";
+
+    const avisoEl = document.getElementById("ficha-aviso");
+    if (rec.aviso_origen) {
+      avisoEl.textContent = rec.aviso_origen;
+      avisoEl.hidden = false;
+    } else {
+      avisoEl.textContent = "";
+      avisoEl.hidden = true;
+    }
+
+    const tagsLista = document.getElementById("ficha-tags-lista");
+    tagsLista.innerHTML = "";
+    if (Array.isArray(rec.etiquetas) && rec.etiquetas.length > 0) {
+      rec.etiquetas.forEach((tag) => {
+        tagsLista.appendChild(crearEl("span", "etiqueta", tag));
+      });
+    }
+
+    document.getElementById("ficha-url-texto").textContent = rec.url;
+
+    const enlace = document.getElementById("ficha-enlace");
+    enlace.href = rec.url;
+    enlace.textContent = rec.tipo === "Documento PDF" ? "Abrir documento" : "Abrir recurso";
+
+    modalFicha.showModal();
   }
 
   function renderizarTarjeta(rec, idxGlobal, totalGlobal) {
     const li = crearEl("li", "tarjeta-recurso");
 
-    // Imagen 16:9
+    // Imagen 16:9 con encuadre configurable
     const linkImg = crearEl("a", "tarjeta-imagen-enlace");
     linkImg.href = rec.url;
     linkImg.target = "_blank";
@@ -306,6 +559,7 @@
     img.alt = rec.titulo;
     img.loading = "lazy";
     img.decoding = "async";
+    img.style.objectPosition = encuadreValido(rec.encuadre_imagen);
     linkImg.appendChild(img);
     li.appendChild(linkImg);
 
@@ -343,9 +597,11 @@
     cuerpo.appendChild(crearEl("p", "tarjeta-meta-linea", metaTxt));
     li.appendChild(cuerpo);
 
-    // Pie con enlace, controles de edición y crédito fotográfico
+    // Pie con enlaces, ficha, controles de edición y crédito fotográfico
     const pie = crearEl("div", "tarjeta-pie");
     const filaAcc = crearEl("div", "tarjeta-acciones-fila");
+
+    const enlacesPrimarios = crearEl("div", "tarjeta-enlaces-primarios");
 
     const enlaceAbrir = crearEl("a", "tarjeta-enlace");
     enlaceAbrir.href = rec.url;
@@ -353,20 +609,28 @@
     enlaceAbrir.rel = "noopener noreferrer";
     enlaceAbrir.appendChild(crearEl("span", "", rec.tipo === "Documento PDF" ? "Abrir documento" : "Abrir recurso"));
     enlaceAbrir.appendChild(svgLinea('<path d="M7 17 17 7"/><path d="M8 7h9v9"/>', 13));
-    filaAcc.appendChild(enlaceAbrir);
+    enlacesPrimarios.appendChild(enlaceAbrir);
+
+    const btnFicha = crearEl("button", "btn-ver-ficha", "Ver ficha");
+    btnFicha.type = "button";
+    btnFicha.setAttribute("aria-label", "Ver ficha de " + rec.titulo);
+    btnFicha.addEventListener("click", () => abrirFichaRecurso(rec));
+    enlacesPrimarios.appendChild(btnFicha);
+
+    filaAcc.appendChild(enlacesPrimarios);
 
     if (estado.sesion) {
       const ctrl = crearEl("div", "tarjeta-controles-admin");
 
       const bUp = crearEl("button", "btn-mini", "Subir");
       bUp.type = "button";
-      bUp.disabled = idxGlobal <= 0;
+      bUp.disabled = idxGlobal <= 0 || estado.orden !== "editorial";
       bUp.setAttribute("aria-label", "Subir orden de " + rec.titulo);
       bUp.addEventListener("click", () => moverRecurso(rec.id, -1));
 
       const bDown = crearEl("button", "btn-mini", "Bajar");
       bDown.type = "button";
-      bDown.disabled = idxGlobal >= totalGlobal - 1;
+      bDown.disabled = idxGlobal >= totalGlobal - 1 || estado.orden !== "editorial";
       bDown.setAttribute("aria-label", "Bajar orden de " + rec.titulo);
       bDown.addEventListener("click", () => moverRecurso(rec.id, 1));
 
@@ -394,6 +658,8 @@
 
   function renderizarCatalogo() {
     elListado.innerHTML = "";
+    actualizarBotonesVista();
+
     const todos = estado.datos.recursos || [];
     const filtrados = todos.filter(recursoCoincide);
 
@@ -414,13 +680,51 @@
       return;
     }
 
-    // Mapa de metadatos de categorías
+    // Ordenaciones planas (alfabético o más recientes)
+    if (estado.orden === "az" || estado.orden === "recientes") {
+      const ordenados = filtrados.slice();
+      if (estado.orden === "az") {
+        ordenados.sort((a, b) =>
+          String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", { sensitivity: "base" })
+        );
+      } else {
+        const indices = new Map(todos.map((item, idx) => [item.id, idx]));
+        ordenados.sort((a, b) => {
+          const fa = a.fecha_alta || "";
+          const fb = b.fecha_alta || "";
+          if (fa !== fb) return fb.localeCompare(fa);
+          return (indices.get(b.id) || 0) - (indices.get(a.id) || 0);
+        });
+      }
+
+      const sec = crearEl("section", "seccion-categoria");
+      const cab = crearEl("div", "categoria-cabecera");
+      const meta = crearEl("div", "categoria-meta");
+      meta.appendChild(
+        crearEl("h2", "categoria-titulo", estado.orden === "az" ? "Índice alfabético" : "Recursos más recientes")
+      );
+      cab.appendChild(meta);
+      cab.appendChild(
+        crearEl("span", "categoria-cuenta", ordenados.length === 1 ? "1 recurso" : ordenados.length + " recursos")
+      );
+      sec.appendChild(cab);
+
+      const ul = crearEl("ul", "rejilla-recursos");
+      ordenados.forEach((rec) => {
+        const idxGlobal = todos.findIndex((x) => x.id === rec.id);
+        ul.appendChild(renderizarTarjeta(rec, idxGlobal, todos.length));
+      });
+      sec.appendChild(ul);
+      elListado.appendChild(sec);
+      return;
+    }
+
+    // Orden editorial agrupado por categoría
     const mapaCat = new Map();
     (estado.datos.categorias || []).forEach((c) => {
       mapaCat.set(c.disciplina + "||" + c.nombre, c);
     });
 
-    // Agrupar preservando el orden actual de recursos/categorías
     const grupos = new Map();
     filtrados.forEach((rec) => {
       const key = rec.disciplina + "||" + rec.categoria;
@@ -489,7 +793,7 @@
     const tmp = arr[i];
     arr[i] = arr[j];
     arr[j] = tmp;
-    marcarCambiosPendientes();
+    marcarCambioLocal();
     renderizarCatalogo();
   }
 
@@ -498,7 +802,7 @@
     if (!rec) return;
     if (!window.confirm("¿Eliminar el recurso «" + rec.titulo + "»?")) return;
     estado.datos.recursos = estado.datos.recursos.filter((r) => r.id !== id);
-    marcarCambiosPendientes();
+    marcarCambioLocal();
     renderizarTodo();
     mostrarToast("Recurso eliminado. Pulsa «Publicar cambios en GitHub» para guardar.");
   }
@@ -530,23 +834,31 @@
     });
   }
 
-  function actualizarPreviewImagen(src) {
-    if (src) {
-      elRecPreview.src = src;
-      elRecPreviewWrap.hidden = false;
-    } else {
-      elRecPreview.src = "";
-      elRecPreviewWrap.hidden = true;
-    }
+  function abrirModalPortada() {
+    const meta = estado.datos.meta || {};
+    estado.imagenSeleccionadaPortada = null;
+    elPortadaArchivo.value = "";
+    elPortadaEstado.textContent = "";
+    document.getElementById("portada-titulo").value = meta.titulo || "";
+    document.getElementById("portada-subtitulo").value = meta.subtitulo || "";
+    document.getElementById("portada-autor").value = meta.autor || "";
+    elPortadaUrl.value = meta.imagen_cabecera || "";
+    elPortadaCredito.value = meta.credito_cabecera || "";
+    establecerPreview(elPortadaPreview, elPortadaPreviewWrap, obtenerSrcImagen(meta.imagen_cabecera), "center");
+    modalPortada.showModal();
+    document.getElementById("portada-titulo").focus();
   }
 
   function abrirModalRecurso(rec) {
-    estado.imagenSeleccionadaEnForm = null;
+    estado.imagenSeleccionadaRecurso = null;
     elRecImagenArchivo.value = "";
     elRecImagenEstado.textContent = "";
 
     const selDisc = document.getElementById("rec-disciplina");
-    poblarSelectDisciplinas(selDisc, rec ? rec.disciplina : (estado.filtroDisciplina !== "todas" ? estado.filtroDisciplina : "Geografía"));
+    poblarSelectDisciplinas(
+      selDisc,
+      rec ? rec.disciplina : (estado.filtroDisciplina !== "todas" ? estado.filtroDisciplina : "Geografía")
+    );
     poblarDatalistCategorias();
 
     document.getElementById("modal-recurso-titulo").textContent = rec ? "Editar recurso" : "Añadir recurso";
@@ -554,14 +866,30 @@
     document.getElementById("rec-titulo").value = rec ? rec.titulo : "";
     document.getElementById("rec-url").value = rec ? rec.url : "";
     document.getElementById("rec-categoria").value = rec ? rec.categoria : (estado.filtroCategoria !== "todas" ? estado.filtroCategoria : "");
-    document.getElementById("rec-nivel").value = rec ? (rec.nivel || "Secundaria y Bachillerato") : "Secundaria y Bachillerato";
+
+    const selNivel = document.getElementById("rec-nivel");
+    const nivelVal = rec && rec.nivel ? rec.nivel : "Secundaria y Bachillerato";
+    if (!Array.from(selNivel.options).some((o) => o.value === nivelVal)) {
+      const optExtra = document.createElement("option");
+      optExtra.value = nivelVal;
+      optExtra.textContent = nivelVal;
+      selNivel.appendChild(optExtra);
+    }
+    selNivel.value = nivelVal;
+
     document.getElementById("rec-tipo").value = rec ? (rec.tipo || "Enlace web") : "Enlace web";
     document.getElementById("rec-descripcion").value = rec ? (rec.descripcion || "") : "";
     document.getElementById("rec-etiquetas").value = rec && Array.isArray(rec.etiquetas) ? rec.etiquetas.join(", ") : "";
     elRecImagenUrl.value = rec ? (rec.imagen || "") : "";
+    elRecEncuadre.value = encuadreValido(rec && rec.encuadre_imagen);
     elRecCredito.value = rec ? (rec.credito_imagen || "") : "";
 
-    actualizarPreviewImagen(rec ? obtenerSrcImagen(rec.imagen) : "");
+    establecerPreview(
+      elRecPreview,
+      elRecPreviewWrap,
+      rec ? obtenerSrcImagen(rec.imagen) : "",
+      elRecEncuadre.value
+    );
     modalRecurso.showModal();
     document.getElementById("rec-titulo").focus();
   }
@@ -588,12 +916,16 @@
       const bEd = crearEl("button", "btn-mini", "Editar");
       bEd.type = "button";
       bEd.addEventListener("click", () => {
+        estado.imagenSeleccionadaCategoria = null;
+        elCatArchivo.value = "";
+        elCatEstado.textContent = "";
         document.getElementById("cat-id-edit").value = cat.id;
         document.getElementById("cat-nombre").value = cat.nombre;
         poblarSelectDisciplinas(document.getElementById("cat-disciplina"), cat.disciplina);
         document.getElementById("cat-descripcion").value = cat.descripcion || "";
-        document.getElementById("cat-imagen").value = cat.imagen || "";
+        elCatImagen.value = cat.imagen || "";
         document.getElementById("cat-credito").value = cat.credito_imagen || "";
+        establecerPreview(elCatPreview, elCatPreviewWrap, obtenerSrcImagen(cat.imagen), "center");
         elBtnGuardarCat.textContent = "Guardar categoría";
         elBtnCancelarEditCat.hidden = false;
         document.getElementById("cat-nombre").focus();
@@ -614,7 +946,7 @@
           );
         }
         if (estado.filtroCategoria === cat.nombre) estado.filtroCategoria = "todas";
-        marcarCambiosPendientes();
+        marcarCambioLocal();
         renderizarListaCategorias();
         renderizarTodo();
         mostrarToast("Categoría eliminada.");
@@ -628,10 +960,42 @@
 
   function resetearFormCategoria() {
     formCategoria.reset();
+    estado.imagenSeleccionadaCategoria = null;
+    elCatArchivo.value = "";
+    elCatEstado.textContent = "";
     document.getElementById("cat-id-edit").value = "";
     poblarSelectDisciplinas(document.getElementById("cat-disciplina"), "Geografía");
+    establecerPreview(elCatPreview, elCatPreviewWrap, "", "center");
     elBtnGuardarCat.textContent = "Añadir categoría";
     elBtnCancelarEditCat.hidden = true;
+  }
+
+  function validarEsquemaJson(data) {
+    if (!data || typeof data !== "object") {
+      return "El archivo no contiene un objeto JSON válido.";
+    }
+    if (!data.meta || typeof data.meta !== "object" || !data.meta.titulo) {
+      return "Falta el bloque «meta» con el campo «titulo».";
+    }
+    if (!Array.isArray(data.categorias)) {
+      return "El campo «categorias» debe ser una lista.";
+    }
+    if (!Array.isArray(data.recursos)) {
+      return "El campo «recursos» debe ser una lista.";
+    }
+    const catInvalida = data.categorias.find(
+      (c) => !c || typeof c !== "object" || !c.nombre || !c.disciplina
+    );
+    if (catInvalida) {
+      return "Todas las categorías deben incluir «nombre» y «disciplina».";
+    }
+    const recInvalido = data.recursos.find(
+      (r) => !r || typeof r !== "object" || !r.titulo || !r.url || !r.disciplina || !r.categoria
+    );
+    if (recInvalido) {
+      return "Todos los recursos deben incluir «titulo», «url», «disciplina» y «categoria».";
+    }
+    return null;
   }
 
   function exportarJson() {
@@ -648,6 +1012,28 @@
     mostrarToast("Copia de recursos.json descargada.");
   }
 
+  async function copiarEnlaceVista() {
+    const url = window.location.href;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const tmp = document.createElement("textarea");
+        tmp.value = url;
+        tmp.setAttribute("readonly", "");
+        tmp.style.position = "absolute";
+        tmp.style.left = "-9999px";
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        tmp.remove();
+      }
+      mostrarToast("Enlace de esta vista copiado al portapapeles.");
+    } catch (_err) {
+      mostrarToast("No se pudo copiar el enlace automáticamente.");
+    }
+  }
+
   function abrirModalAdmin() {
     elAdminError.hidden = true;
     const cfg = estado.sesion || window.GitHubAdmin.CONFIG_DEFECTO;
@@ -661,8 +1047,16 @@
   }
 
   function cerrarSesionEdicion() {
+    if (
+      estado.contadorCambios > 0 &&
+      !window.confirm("Hay cambios sin publicar en GitHub. ¿Cerrar la sesión de edición igualmente?")
+    ) {
+      return;
+    }
     window.GitHubAdmin.borrarSesion();
     estado.sesion = null;
+    estado.contadorCambios = 0;
+    estado.imagenesPendientes.clear();
     elAdminProgreso.hidden = true;
     actualizarBarraAdmin();
     renderizarCatalogo();
@@ -670,7 +1064,34 @@
     mostrarToast("Sesión de edición cerrada y token borrado.");
   }
 
-  // Listeners de interfaz
+  async function manejarArchivoWebP(file, prefijo, nombreBase, estadoEl, urlEl, previewImg, previewWrap, encuadreFn) {
+    estadoEl.textContent = "Optimizando imagen a formato WebP (máx. 1200 px)…";
+    const opt = await window.GitHubAdmin.comprimirImagenAWebP(file, {
+      maxAncho: 1200,
+      maxBytes: 150 * 1024
+    });
+    const baseSlug = slugify(nombreBase || file.name.replace(/\.[^.]+$/, "")).slice(0, 32) || "imagen";
+    const rutaNueva = "./assets/img/" + prefijo + "-" + baseSlug + "-" + Date.now().toString(36) + ".webp";
+    urlEl.value = rutaNueva;
+    establecerPreview(previewImg, previewWrap, opt.dataUrl, encuadreFn ? encuadreFn() : "center");
+    estadoEl.textContent =
+      "Lista para subir: " + opt.width + "×" + opt.height + " px · " + Math.round(opt.sizeBytes / 1024) + " KB (WebP).";
+    return {
+      ruta: rutaNueva,
+      base64: opt.base64,
+      dataUrl: opt.dataUrl
+    };
+  }
+
+  // Aviso al cerrar la pestaña con cambios pendientes
+  window.addEventListener("beforeunload", (e) => {
+    if (estado.contadorCambios > 0 || contarImagenesReferenciadasPendientes() > 0) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  // Listeners de interfaz pública
   document.querySelectorAll("[data-nav-disciplina]").forEach((btn) => {
     btn.addEventListener("click", () => {
       estado.filtroDisciplina = btn.getAttribute("data-nav-disciplina");
@@ -702,8 +1123,34 @@
     renderizarCatalogo();
   });
 
+  elSelectNivel.addEventListener("change", (e) => {
+    estado.filtroNivel = e.target.value;
+    renderizarFiltros();
+    renderizarCatalogo();
+  });
+
   elSelectTipo.addEventListener("change", (e) => {
     estado.filtroTipo = e.target.value;
+    renderizarFiltros();
+    renderizarCatalogo();
+  });
+
+  elSelectOrden.addEventListener("change", (e) => {
+    estado.orden = e.target.value;
+    renderizarFiltros();
+    renderizarCatalogo();
+  });
+
+  elBtnVistaCuadricula.addEventListener("click", () => {
+    estado.vista = "cuadricula";
+    try { localStorage.setItem(CLAVE_VISTA, "cuadricula"); } catch (_err) {}
+    renderizarFiltros();
+    renderizarCatalogo();
+  });
+
+  elBtnVistaLista.addEventListener("click", () => {
+    estado.vista = "lista";
+    try { localStorage.setItem(CLAVE_VISTA, "lista"); } catch (_err) {}
     renderizarFiltros();
     renderizarCatalogo();
   });
@@ -711,17 +1158,23 @@
   elBtnLimpiarFiltros.addEventListener("click", () => {
     estado.filtroDisciplina = "todas";
     estado.filtroCategoria = "todas";
+    estado.filtroNivel = "todos";
     estado.filtroTipo = "todos";
+    estado.orden = "editorial";
     estado.consulta = "";
     elInputBuscar.value = "";
     renderizarTodo();
   });
 
+  elBtnCopiarVista.addEventListener("click", copiarEnlaceVista);
   document.getElementById("btn-imprimir").addEventListener("click", () => window.print());
+
+  // Listeners de administración
   document.getElementById("btn-abrir-admin").addEventListener("click", abrirModalAdmin);
   elBtnAdminCerrarSesion.addEventListener("click", cerrarSesionEdicion);
   elBtnModalCerrarSesion.addEventListener("click", cerrarSesionEdicion);
   elBtnAdminAnadir.addEventListener("click", () => abrirModalRecurso(null));
+  elBtnAdminPortada.addEventListener("click", abrirModalPortada);
   elBtnAdminExportar.addEventListener("click", exportarJson);
 
   elBtnAdminCategorias.addEventListener("click", () => {
@@ -732,11 +1185,53 @@
 
   elBtnCancelarEditCat.addEventListener("click", resetearFormCategoria);
 
+  // Importar copia JSON con validación estricta del esquema
+  elInputImportarJson.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const errEsquema = validarEsquemaJson(parsed);
+        if (errEsquema) {
+          mostrarToast("JSON no válido: " + errEsquema);
+          return;
+        }
+        const ok = window.confirm(
+          "¿Reemplazar el catálogo en memoria con " +
+            parsed.recursos.length +
+            " recursos y " +
+            parsed.categorias.length +
+            " categorías? Después podrás revisarlo y publicarlo en GitHub."
+        );
+        if (!ok) return;
+        estado.datos = parsed;
+        estado.filtroDisciplina = "todas";
+        estado.filtroCategoria = "todas";
+        estado.filtroNivel = "todos";
+        estado.filtroTipo = "todos";
+        marcarCambioLocal();
+        renderizarTodo();
+        mostrarToast("Copia JSON importada. Pulsa «Publicar cambios en GitHub» para guardar.");
+      } catch (_err) {
+        mostrarToast("El archivo seleccionado no es un JSON válido.");
+      } finally {
+        e.target.value = "";
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
   document.querySelectorAll("[data-cerrar-modal]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const dlg = document.getElementById(btn.getAttribute("data-cerrar-modal"));
       if (dlg) dlg.close();
     });
+  });
+
+  modalFicha.addEventListener("click", (e) => {
+    if (e.target === modalFicha) modalFicha.close();
   });
 
   // Conexión con GitHub API
@@ -768,41 +1263,94 @@
     }
   });
 
-  // Selección y compresión WebP de imagen en el navegador
+  // Subida y vista previa en portada
+  elPortadaArchivo.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      estado.imagenSeleccionadaPortada = await manejarArchivoWebP(
+        file,
+        "hero",
+        document.getElementById("portada-titulo").value || "cabecera",
+        elPortadaEstado,
+        elPortadaUrl,
+        elPortadaPreview,
+        elPortadaPreviewWrap
+      );
+    } catch (err) {
+      estado.imagenSeleccionadaPortada = null;
+      elPortadaEstado.textContent = err && err.message ? err.message : "Error al procesar la imagen.";
+    }
+  });
+
+  elPortadaUrl.addEventListener("input", () => {
+    const v = elPortadaUrl.value.trim();
+    if (!estado.imagenSeleccionadaPortada || v !== estado.imagenSeleccionadaPortada.ruta) {
+      establecerPreview(elPortadaPreview, elPortadaPreviewWrap, v, "center");
+    }
+  });
+
+  formPortada.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const titulo = document.getElementById("portada-titulo").value.trim();
+    const subtitulo = document.getElementById("portada-subtitulo").value.trim();
+    const autor = document.getElementById("portada-autor").value.trim();
+    const imagen = elPortadaUrl.value.trim();
+    const credito = elPortadaCredito.value.trim();
+    if (!titulo) return;
+
+    if (estado.imagenSeleccionadaPortada && imagen === estado.imagenSeleccionadaPortada.ruta) {
+      estado.imagenesPendientes.set(imagen, {
+        base64: estado.imagenSeleccionadaPortada.base64,
+        dataUrl: estado.imagenSeleccionadaPortada.dataUrl
+      });
+    }
+
+    estado.datos.meta.titulo = titulo;
+    estado.datos.meta.subtitulo = subtitulo;
+    estado.datos.meta.autor = autor;
+    if (imagen) estado.datos.meta.imagen_cabecera = imagen;
+    estado.datos.meta.credito_cabecera = credito;
+
+    estado.imagenSeleccionadaPortada = null;
+    marcarCambioLocal();
+    modalPortada.close();
+    renderizarPortada();
+    mostrarToast("Portada actualizada. Pulsa «Publicar cambios en GitHub» para guardar.");
+  });
+
+  // Subida, vista previa y encuadre vertical en recurso
   elRecImagenArchivo.addEventListener("change", async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    elRecImagenEstado.textContent = "Optimizando imagen a formato WebP (máx. 1200 px)…";
     try {
-      const opt = await window.GitHubAdmin.comprimirImagenAWebP(file, {
-        maxAncho: 1200,
-        maxBytes: 150 * 1024
-      });
-      const baseSlug = slugify(document.getElementById("rec-titulo").value || file.name.replace(/\.[^.]+$/, "")).slice(0, 32) || "imagen";
-      const rutaNueva = "./assets/img/subida-" + baseSlug + "-" + Date.now().toString(36) + ".webp";
-      estado.imagenSeleccionadaEnForm = {
-        ruta: rutaNueva,
-        base64: opt.base64,
-        dataUrl: opt.dataUrl,
-        sizeKb: Math.round(opt.sizeBytes / 1024)
-      };
-      elRecImagenUrl.value = rutaNueva;
-      actualizarPreviewImagen(opt.dataUrl);
-      elRecImagenEstado.textContent =
-        "Lista para subir: " + opt.width + "×" + opt.height + " px · " + Math.round(opt.sizeBytes / 1024) + " KB (WebP).";
+      estado.imagenSeleccionadaRecurso = await manejarArchivoWebP(
+        file,
+        "subida",
+        document.getElementById("rec-titulo").value,
+        elRecImagenEstado,
+        elRecImagenUrl,
+        elRecPreview,
+        elRecPreviewWrap,
+        () => elRecEncuadre.value
+      );
     } catch (err) {
-      estado.imagenSeleccionadaEnForm = null;
+      estado.imagenSeleccionadaRecurso = null;
       elRecImagenEstado.textContent = err && err.message ? err.message : "Error al procesar la imagen.";
     }
   });
 
+  elRecEncuadre.addEventListener("change", () => {
+    elRecPreview.style.objectPosition = encuadreValido(elRecEncuadre.value);
+  });
+
   elRecImagenUrl.addEventListener("input", () => {
-    if (!estado.imagenSeleccionadaEnForm || elRecImagenUrl.value.trim() !== estado.imagenSeleccionadaEnForm.ruta) {
-      actualizarPreviewImagen(elRecImagenUrl.value.trim());
+    const v = elRecImagenUrl.value.trim();
+    if (!estado.imagenSeleccionadaRecurso || v !== estado.imagenSeleccionadaRecurso.ruta) {
+      establecerPreview(elRecPreview, elRecPreviewWrap, v, elRecEncuadre.value);
     }
   });
 
-  // Guardar recurso (alta o edición)
   formRecurso.addEventListener("submit", (e) => {
     e.preventDefault();
     const id = document.getElementById("rec-id").value;
@@ -819,18 +1367,18 @@
       .map((s) => s.trim())
       .filter(Boolean);
     const imagenRuta = elRecImagenUrl.value.trim() || (estado.datos.meta && estado.datos.meta.imagen_cabecera) || "";
+    const encuadre = encuadreValido(elRecEncuadre.value);
     const creditoImagen = elRecCredito.value.trim();
 
     if (!titulo || !url || !disciplina || !categoria) return;
 
-    if (estado.imagenSeleccionadaEnForm && imagenRuta === estado.imagenSeleccionadaEnForm.ruta) {
+    if (estado.imagenSeleccionadaRecurso && imagenRuta === estado.imagenSeleccionadaRecurso.ruta) {
       estado.imagenesPendientes.set(imagenRuta, {
-        base64: estado.imagenSeleccionadaEnForm.base64,
-        dataUrl: estado.imagenSeleccionadaEnForm.dataUrl
+        base64: estado.imagenSeleccionadaRecurso.base64,
+        dataUrl: estado.imagenSeleccionadaRecurso.dataUrl
       });
     }
 
-    // Asegurar que la categoría exista
     const existeCat = estado.datos.categorias.some(
       (c) => c.disciplina === disciplina && c.nombre === categoria
     );
@@ -845,6 +1393,7 @@
       });
     }
 
+    const previo = id ? estado.datos.recursos.find((r) => r.id === id) : null;
     const nuevo = {
       id: id || generarId("rec"),
       titulo: titulo,
@@ -856,9 +1405,11 @@
       tipo: tipo,
       etiquetas: etiquetas,
       imagen: imagenRuta,
+      encuadre_imagen: encuadre,
       credito_imagen: creditoImagen,
       es_local: /^\.\/archivos\//.test(url),
-      aviso_origen: ""
+      aviso_origen: previo ? (previo.aviso_origen || "") : "",
+      fecha_alta: previo && previo.fecha_alta ? previo.fecha_alta : new Date().toISOString().slice(0, 10)
     };
 
     if (id) {
@@ -870,23 +1421,56 @@
       mostrarToast("Recurso añadido. Pulsa «Publicar cambios en GitHub» para guardar.");
     }
 
-    estado.imagenSeleccionadaEnForm = null;
-    marcarCambiosPendientes();
+    estado.imagenSeleccionadaRecurso = null;
+    marcarCambioLocal();
     modalRecurso.close();
     renderizarTodo();
   });
 
-  // Guardar categoría (alta o edición)
+  // Subida y vista previa en categoría
+  elCatArchivo.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      estado.imagenSeleccionadaCategoria = await manejarArchivoWebP(
+        file,
+        "cat",
+        document.getElementById("cat-nombre").value,
+        elCatEstado,
+        elCatImagen,
+        elCatPreview,
+        elCatPreviewWrap
+      );
+    } catch (err) {
+      estado.imagenSeleccionadaCategoria = null;
+      elCatEstado.textContent = err && err.message ? err.message : "Error al procesar la imagen.";
+    }
+  });
+
+  elCatImagen.addEventListener("input", () => {
+    const v = elCatImagen.value.trim();
+    if (!estado.imagenSeleccionadaCategoria || v !== estado.imagenSeleccionadaCategoria.ruta) {
+      establecerPreview(elCatPreview, elCatPreviewWrap, v, "center");
+    }
+  });
+
   formCategoria.addEventListener("submit", (e) => {
     e.preventDefault();
     const idEdit = document.getElementById("cat-id-edit").value;
     const nombre = document.getElementById("cat-nombre").value.trim();
     const disciplina = document.getElementById("cat-disciplina").value.trim();
     const descripcion = document.getElementById("cat-descripcion").value.trim();
-    const imagen = document.getElementById("cat-imagen").value.trim() || (estado.datos.meta && estado.datos.meta.imagen_cabecera) || "";
+    const imagen = elCatImagen.value.trim() || (estado.datos.meta && estado.datos.meta.imagen_cabecera) || "";
     const credito = document.getElementById("cat-credito").value.trim();
 
     if (!nombre || !disciplina) return;
+
+    if (estado.imagenSeleccionadaCategoria && imagen === estado.imagenSeleccionadaCategoria.ruta) {
+      estado.imagenesPendientes.set(imagen, {
+        base64: estado.imagenSeleccionadaCategoria.base64,
+        dataUrl: estado.imagenSeleccionadaCategoria.dataUrl
+      });
+    }
 
     if (idEdit) {
       const cat = estado.datos.categorias.find((c) => c.id === idEdit);
@@ -918,7 +1502,7 @@
       mostrarToast("Categoría añadida.");
     }
 
-    marcarCambiosPendientes();
+    marcarCambioLocal();
     resetearFormCategoria();
     renderizarListaCategorias();
     renderizarTodo();
@@ -942,7 +1526,7 @@
           elAdminProgreso.textContent = msg;
         }
       );
-      estado.cambiosPendientes = false;
+      estado.contadorCambios = 0;
       estado.imagenesPendientes.clear();
       actualizarBarraAdmin();
       elAdminProgreso.innerHTML = "";
@@ -982,11 +1566,12 @@
         throw new Error("Estructura JSON no válida");
       }
       estado.datos = data;
+      leerParametrosUrl();
       elEstadoCarga.hidden = true;
       renderizarTodo();
     } catch (err) {
       elEstadoCarga.textContent =
-        "No se pudo cargar ./data/recursos.json (" +
+        "No se pudo cargar la selección de recursos (" +
         (err && err.message ? err.message : "error de red") +
         "). Abre el portal desde un servidor web o GitHub Pages.";
     }

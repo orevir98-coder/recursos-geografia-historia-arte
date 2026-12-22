@@ -110,8 +110,7 @@
       throw new Error(await interpretarError(resp));
     }
     const repoInfo = await resp.json();
-    const urlBranch =
-      url + "/branches/" + encodeURIComponent(cfg.branch);
+    const urlBranch = url + "/branches/" + encodeURIComponent(cfg.branch);
     const respBranch = await fetch(urlBranch, {
       method: "GET",
       headers: cabecerasApi(cfg.token),
@@ -181,10 +180,31 @@
     return await resp.json();
   }
 
+  function obtenerRutasReferenciadas(datosJson) {
+    const set = new Set();
+    if (datosJson && datosJson.meta && datosJson.meta.imagen_cabecera) {
+      set.add(datosJson.meta.imagen_cabecera);
+    }
+    if (datosJson && Array.isArray(datosJson.categorias)) {
+      datosJson.categorias.forEach((c) => {
+        if (c && c.imagen) set.add(c.imagen);
+      });
+    }
+    if (datosJson && Array.isArray(datosJson.recursos)) {
+      datosJson.recursos.forEach((r) => {
+        if (r && r.imagen) set.add(r.imagen);
+      });
+    }
+    return set;
+  }
+
   async function publicarCambios(cfg, datosJson, imagenesPendientes, onProgreso) {
     const progreso = typeof onProgreso === "function" ? onProgreso : function () {};
     const rutasSubidas = [];
-    const entradasImg = Array.from(imagenesPendientes.entries());
+    const referenciadas = obtenerRutasReferenciadas(datosJson);
+    const entradasImg = Array.from(imagenesPendientes.entries()).filter((entry) =>
+      referenciadas.has(entry[0])
+    );
 
     for (let i = 0; i < entradasImg.length; i += 1) {
       const entry = entradasImg[i];
@@ -241,11 +261,7 @@
 
   function canvasABlobWebP(canvas, calidad) {
     return new Promise((resolve) => {
-      canvas.toBlob(
-        (blob) => resolve(blob),
-        "image/webp",
-        calidad
-      );
+      canvas.toBlob((blob) => resolve(blob), "image/webp", calidad);
     });
   }
 

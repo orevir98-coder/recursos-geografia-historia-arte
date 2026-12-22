@@ -4,7 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Recursos de Geografía, Historia e Historia del Arte</title>
-  <meta name="description" content="Portal docente de Geografía, Historia, Historia del Arte y humanidades digitales para el curso del Centro de Profesores y Recursos de la Región de Murcia.">
+  <meta name="description" content="Selección de fuentes digitales, cartografía, patrimonio y herramientas didácticas de Geografía, Historia e Historia del Arte para el curso del Centro de Profesores y Recursos de la Región de Murcia.">
+  <meta name="theme-color" content="#1B365D">
+  <link rel="canonical" href="https://orevir98-coder.github.io/recursos-geografia-historia-arte/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231B365D'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23FAF9F6' stroke-width='1.8'/%3E%3Cpath d='M7 16h18M16 7a13 13 0 0 1 0 18M16 7a13 13 0 0 0 0 18' fill='none' stroke='%23FAF9F6' stroke-width='1.5'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Recursos de Geografía, Historia e Historia del Arte">
+  <meta property="og:description" content="Selección de fuentes digitales, cartografía, patrimonio y herramientas didácticas para el curso del CPR de la Región de Murcia.">
+  <meta property="og:url" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/">
+  <meta property="og:image" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/assets/img/hero-cartografia.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Recursos de Geografía, Historia e Historia del Arte">
+  <meta name="twitter:description" content="Selección de fuentes digitales, cartografía, patrimonio y herramientas didácticas para el curso del CPR de la Región de Murcia.">
+  <meta name="twitter:image" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/assets/img/hero-cartografia.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
@@ -26,7 +38,10 @@
       <div class="barra-admin-acciones">
         <button type="button" class="btn-admin" id="btn-admin-anadir">Añadir recurso</button>
         <button type="button" class="btn-admin" id="btn-admin-categorias">Gestionar categorías</button>
+        <button type="button" class="btn-admin" id="btn-admin-portada">Editar portada</button>
         <button type="button" class="btn-admin" id="btn-admin-exportar">Exportar copia JSON</button>
+        <label class="btn-admin btn-admin-label" for="input-importar-json">Importar copia JSON</label>
+        <input type="file" id="input-importar-json" accept="application/json,.json" hidden>
         <button type="button" class="btn-admin btn-admin-publicar" id="btn-admin-publicar">Publicar cambios en GitHub</button>
         <button type="button" class="btn-admin btn-admin-salir" id="btn-admin-cerrar-sesion">Cerrar sesión de edición</button>
       </div>
@@ -57,7 +72,7 @@
 
   <!-- Cabecera editorial a ancho completo con fotografía histórica/cartográfica real -->
   <section class="hero-editorial" id="inicio" aria-labelledby="titulo-principal">
-    <img id="hero-imagen" class="hero-imagen" src="./assets/img/hero-cartografia.webp" alt="Cartografía histórica panorámica" fetchpriority="high">
+    <img id="hero-imagen" class="hero-imagen" src="./assets/img/hero-cartografia.webp" alt="Cartografía histórica panorámica" width="900" height="572" fetchpriority="high">
     <div class="hero-velo" aria-hidden="true"></div>
     <div class="hero-contenido">
       <h1 id="titulo-principal" class="hero-titulo">Recursos de Geografía, Historia e Historia del Arte</h1>
@@ -105,6 +120,12 @@
           </select>
         </div>
         <div class="filtro-par">
+          <label for="select-nivel" class="filtro-label">Nivel</label>
+          <select id="select-nivel" class="filtro-select">
+            <option value="todos">Todos los niveles</option>
+          </select>
+        </div>
+        <div class="filtro-par">
           <label for="select-tipo" class="filtro-label">Tipo</label>
           <select id="select-tipo" class="filtro-select">
             <option value="todos">Todos los tipos</option>
@@ -115,8 +136,43 @@
             <option value="Imagen">Imagen</option>
           </select>
         </div>
+        <div class="filtro-par">
+          <label for="select-orden" class="filtro-label">Orden</label>
+          <select id="select-orden" class="filtro-select">
+            <option value="editorial">Orden editorial</option>
+            <option value="az">Alfabético A-Z</option>
+            <option value="recientes">Más recientes</option>
+          </select>
+        </div>
+        <div class="conmutador-vista" role="group" aria-label="Modo de visualización">
+          <button type="button" class="btn-vista" id="btn-vista-cuadricula" aria-pressed="true" aria-label="Vista en cuadrícula" title="Vista en cuadrícula">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="1"/>
+              <rect x="13" y="3" width="8" height="8" rx="1"/>
+              <rect x="3" y="13" width="8" height="8" rx="1"/>
+              <rect x="13" y="13" width="8" height="8" rx="1"/>
+            </svg>
+            <span>Cuadrícula</span>
+          </button>
+          <button type="button" class="btn-vista" id="btn-vista-lista" aria-pressed="false" aria-label="Vista en lista compacta" title="Vista en lista compacta">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 6h13M8 12h13M8 18h13"/>
+              <path d="M3 6h.01M3 12h.01M3 18h.01"/>
+            </svg>
+            <span>Lista</span>
+          </button>
+        </div>
         <button type="button" class="btn-limpiar-filtros" id="btn-limpiar-filtros" hidden>Restablecer filtros</button>
+      </div>
+      <div class="filtros-resumen">
         <p class="contador-resultados" id="contador-resultados" aria-live="polite"></p>
+        <button type="button" class="btn-copiar-vista" id="btn-copiar-vista">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span>Copiar enlace de esta vista</span>
+        </button>
       </div>
     </div>
   </section>
@@ -132,7 +188,7 @@
     <div class="pie-inner">
       <div class="pie-info">
         <p class="pie-titulo">Recursos de Geografía, Historia e Historia del Arte</p>
-        <p class="pie-nota">Portal docente para el Centro de Profesores y Recursos de la Región de Murcia. Datos almacenados en <code>./data/recursos.json</code> y fotografías verificadas en dominio público y licencias abiertas.</p>
+        <p class="pie-nota">Selección de recursos para el curso del Centro de Profesores y Recursos de la Región de Murcia. Todas las fotografías proceden de colecciones en dominio público y licencias abiertas.</p>
         <p class="pie-actualizacion" id="pie-actualizacion"></p>
       </div>
       <div class="pie-acciones">
@@ -154,6 +210,34 @@
       </div>
     </div>
   </footer>
+
+  <!-- Modal: ficha detallada del recurso -->
+  <dialog class="modal modal-ancho modal-ficha" id="modal-ficha" aria-labelledby="ficha-titulo">
+    <div class="modal-cabecera">
+      <h2 id="ficha-titulo" class="modal-titulo">Ficha del recurso</h2>
+      <button type="button" class="btn-cerrar" data-cerrar-modal="modal-ficha" aria-label="Cerrar ficha">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-cuerpo ficha-cuerpo">
+      <div class="ficha-imagen-wrap">
+        <img id="ficha-imagen" alt="">
+      </div>
+      <p class="ficha-credito" id="ficha-credito"></p>
+      <div class="ficha-etiquetas" id="ficha-etiquetas"></div>
+      <p class="ficha-meta" id="ficha-meta"></p>
+      <p class="ficha-descripcion" id="ficha-descripcion"></p>
+      <p class="tarjeta-aviso" id="ficha-aviso" hidden></p>
+      <div class="ficha-tags-lista" id="ficha-tags-lista"></div>
+      <p class="ficha-url-texto" id="ficha-url-texto"></p>
+    </div>
+    <div class="modal-pie">
+      <button type="button" class="btn-secundario" data-cerrar-modal="modal-ficha">Cerrar</button>
+      <a class="btn-primario btn-enlace-modal" id="ficha-enlace" href="#" target="_blank" rel="noopener noreferrer">Abrir recurso</a>
+    </div>
+  </dialog>
 
   <!-- Modal: acceso de administración con token de GitHub -->
   <dialog class="modal" id="modal-admin" aria-labelledby="modal-admin-titulo">
@@ -196,6 +280,57 @@
     </form>
   </dialog>
 
+  <!-- Modal: editar portada -->
+  <dialog class="modal modal-ancho" id="modal-portada" aria-labelledby="modal-portada-titulo">
+    <form class="modal-form" id="form-portada">
+      <div class="modal-cabecera">
+        <h2 id="modal-portada-titulo" class="modal-titulo">Editar portada</h2>
+        <button type="button" class="btn-cerrar" data-cerrar-modal="modal-portada" aria-label="Cerrar ventana">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-cuerpo">
+        <div class="campo-form">
+          <label for="portada-titulo">Título principal</label>
+          <input type="text" id="portada-titulo" required>
+        </div>
+        <div class="campo-form">
+          <label for="portada-subtitulo">Subtítulo</label>
+          <textarea id="portada-subtitulo" rows="3"></textarea>
+        </div>
+        <div class="campo-form">
+          <label for="portada-autor">Autoría</label>
+          <input type="text" id="portada-autor">
+        </div>
+        <fieldset class="grupo-imagen-form">
+          <legend>Fotografía de cabecera</legend>
+          <div class="campo-form">
+            <label for="portada-imagen-archivo">Subir nueva imagen desde macOS o iPad (se convierte a WebP, máx. 1200 px)</label>
+            <input type="file" id="portada-imagen-archivo" accept="image/*">
+            <p class="campo-ayuda" id="portada-imagen-estado"></p>
+          </div>
+          <div class="campo-form">
+            <label for="portada-imagen-url">O indicar ruta relativa o URL directa</label>
+            <input type="text" id="portada-imagen-url" placeholder="./assets/img/hero-cartografia.webp">
+          </div>
+          <div class="campo-form">
+            <label for="portada-credito">Crédito y licencia de la fotografía</label>
+            <input type="text" id="portada-credito" placeholder="autoría · licencia · procedencia">
+          </div>
+          <div class="preview-imagen-form" id="portada-imagen-preview-wrap" hidden>
+            <img id="portada-imagen-preview" alt="Vista previa de la fotografía de cabecera">
+          </div>
+        </fieldset>
+      </div>
+      <div class="modal-pie">
+        <button type="button" class="btn-secundario" data-cerrar-modal="modal-portada">Cancelar</button>
+        <button type="submit" class="btn-primario">Guardar portada</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Modal: añadir o editar recurso -->
   <dialog class="modal modal-ancho" id="modal-recurso" aria-labelledby="modal-recurso-titulo">
     <form class="modal-form" id="form-recurso">
@@ -211,7 +346,7 @@
         <input type="hidden" id="rec-id">
         <div class="campo-form">
           <label for="rec-titulo">Título</label>
-          <input type="text" id="rec-titulo" required placeholder="Ej.: Instituto Geográfico Nacional">
+          <input type="text" id="rec-titulo" required placeholder="Ej.: portal del Instituto Geográfico Nacional">
         </div>
         <div class="campo-form">
           <label for="rec-url">Enlace del recurso (URL o ruta relativa)</label>
@@ -232,8 +367,12 @@
           <div class="campo-form">
             <label for="rec-nivel">Nivel educativo</label>
             <select id="rec-nivel">
-              <option value="Secundaria y Bachillerato">Secundaria y Bachillerato</option>
+              <option value="ESO">ESO</option>
+              <option value="1.º de Bachillerato">1.º de Bachillerato</option>
               <option value="2.º de Bachillerato">2.º de Bachillerato</option>
+              <option value="2.º de Bachillerato (PAU)">2.º de Bachillerato (PAU)</option>
+              <option value="Secundaria y Bachillerato">Secundaria y Bachillerato</option>
+              <option value="Universidad / UNED">Universidad / UNED</option>
               <option value="Profesorado">Profesorado</option>
               <option value="Profesorado y alumnado">Profesorado y alumnado</option>
               <option value="Todos los niveles">Todos los niveles</option>
@@ -256,7 +395,7 @@
         </div>
         <div class="campo-form">
           <label for="rec-etiquetas">Etiquetas (separadas por comas)</label>
-          <input type="text" id="rec-etiquetas" placeholder="Cartografía, datos oficiales, patrimonio">
+          <input type="text" id="rec-etiquetas" placeholder="cartografía, datos oficiales, patrimonio">
         </div>
 
         <fieldset class="grupo-imagen-form">
@@ -266,16 +405,26 @@
             <input type="file" id="rec-imagen-archivo" accept="image/*">
             <p class="campo-ayuda" id="rec-imagen-estado"></p>
           </div>
-          <div class="campo-form">
-            <label for="rec-imagen-url">O indicar ruta relativa o URL directa de imagen</label>
-            <input type="text" id="rec-imagen-url" placeholder="./assets/img/...">
+          <div class="campo-grid-2">
+            <div class="campo-form">
+              <label for="rec-imagen-url">O indicar ruta relativa o URL directa de imagen</label>
+              <input type="text" id="rec-imagen-url" placeholder="./assets/img/...">
+            </div>
+            <div class="campo-form">
+              <label for="rec-encuadre">Encuadre vertical</label>
+              <select id="rec-encuadre">
+                <option value="center">Centro</option>
+                <option value="top">Superior</option>
+                <option value="bottom">Inferior</option>
+              </select>
+            </div>
           </div>
           <div class="campo-form">
             <label for="rec-credito-imagen">Crédito y licencia de la fotografía</label>
-            <input type="text" id="rec-credito-imagen" placeholder="Autoría · licencia · procedencia">
+            <input type="text" id="rec-credito-imagen" placeholder="autoría · licencia · procedencia">
           </div>
           <div class="preview-imagen-form" id="rec-imagen-preview-wrap" hidden>
-            <img id="rec-imagen-preview" src="" alt="Vista previa de la fotografía seleccionada">
+            <img id="rec-imagen-preview" alt="Vista previa de la fotografía seleccionada">
           </div>
         </fieldset>
       </div>
@@ -302,7 +451,7 @@
         <div class="campo-grid-2">
           <div class="campo-form">
             <label for="cat-nombre">Nombre de la categoría</label>
-            <input type="text" id="cat-nombre" required placeholder="Ej.: Cartografía histórica">
+            <input type="text" id="cat-nombre" required placeholder="Ej.: cartografía histórica">
           </div>
           <div class="campo-form">
             <label for="cat-disciplina">Disciplina</label>
@@ -313,16 +462,27 @@
           <label for="cat-descripcion">Descripción breve</label>
           <input type="text" id="cat-descripcion" placeholder="Descripción editorial de la categoría.">
         </div>
-        <div class="campo-grid-2">
+        <fieldset class="grupo-imagen-form">
+          <legend>Imagen de la categoría (opcional)</legend>
           <div class="campo-form">
-            <label for="cat-imagen">Ruta de imagen (opcional)</label>
-            <input type="text" id="cat-imagen" placeholder="./assets/img/...">
+            <label for="cat-imagen-archivo">Subir imagen desde macOS o iPad (se convierte a WebP, máx. 1200 px)</label>
+            <input type="file" id="cat-imagen-archivo" accept="image/*">
+            <p class="campo-ayuda" id="cat-imagen-estado"></p>
           </div>
-          <div class="campo-form">
-            <label for="cat-credito">Crédito de imagen (opcional)</label>
-            <input type="text" id="cat-credito" placeholder="Autoría · licencia">
+          <div class="campo-grid-2">
+            <div class="campo-form">
+              <label for="cat-imagen">O indicar ruta relativa o URL directa</label>
+              <input type="text" id="cat-imagen" placeholder="./assets/img/...">
+            </div>
+            <div class="campo-form">
+              <label for="cat-credito">Crédito de imagen</label>
+              <input type="text" id="cat-credito" placeholder="autoría · licencia · procedencia">
+            </div>
           </div>
-        </div>
+          <div class="preview-imagen-form" id="cat-imagen-preview-wrap" hidden>
+            <img id="cat-imagen-preview" alt="Vista previa de la imagen de categoría">
+          </div>
+        </fieldset>
         <div class="form-nueva-cat-acciones">
           <button type="button" class="btn-secundario" id="btn-cancelar-edit-cat" hidden>Cancelar edición</button>
           <button type="submit" class="btn-primario" id="btn-guardar-cat">Añadir categoría</button>
@@ -337,7 +497,7 @@
 
   <div class="aviso-toast" id="aviso-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./js/github-api.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="./js/github-api.js" defer></script>
+  <script src="./js/app.js" defer></script>
 </body>
 </html>
