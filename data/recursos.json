@@ -3,7 +3,7 @@
     "titulo": "Recursos de Geografía, Historia e Historia del Arte",
     "subtitulo": "Selección de fuentes digitales, cartografía, patrimonio y herramientas didácticas para el curso del Centro de Profesores y Recursos de la Región de Murcia.",
     "autor": "Alfredo Rivero Rodríguez · Profesor de Geografía e Historia (IES Juan Sebastián Elcano, Cartagena)",
-    "actualizado": "2026-12-22",
+    "actualizado": "2026-12-23",
     "imagen_cabecera": "./assets/img/hero-cartografia.webp",
     "credito_cabecera": "Abraham Ortelius, Typus Orbis Terrarum (1570) · dominio público · Wikimedia Commons",
     "enlaces_institucionales": [
@@ -360,6 +360,152 @@
       "credito_imagen": "NASA on The Commons · No restrictions · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
+    },
+    {
+      "id": "rec-174",
+      "titulo": "Atlas Didáctico del IGN",
+      "url": "https://educativo.ign.es/atlas-didactico/",
+      "descripcion": "Material cartográfico interactivo del Instituto Geográfico Nacional organizado por bloques temáticos de geografía física, humana y económica de España para trabajar mapas, gráficos y comentarios territoriales en el aula.",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "etiquetas": [
+        "Cartografía",
+        "Geografía",
+        "Datos oficiales"
+      ],
+      "imagen": "./assets/img/geo-ign-atlas-didactico.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "The Lafreri School · dominio público · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-175",
+      "titulo": "Visualizadores PNOA e Iberpix del IGN",
+      "url": "https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web",
+      "descripcion": "Acceso a las ortofotografías aéreas del Plan Nacional de Ortofotografía Aérea y al visor cartográfico Iberpix para analizar relieves, usos del suelo, tramas urbanas y evolución del paisaje en España.",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "etiquetas": [
+        "Cartografía",
+        "Geografía",
+        "Datos oficiales"
+      ],
+      "imagen": "./assets/img/geo-ign-pnoa-ortofoto.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "NASA Johnson Space Center · dominio público · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-176",
+      "titulo": "Fototeca Digital del CNIG",
+      "url": "https://fototeca.cnig.es/fototeca/",
+      "descripcion": "Repositorio del Centro Nacional de Información Geográfica con vuelos históricos y fotografía aérea de España desde mediados del siglo XX, idóneo para estudios diacrónicos del territorio y transformaciones urbanas.",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "etiquetas": [
+        "Cartografía",
+        "Geografía",
+        "Patrimonio"
+      ],
+      "imagen": "./assets/img/geo-cnig-fototeca-aerea.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "NASA Johnson Space Center · dominio público · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-177",
+      "titulo": "Agencia Estatal de Meteorología (AEMET)",
+      "url": "https://www.aemet.es/es/portada",
+      "descripcion": "Portal oficial de predicción meteorológica, avisos, datos climatológicos, mapas sinópticos y series históricas de temperaturas y precipitaciones en España para analizar climogramas y riesgos climáticos.",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Clima",
+        "Datos oficiales",
+        "Geografía"
+      ],
+      "imagen": "./assets/img/geo-aemet-meteorologia.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Ad Meskens · CC BY-SA 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-178",
+      "titulo": "Infraestructura de Datos Espaciales de la Región de Murcia (IDERM)",
+      "url": "https://sitmurcia.carm.es/",
+      "descripcion": "Geoportal institucional de la Comunidad Autónoma de la Región de Murcia (SITMURCIA) que integra el visor IDERM, cartografía regional, capas temáticas ambientales y servicios interoperables de información territorial.",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "etiquetas": [
+        "Cartografía",
+        "Región de Murcia",
+        "Datos oficiales"
+      ],
+      "imagen": "./assets/img/geo-murcia-iderm-territorio.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Axel Schlaefer · CC BY-SA 3.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-179",
+      "titulo": "Centro Regional de Estadística de Murcia (CREM)",
+      "url": "https://econet.carm.es/",
+      "descripcion": "Portal estadístico oficial de la Región de Murcia (Econet) con indicadores demográficos, económicos, sociales y ambientales desagregados a escala regional, municipal y de secciones censales.",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Estadística",
+        "Región de Murcia",
+        "Datos oficiales"
+      ],
+      "imagen": "./assets/img/geo-murcia-crem-estadistica.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Zarateman · CC0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-180",
+      "titulo": "Asociación Española de Geografía (AGE)",
+      "url": "https://www.age-geografia.es/",
+      "descripcion": "Entidad científica y profesional que agrupa a geógrafos españoles y difunde publicaciones, informes territoriales, congresos, recursos didácticos y actividades de actualización para el profesorado de Geografía.",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Profesorado",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Geografía",
+        "REA"
+      ],
+      "imagen": "./assets/img/geo-age-paisaje-geografico.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Teofrasto820 · CC BY-SA 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
     },
     {
       "id": "rec-064",
@@ -815,6 +961,172 @@
       "aviso_origen": ""
     },
     {
+      "id": "rec-181",
+      "titulo": "Portal de Archivos Españoles (PARES)",
+      "url": "https://pares.cultura.gob.es/inicio.html",
+      "descripcion": "Plataforma del Ministerio de Cultura que da acceso digital a documentos históricos conservados en los archivos estatales españoles, esencial para el trabajo directo con fuentes primarias escritas.",
+      "disciplina": "Historia",
+      "categoria": "Historia",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Historia",
+        "Patrimonio",
+        "Datos oficiales"
+      ],
+      "imagen": "./assets/img/hist-pares-archivo-simancas.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Luis Fermín TURIEL PEREDO · CC BY-SA 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-182",
+      "titulo": "Historia Hispánica (Real Academia de la Historia)",
+      "url": "https://historia-hispanica.rah.es/",
+      "descripcion": "Atlas digital interactivo de la Real Academia de la Historia que geolocaliza miles de biografías, acontecimientos y etapas cronológicas de la historia hispánica con fichas elaboradas por especialistas.",
+      "disciplina": "Historia",
+      "categoria": "Historia",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "etiquetas": [
+        "Historia",
+        "Cartografía",
+        "Datos oficiales"
+      ],
+      "imagen": "./assets/img/hist-rah-historia-hispanica.webp",
+      "encuadre_imagen": "top",
+      "credito_imagen": "Ramón Cifuentes · dominio público · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-183",
+      "titulo": "Biblioteca Digital Hispánica (BNE)",
+      "url": "https://bnedigital.bne.es/bd/es/simple",
+      "descripcion": "Portal de acceso abierto a fondos digitalizados de la Biblioteca Nacional de España, incluidos manuscritos, incunables, libros antiguos, grabados, cartografía histórica y fotografías de época.",
+      "disciplina": "Historia",
+      "categoria": "Historia",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Historia",
+        "Patrimonio",
+        "Grandes repositorios"
+      ],
+      "imagen": "./assets/img/hist-bne-biblioteca-digital.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Luis García (Zaqarbal) · CC BY-SA 3.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-184",
+      "titulo": "Hemeroteca Digital de la BNE",
+      "url": "https://hemerotecadigital.bne.es/hd/es/advanced",
+      "descripcion": "Colección digital de prensa histórica española de la Biblioteca Nacional de España que permite buscar y consultar periódicos y revistas de los siglos XVII al XX como fuente primaria.",
+      "disciplina": "Historia",
+      "categoria": "Historia",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Prensa histórica",
+        "Historia",
+        "Patrimonio"
+      ],
+      "imagen": "./assets/img/hist-bne-hemeroteca-digital.webp",
+      "encuadre_imagen": "top",
+      "credito_imagen": "Mariano Pedrero 1865 - 1927 · dominio público · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-185",
+      "titulo": "Biblioteca Virtual de Prensa Histórica",
+      "url": "https://prensahistorica.mcu.es/",
+      "descripcion": "Hemeroteca digital cooperativa gestionada por el Ministerio de Cultura y bibliotecas españolas que reúne cabeceras nacionales y regionales para el estudio de la historia contemporánea y local.",
+      "disciplina": "Historia",
+      "categoria": "Historia",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Prensa histórica",
+        "Historia",
+        "Patrimonio"
+      ],
+      "imagen": "./assets/img/hist-prensa-historica-mcu.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Keiderling 2005 · dominio público · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-186",
+      "titulo": "Archivo RTVE y NO-DO",
+      "url": "https://www.rtve.es/play/archivo/",
+      "descripcion": "Fondo audiovisual histórico de Radio Televisión Española con programas, documentales, informativos y la colección completa de noticiarios NO-DO, útil para analizar fuentes fílmicas del siglo XX.",
+      "disciplina": "Historia",
+      "categoria": "Historia",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Audiovisual",
+        "Historia",
+        "Patrimonio"
+      ],
+      "imagen": "./assets/img/hist-rtve-archivo-nodo.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Roman Bonnefoy · CC BY-SA 3.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-187",
+      "titulo": "World History Encyclopedia en español",
+      "url": "https://www.worldhistory.org/trans/es/",
+      "descripcion": "Enciclopedia histórica sin ánimo de lucro con artículos revisados por especialistas, cronologías, mapas y definiciones en español sobre civilizaciones antiguas, medievales y modernas.",
+      "disciplina": "Historia",
+      "categoria": "Historia",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Historia",
+        "REA"
+      ],
+      "imagen": "./assets/img/hist-world-history-antiguedad.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Армонд @ · dominio público · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-188",
+      "titulo": "Programming Historian en español",
+      "url": "https://programminghistorian.org/es/",
+      "descripcion": "Colección de lecciones abiertas y revisadas por pares sobre humanidades digitales, análisis textual, cartografía digital y gestión de datos históricos orientada a la formación docente e investigadora.",
+      "disciplina": "Historia",
+      "categoria": "Historia",
+      "nivel": "Profesorado",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Historia",
+        "REA"
+      ],
+      "imagen": "./assets/img/hist-programming-historian.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Diego Delso · CC BY-SA 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
       "id": "rec-102",
       "titulo": "Visita virtual a la basílica",
       "url": "https://virtualbasilicaprod.azurewebsites.net/es/explore-the-basilica",
@@ -1035,6 +1347,132 @@
       "credito_imagen": "Jebulon · CC0 · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
+    },
+    {
+      "id": "rec-189",
+      "titulo": "Museo Nacional del Prado: colección",
+      "url": "https://www.museodelprado.es/coleccion",
+      "descripcion": "Catálogo científico en línea del Museo Nacional del Prado con imágenes en alta resolución, fichas catalográficas y análisis iconográficos de sus colecciones de pintura, escultura, dibujo y artes decorativas.",
+      "disciplina": "Historia del Arte",
+      "categoria": "Arte",
+      "nivel": "2.º de Bachillerato (PAU)",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Arte",
+        "Patrimonio",
+        "Bachillerato"
+      ],
+      "imagen": "./assets/img/arte-prado-coleccion.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Emilio J. Rodríguez Posada · CC BY-SA 2.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-190",
+      "titulo": "CER.ES: Red Digital de Colecciones de Museos de España",
+      "url": "https://ceres.mcu.es/",
+      "descripcion": "Catálogo colectivo impulsado por el Ministerio de Cultura que reúne fichas documentales y fotografías de bienes culturales conservados en museos estatales, autonómicos y municipales españoles.",
+      "disciplina": "Historia del Arte",
+      "categoria": "Arte",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Arte",
+        "Patrimonio",
+        "Datos oficiales"
+      ],
+      "imagen": "./assets/img/arte-ceres-museos-espana.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Pepe Morón · CC BY 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-191",
+      "titulo": "Fototeca del Patrimonio Histórico (IPCE)",
+      "url": "https://catalogos.cultura.gob.es/ipcefototeca/",
+      "descripcion": "Catálogo en línea del Instituto del Patrimonio Cultural de España con archivos fotográficos históricos de los siglos XIX y XX esenciales para estudiar la evolución y restauración del patrimonio artístico español.",
+      "disciplina": "Historia del Arte",
+      "categoria": "Arte",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Arte",
+        "Patrimonio",
+        "Imágenes"
+      ],
+      "imagen": "./assets/img/arte-ipce-fototeca-patrimonio.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Jean Laurent · dominio público · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-192",
+      "titulo": "Museo Reina Sofía: Repensar Guernica",
+      "url": "https://guernica.museoreinasofia.es/",
+      "descripcion": "Entorno documental interactivo del Museo Nacional Centro de Arte Reina Sofía que reúne archivos históricos, estudios radiográficos y cronologías para analizar la creación y recepción del Guernica.",
+      "disciplina": "Historia del Arte",
+      "categoria": "Arte",
+      "nivel": "2.º de Bachillerato (PAU)",
+      "tipo": "Recurso interactivo",
+      "etiquetas": [
+        "Arte",
+        "Historia",
+        "Bachillerato"
+      ],
+      "imagen": "./assets/img/arte-reina-sofia-guernica.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Luis García (Zaqarbal) · CC BY-SA 3.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-193",
+      "titulo": "EducaThyssen",
+      "url": "https://www.educathyssen.org/",
+      "descripcion": "Plataforma educativa del Museo Nacional Thyssen-Bornemisza con itinerarios didácticos, recursos multimedia, actividades para el aula y formación docente sobre historia del arte europeo y contemporáneo.",
+      "disciplina": "Historia del Arte",
+      "categoria": "Arte",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Arte",
+        "REA",
+        "Patrimonio"
+      ],
+      "imagen": "./assets/img/arte-educathyssen-museo.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Luis García (Zaqarbal) · CC BY-SA 3.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
+    },
+    {
+      "id": "rec-194",
+      "titulo": "Museo Arqueológico Nacional (MAN)",
+      "url": "https://www.man.es/",
+      "descripcion": "Portal oficial del Museo Arqueológico Nacional con acceso al catálogo de colecciones, visitas virtuales, cuadernos didácticos y piezas clave de la prehistoria, la Antigüedad y la Edad Media en España.",
+      "disciplina": "Historia del Arte",
+      "categoria": "Arte",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Enlace web",
+      "etiquetas": [
+        "Arte",
+        "Historia",
+        "Patrimonio"
+      ],
+      "imagen": "./assets/img/arte-man-dama-elche.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Zarateman · CC0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-23"
     },
     {
       "id": "rec-art-01",
