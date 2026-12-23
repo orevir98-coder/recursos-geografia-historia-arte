@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Buscador en fuentes abiertas · Recursos de Geografía, Historia e Historia del Arte</title>
-  <meta name="description" content="Consulta simultánea en OpenAlex, Crossref, Wikidata, Wikipedia en español y portales oficiales de patrimonio e investigación, con citas APA 7 y exportación a CSV y Markdown.">
+  <meta name="description" content="Buscador en vivo por pestañas temáticas para bibliografía académica, arte y patrimonio en museos abiertos, estadística oficial y entidades y archivos en español.">
   <meta name="theme-color" content="#1B365D">
   <link rel="canonical" href="https://orevir98-coder.github.io/recursos-geografia-historia-arte/buscador/">
   <link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">
@@ -12,19 +12,19 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:title" content="Buscador en fuentes abiertas · Recursos de Geografía, Historia e Historia del Arte">
-  <meta property="og:description" content="Consulta simultánea en repositorios académicos abiertos y obras de referencia, con selección, citas APA 7 y exportación docente.">
+  <meta property="og:description" content="Consulta en vivo por pestañas: bibliografía académica, museos abiertos, estadística oficial y archivos en español, con citas APA 7 y exportación a CSV y Markdown.">
   <meta property="og:url" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/buscador/">
   <meta property="og:image" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/assets/img/hero-cartografia.webp">
   <meta property="og:image:width" content="1600">
   <meta property="og:image:height" content="1090">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Buscador en fuentes abiertas · Recursos de Geografía, Historia e Historia del Arte">
-  <meta name="twitter:description" content="Consulta simultánea en OpenAlex, Crossref, Wikidata y Wikipedia en español con exportación a CSV y Markdown.">
+  <meta name="twitter:description" content="Consulta en vivo por pestañas: bibliografía, arte y patrimonio, estadística y archivos en español.">
   <meta name="twitter:image" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/assets/img/hero-cartografia.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./buscador.css?v=20261223e">
+  <link rel="stylesheet" href="./buscador.css?v=20261223tabs2">
 </head>
 <body>
   <a class="skip-link" href="#contenido-principal">Saltar al buscador</a>
@@ -46,10 +46,19 @@
   <main class="contenedor-principal" id="contenido-principal" tabindex="-1">
     <section class="intro-modulo" aria-labelledby="titulo-buscador">
       <h1 id="titulo-buscador" class="titulo-modulo">Buscador en fuentes abiertas</h1>
-      <p class="subtitulo-modulo">Consulta simultánea en repositorios académicos abiertos y obras de referencia general, con deduplicación, borrador de citas en formato APA 7.ª edición y exportación directa para clase.</p>
+      <p class="subtitulo-modulo">Consulta organizada en cuatro pestañas temáticas para no saturar la red del aula: únicamente se ejecutan las APIs de la pestaña activa, con caché de sesión, citas APA 7.ª edición y exportación adaptada a CSV y Markdown.</p>
     </section>
 
-    <section class="panel-formulario" aria-label="Formulario de búsqueda multifuente">
+    <div class="barra-pestanas-wrap">
+      <div class="barra-pestanas" role="tablist" aria-label="Ámbitos de búsqueda">
+        <button type="button" class="btn-pestana" role="tab" id="tab-bibliografia" data-tab="bibliografia" aria-selected="true" aria-controls="panel-resultados-general">Bibliografía</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-arte" data-tab="arte" aria-selected="false" aria-controls="panel-resultados-general">Arte y patrimonio</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-estadistica" data-tab="estadistica" aria-selected="false" aria-controls="panel-resultados-general">Estadística y datos</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-entidades" data-tab="entidades" aria-selected="false" aria-controls="panel-resultados-general">Entidades y archivos</button>
+      </div>
+    </div>
+
+    <section class="panel-formulario" aria-label="Formulario de búsqueda">
       <form id="form-busqueda" class="form-busqueda" novalidate>
         <div class="fila-termino">
           <div class="campo-grupo campo-termino-grupo">
@@ -69,12 +78,23 @@
               <circle cx="11" cy="11" r="7"/>
               <path d="m20 20-3.5-3.5"/>
             </svg>
-            <span>Buscar en fuentes abiertas</span>
+            <span id="texto-btn-buscar">Buscar bibliografía</span>
           </button>
         </div>
 
-        <div class="fila-filtros">
-          <div class="campo-grupo">
+        <div id="banda-indicadores" class="banda-indicadores" hidden>
+          <p class="campo-etiqueta">Indicadores clave de Geografía e Historia contemporánea (España / UE)</p>
+          <div class="indicadores-lista">
+            <button type="button" class="btn-indicador" data-indicador="poblacion">Población total</button>
+            <button type="button" class="btn-indicador" data-indicador="desempleo">Tasa de desempleo</button>
+            <button type="button" class="btn-indicador" data-indicador="pib">PIB per cápita</button>
+            <button type="button" class="btn-indicador" data-indicador="esperanza_vida">Esperanza de vida</button>
+            <button type="button" class="btn-indicador" data-indicador="fecundidad">Tasa de fecundidad</button>
+          </div>
+        </div>
+
+        <div class="fila-filtros" id="fila-filtros">
+          <div class="campo-grupo" id="grupo-anio-desde">
             <label for="campo-anio-desde" class="campo-etiqueta">Año desde</label>
             <input
               type="number"
@@ -87,7 +107,7 @@
               placeholder="1990"
             >
           </div>
-          <div class="campo-grupo">
+          <div class="campo-grupo" id="grupo-anio-hasta">
             <label for="campo-anio-hasta" class="campo-etiqueta">Año hasta</label>
             <input
               type="number"
@@ -100,14 +120,14 @@
               placeholder="2026"
             >
           </div>
-          <div class="campo-grupo">
+          <div class="campo-grupo" id="grupo-idioma">
             <label for="campo-idioma" class="campo-etiqueta">Idioma</label>
             <select id="campo-idioma" class="campo-control" name="idioma">
               <option value="es" selected>Español</option>
               <option value="all">Todos los idiomas</option>
             </select>
           </div>
-          <div class="campo-grupo">
+          <div class="campo-grupo" id="grupo-limite">
             <label for="campo-limite" class="campo-etiqueta">Límite por fuente</label>
             <select id="campo-limite" class="campo-control" name="limite">
               <option value="10" selected>10 resultados</option>
@@ -116,100 +136,83 @@
           </div>
         </div>
 
+        <p id="nota-tab" class="nota-tab" hidden></p>
+
         <fieldset class="grupo-fuentes">
-          <legend class="campo-etiqueta">Fuentes abiertas activas</legend>
-          <div class="fuentes-casillas">
-            <label class="casilla-fuente" for="src-openalex">
-              <input type="checkbox" id="src-openalex" value="openalex" checked>
-              <span>OpenAlex</span>
-            </label>
-            <label class="casilla-fuente" for="src-crossref">
-              <input type="checkbox" id="src-crossref" value="crossref" checked>
-              <span>Crossref</span>
-            </label>
-            <label class="casilla-fuente" for="src-wikidata">
-              <input type="checkbox" id="src-wikidata" value="wikidata" checked>
-              <span>Wikidata</span>
-            </label>
-            <label class="casilla-fuente" for="src-wikipedia">
-              <input type="checkbox" id="src-wikipedia" value="wikipedia" checked>
-              <span>Wikipedia en español</span>
-            </label>
-          </div>
+          <legend id="leyenda-fuentes" class="campo-etiqueta">Fuentes activas en esta pestaña</legend>
+          <div id="fuentes-casillas" class="fuentes-casillas"></div>
         </fieldset>
       </form>
       <p id="mensaje-validacion" class="mensaje-validacion" role="alert" hidden></p>
     </section>
 
-    <section id="panel-estados" class="panel-estados" aria-live="polite" aria-label="Estado de las fuentes consultadas" hidden>
-      <h2 class="titulo-seccion-menor">Estado de cada fuente</h2>
-      <ul id="lista-estados" class="lista-estados"></ul>
-    </section>
+    <div id="panel-resultados-general" role="tabpanel" aria-labelledby="tab-bibliografia">
+      <section id="panel-estados" class="panel-estados" aria-live="polite" aria-label="Estado de las fuentes consultadas" hidden>
+        <h2 class="titulo-seccion-menor">Estado de cada fuente</h2>
+        <ul id="lista-estados" class="lista-estados"></ul>
+      </section>
 
-    <section id="seccion-resultados" class="seccion-resultados" aria-label="Resultados de la búsqueda" hidden>
-      <div id="barra-resultados" class="barra-resultados">
-        <div class="controles-rapidos">
-          <div class="campo-grupo campo-inline">
-            <label for="filtro-fuente-rapido" class="campo-etiqueta">Fuente</label>
-            <select id="filtro-fuente-rapido" class="campo-control campo-compacto">
-              <option value="todas">Todas las fuentes</option>
-              <option value="openalex">OpenAlex</option>
-              <option value="crossref">Crossref</option>
-              <option value="wikidata">Wikidata</option>
-              <option value="wikipedia">Wikipedia en español</option>
-            </select>
+      <section id="seccion-resultados" class="seccion-resultados" aria-label="Resultados de la búsqueda" hidden>
+        <div id="barra-resultados" class="barra-resultados">
+          <div class="controles-rapidos">
+            <div class="campo-grupo campo-inline">
+              <label for="filtro-fuente-rapido" class="campo-etiqueta">Fuente</label>
+              <select id="filtro-fuente-rapido" class="campo-control campo-compacto">
+                <option value="todas">Todas las fuentes</option>
+              </select>
+            </div>
+            <label class="casilla-rapida" id="wrap-solo-oa" for="filtro-solo-oa">
+              <input type="checkbox" id="filtro-solo-oa">
+              <span>Solo acceso abierto</span>
+            </label>
+            <div class="campo-grupo campo-inline">
+              <label for="orden-resultados" class="campo-etiqueta">Orden</label>
+              <select id="orden-resultados" class="campo-control campo-compacto">
+                <option value="relevancia">Relevancia</option>
+                <option value="anio_desc">Año (más reciente)</option>
+                <option value="anio_asc">Año (más antiguo)</option>
+              </select>
+            </div>
           </div>
-          <label class="casilla-rapida" for="filtro-solo-oa">
-            <input type="checkbox" id="filtro-solo-oa">
-            <span>Solo acceso abierto</span>
-          </label>
-          <div class="campo-grupo campo-inline">
-            <label for="orden-resultados" class="campo-etiqueta">Orden</label>
-            <select id="orden-resultados" class="campo-control campo-compacto">
-              <option value="relevancia">Relevancia</option>
-              <option value="anio_desc">Año (más reciente)</option>
-              <option value="anio_asc">Año (más antiguo)</option>
-            </select>
-          </div>
-        </div>
-        <div class="acciones-seleccion">
-          <p id="contador-resultados" class="contador-resultados" aria-live="polite"></p>
-          <div class="grupo-botones-sel">
-            <button type="button" id="btn-seleccionar-visibles" class="btn-secundario">Seleccionar visibles</button>
-            <button type="button" id="btn-limpiar-seleccion" class="btn-secundario">Limpiar selección</button>
+          <div class="acciones-seleccion">
+            <p id="contador-resultados" class="contador-resultados" aria-live="polite"></p>
+            <div class="grupo-botones-sel">
+              <button type="button" id="btn-seleccionar-visibles" class="btn-secundario">Seleccionar visibles</button>
+              <button type="button" id="btn-limpiar-seleccion" class="btn-secundario">Limpiar selección</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div id="estado-vacio-resultados" class="estado-vacio" hidden>
-        <p id="texto-vacio-resultados">No hay registros que coincidan con los filtros actuales.</p>
-      </div>
-
-      <ol id="lista-resultados" class="lista-resultados"></ol>
-    </section>
-
-    <section id="panel-oficiales" class="panel-oficiales" aria-labelledby="titulo-oficiales">
-      <div class="cabecera-oficiales">
-        <div>
-          <h2 id="titulo-oficiales" class="titulo-seccion">Archivos y portales oficiales en español</h2>
-          <p class="descripcion-seccion">Repositorios institucionales de referencia que restringen peticiones automáticas desde el navegador. Abre el enlace directo cuando el portal admite parámetros de búsqueda o pega la consulta preparada en su buscador oficial.</p>
+        <div id="estado-vacio-resultados" class="estado-vacio" hidden>
+          <p id="texto-vacio-resultados">No hay registros que coincidan con los filtros actuales.</p>
         </div>
-        <div class="barra-consulta-oficial">
-          <div class="consulta-preparada-box">
-            <span class="consulta-label">Consulta preparada</span>
-            <code id="texto-consulta-preparada" class="consulta-texto">Introduce un tema arriba para preparar la consulta</code>
+
+        <ol id="lista-resultados" class="lista-resultados"></ol>
+      </section>
+
+      <section id="panel-oficiales" class="panel-oficiales" aria-labelledby="titulo-oficiales" hidden>
+        <div class="cabecera-oficiales">
+          <div>
+            <h2 id="titulo-oficiales" class="titulo-seccion">Archivos y portales oficiales en español</h2>
+            <p class="descripcion-seccion">Repositorios institucionales y endpoints con restricción CORS en navegador. Abre el enlace directo cuando el portal admite parámetros de búsqueda o copia la consulta preparada para pegarla en su buscador oficial.</p>
           </div>
-          <button type="button" id="btn-copiar-consulta" class="btn-secundario btn-copiar-consulta">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="11" height="11" rx="1.5"/>
-              <path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1"/>
-            </svg>
-            <span>Copiar consulta preparada</span>
-          </button>
+          <div class="barra-consulta-oficial">
+            <div class="consulta-preparada-box">
+              <span class="consulta-label">Consulta preparada</span>
+              <code id="texto-consulta-preparada" class="consulta-texto">Introduce un tema arriba para preparar la consulta</code>
+            </div>
+            <button type="button" id="btn-copiar-consulta" class="btn-secundario btn-copiar-consulta">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="1.5"/>
+                <path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1"/>
+              </svg>
+              <span>Copiar consulta preparada</span>
+            </button>
+          </div>
         </div>
-      </div>
-      <div id="rejilla-oficiales" class="rejilla-oficiales"></div>
-    </section>
+        <div id="rejilla-oficiales" class="rejilla-oficiales"></div>
+      </section>
+    </div>
   </main>
 
   <aside id="barra-exportacion" class="barra-exportacion" aria-label="Exportación de resultados seleccionados" hidden>
@@ -219,10 +222,10 @@
         <div class="barra-exportacion-acciones">
           <button type="button" id="btn-exportar-csv" class="btn-primario">Exportar CSV</button>
           <button type="button" id="btn-exportar-md" class="btn-primario">Exportar dosier Markdown</button>
-          <button type="button" id="btn-copiar-apa" class="btn-secundario btn-sobre-claro">Copiar citas APA</button>
+          <button type="button" id="btn-copiar-apa" class="btn-secundario">Copiar citas APA</button>
         </div>
       </div>
-      <p class="nota-exportacion">Importa el archivo .csv en Google Sheets mediante Archivo &gt; Importar, o sube el archivo .md como fuente directa en Gemini Notebook y Google Docs.</p>
+      <p id="nota-exportacion" class="nota-exportacion">Importa el archivo .csv en Google Sheets mediante Archivo &gt; Importar, o sube el archivo .md como fuente directa en Gemini Notebook y Google Docs.</p>
     </div>
   </aside>
 
@@ -235,7 +238,7 @@
           </a>
           <div class="pie-textos">
             <p class="pie-titulo">Recursos de Geografía, Historia e Historia del Arte</p>
-            <p class="pie-nota">Módulo de consulta en fuentes abiertas para el curso del Centro de Profesores y Recursos de la Región de Murcia. Los resultados proceden en vivo de APIs públicas y no se almacenan datos personales.</p>
+            <p class="pie-nota">Módulo de consulta en fuentes abiertas para el curso del Centro de Profesores y Recursos de la Región de Murcia. Los resultados proceden en vivo de APIs públicas sin claves privadas ni registro de datos personales.</p>
             <div class="pie-licencia">
               <a class="pie-licencia-iconos" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" aria-label="Licencia Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)">
                 <svg class="pie-licencia-icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -259,7 +262,7 @@
                   <path d="M5.4 10.5 7.4 12.6 9.5 10.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </a>
-              <p class="pie-licencia-texto">Interfaz y textos propios bajo licencia <a class="pie-licencia-enlace" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>, salvo el logotipo institucional y los metadatos externos consultados en cada fuente.</p>
+              <p class="pie-licencia-texto">Interfaz y textos propios bajo licencia <a class="pie-licencia-enlace" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>, salvo el logotipo institucional y los metadatos o imágenes consultados en cada fuente.</p>
             </div>
           </div>
         </div>
@@ -269,6 +272,6 @@
 
   <div id="aviso-toast" class="aviso-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./buscador.js?v=20261223e" defer></script>
+  <script src="./buscador.js?v=20261223tabs2" defer></script>
 </body>
 </html>
