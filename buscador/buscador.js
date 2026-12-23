@@ -869,6 +869,14 @@
           urlBusqueda: (q) => "https://programacrea.educarex.es/?s=" + encodeURIComponent(q)
         },
         {
+          id: "rea-region-murcia",
+          nombre: "REA Región de Murcia (REARM)",
+          acceso: "Acceso abierto",
+          descripcion: "Buscador de recursos educativos abiertos de la Región de Murcia organizados por etapa, materia y situación de aprendizaje.",
+          directo: false,
+          urlBase: "https://recursoseducativosabiertos.es/course/view.php?id=4"
+        },
+        {
           id: "educarm",
           nombre: "Recursos Educativos (Educarm)",
           acceso: "Acceso abierto",
