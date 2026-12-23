@@ -2,7 +2,7 @@
   "use strict";
 
   const CLAVE_VISTA = "recursos_cpr_vista_editorial_v1";
-  const VERSION_ASSETS = "20261222b";
+  const VERSION_ASSETS = "20261223final";
   const RESPALDO_IMAGEN = "./assets/img/hero-cartografia.webp?v=" + VERSION_ASSETS;
 
   const ORDEN_DISCIPLINAS = [
@@ -138,7 +138,8 @@
   const elBtnCancelarEditCat = document.getElementById("btn-cancelar-edit-cat");
   const elBtnGuardarCat = document.getElementById("btn-guardar-cat");
 
-  const mqMovil = window.matchMedia("(max-width: 767px)");
+  const elBtnSubir = document.getElementById("btn-subir");
+  const mqMovil = window.matchMedia("(max-width: 768px)");
   let toastTimer = null;
 
   function mostrarToast(texto) {
@@ -618,14 +619,6 @@
       etiqEl.appendChild(crearEl("span", "etiqueta", rec.categoria));
     }
 
-    document.getElementById("ficha-meta").textContent = [
-      rec.tipo,
-      rec.nivel,
-      rec.es_local ? "Archivo local" : ""
-    ]
-      .filter(Boolean)
-      .join(" · ");
-
     document.getElementById("ficha-descripcion").textContent =
       rec.descripcion || "Sin descripción detallada registrada.";
 
@@ -704,10 +697,6 @@
       cuerpo.appendChild(crearEl("p", "tarjeta-aviso", rec.aviso_origen));
     }
 
-    const metaTxt = [rec.tipo, rec.nivel, rec.es_local ? "Archivo local" : ""]
-      .filter(Boolean)
-      .join(" · ");
-    cuerpo.appendChild(crearEl("p", "tarjeta-meta-linea", metaTxt));
     li.appendChild(cuerpo);
 
     // Pie con enlaces, ficha, controles de edición y crédito fotográfico
@@ -1232,11 +1221,28 @@
   registrarCierreAccesibleModal(modalRecurso);
   registrarCierreAccesibleModal(modalCategorias);
 
-  // Ajuste responsive del desplegable de filtros
+  // Ajuste responsive del desplegable de filtros (abierto en >= 769px, plegado en <= 768px)
+  sincronizarDesplegableFiltros(true);
   if (typeof mqMovil.addEventListener === "function") {
     mqMovil.addEventListener("change", () => sincronizarDesplegableFiltros(true));
   } else if (typeof mqMovil.addListener === "function") {
     mqMovil.addListener(() => sincronizarDesplegableFiltros(true));
+  }
+
+  // Botón flotante para volver arriba
+  function actualizarBotonSubir() {
+    if (!elBtnSubir) return;
+    elBtnSubir.hidden = window.scrollY <= 500;
+  }
+  if (elBtnSubir) {
+    elBtnSubir.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: prefiereMovimientoReducido() ? "auto" : "smooth"
+      });
+    });
+    window.addEventListener("scroll", actualizarBotonSubir, { passive: true });
+    actualizarBotonSubir();
   }
 
   // Aviso al cerrar la pestaña con cambios pendientes
@@ -1725,7 +1731,7 @@
   // Carga inicial desde ./data/recursos.json
   async function iniciar() {
     try {
-      const resp = await fetch("./data/recursos.json", { cache: "no-store" });
+      const resp = await fetch("./data/recursos.json", { cache: "no-cache" });
       if (!resp.ok) {
         throw new Error("HTTP " + resp.status);
       }
