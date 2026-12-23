@@ -3,7 +3,7 @@
 
   // URL pública del puente en Cloudflare Workers (vacía mientras no se despliegue).
   // Cuando se configure, se consulta /api/health y se activan automáticamente CORE, Europeana, AEMET y respaldo de INE.
-  const PROXY_BASE_URL = "";
+  const PROXY_BASE_URL = "https://proxy-cpr-worker.proxy-cpr-worker.workers.dev";
 
   const TIMEOUT_MS = 12000;
   const PROXY_HEALTH_TIMEOUT_MS = 6000;
