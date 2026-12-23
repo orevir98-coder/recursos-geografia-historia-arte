@@ -336,7 +336,7 @@ body.con-barra-exportacion {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--texto-secundario);
-  white-space: nowrap;
+  line-height: 1.35;
 }
 
 .campo-control {
@@ -381,6 +381,88 @@ body.con-barra-exportacion {
   border-radius: var(--radio);
   font-size: 0.8125rem;
   line-height: 1.45;
+}
+
+/* Controles específicos de la pestaña REA y transversalidad */
+.controles-rea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  padding: 0.95rem 1rem;
+  background: var(--bg-papel);
+  border: 1px solid var(--borde-fino);
+  border-radius: var(--radio);
+}
+
+.rea-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.rea-transversal-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rea-chips-transversales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.rea-check-licencia {
+  align-self: flex-start;
+  background: var(--bg-tarjeta);
+}
+
+.rea-consulta-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rea-consulta-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.btn-enlace-texto {
+  padding: 0.25rem 0;
+  background: none;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--acento);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.rea-consulta-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84375rem;
+  line-height: 1.45;
+  resize: vertical;
+  min-height: 58px;
+  background: var(--bg-tarjeta);
+}
+
+.bloque-rea-asistido {
+  margin-top: 1.45rem;
+}
+
+.titulo-bloque-rea {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--texto-principal);
 }
 
 .grupo-fuentes {
@@ -1205,8 +1287,39 @@ body.con-barra-exportacion .aviso-toast {
     grid-template-columns: 1fr;
   }
 
-  .fila-filtros {
+  .fila-filtros,
+  .rea-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .barra-pestanas-wrap {
+    overflow-x: visible;
+    border-bottom: 0;
+  }
+
+  .barra-pestanas {
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 0.4rem;
+  }
+
+  .btn-pestana {
+    border: 1px solid var(--borde-fino);
+    border-radius: var(--radio);
+    background: var(--bg-tarjeta);
+    padding: 0.5rem 0.78rem;
+    font-size: 0.84375rem;
+    min-height: 44px;
+  }
+
+  .btn-pestana[aria-selected="true"] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: #FFFFFF;
+  }
+
+  .rea-consulta-textarea {
+    font-size: 16px;
   }
 
   .tarjeta-resultado.con-miniatura {
@@ -1323,7 +1436,8 @@ body.con-barra-exportacion .aviso-toast {
     font-size: 0.875rem;
   }
 
-  .fila-filtros {
+  .fila-filtros,
+  .rea-grid {
     grid-template-columns: 1fr;
   }
 

@@ -82,6 +82,26 @@
         { id: "wikidata", nombre: "Wikidata", tipo: "Base de datos estructurada" },
         { id: "wikipedia", nombre: "Wikipedia en español", tipo: "Obra de consulta general" }
       ]
+    },
+    rea: {
+      id: "rea",
+      nombre: "REA y transversalidad",
+      boton: "Buscar REA y recursos",
+      placeholder: "Ej.: Revolución Industrial, cambio climático, Barroco… (opcional)",
+      mostrarAnios: false,
+      mostrarIdioma: false,
+      mostrarSoloOA: true,
+      mostrarIndicadores: false,
+      mostrarOficiales: false,
+      mostrarRea: true,
+      nota: "Capa en vivo con APIs abiertas sin clave (Procomún no dispone de endpoint SPARQL CORS público y se incluye en el panel asistido). Wikilibros, Wikiversidad y Wikimedia Commons se etiquetan como recursos colaborativos abiertos.",
+      fuentes: [
+        { id: "openalex_rea", nombre: "OpenAlex (REA y didáctica)", tipo: "Bibliografía y acceso abierto" },
+        { id: "zenodo_rea", nombre: "Zenodo (abierto / docente)", tipo: "Repositorio abierto" },
+        { id: "wikibooks_rea", nombre: "Wikilibros", tipo: "Recurso colaborativo abierto" },
+        { id: "wikiversity_rea", nombre: "Wikiversidad", tipo: "Recurso colaborativo abierto" },
+        { id: "commons_rea", nombre: "Wikimedia Commons", tipo: "Recurso colaborativo abierto" }
+      ]
     }
   };
 
@@ -273,6 +293,120 @@
     }
   ];
 
+  // Portales oficiales asistidos para REA (Bloque 1) y temas transversales (Bloque 2), verificados el 2026-12-23
+  const REA_PORTALES_REPOSITORIOS = [
+    {
+      id: "procomun",
+      nombre: "Procomún (INTEF)",
+      descripcion: "Red de recursos educativos abiertos del Ministerio. Sin endpoint SPARQL/CORS público; pega la consulta en su buscador.",
+      directo: false,
+      urlBase: "https://procomun.intef.es/"
+    },
+    {
+      id: "cedec-edia",
+      nombre: "Proyecto EDIA / CeDeC (INTEF)",
+      descripcion: "Situaciones de aprendizaje y secuencias didácticas abiertas de Geografía e Historia en eXeLearning.",
+      directo: true,
+      urlBase: "https://cedec.intef.es/proyecto-edia/",
+      urlBusqueda: (q) => "https://cedec.intef.es/?s=" + encodeURIComponent(q)
+    },
+    {
+      id: "rea-andalucia",
+      nombre: "Proyecto REA Andalucía",
+      descripcion: "Banco público de recursos educativos abiertos de la Junta de Andalucía para Secundaria y Bachillerato.",
+      directo: false,
+      urlBase: "https://edea.juntadeandalucia.es/bancorecursos/"
+    },
+    {
+      id: "crea-extremadura",
+      nombre: "Proyecto CREA (Extremadura)",
+      descripcion: "Secuencias eXeLearning y materiales abiertos de la Consejería de Educación de Extremadura.",
+      directo: true,
+      urlBase: "https://programacrea.educarex.es/",
+      urlBusqueda: (q) => "https://programacrea.educarex.es/?s=" + encodeURIComponent(q)
+    },
+    {
+      id: "educarm",
+      nombre: "Recursos Educativos (Educarm)",
+      descripcion: "Sección pública de recursos educativos de la Consejería de Educación de la Región de Murcia.",
+      directo: false,
+      urlBase: "https://recursoseducativos.carm.es/"
+    },
+    {
+      id: "historiana",
+      nombre: "Historiana (EuroClio)",
+      descripcion: "Fuentes primarias europeas, actividades listas para clase y herramientas digitales de Historia.",
+      directo: false,
+      urlBase: "https://historiana.eu/"
+    },
+    {
+      id: "ign-atlas",
+      nombre: "Atlas Didáctico del IGN",
+      descripcion: "Mapas temáticos interactivos de geografía física, humana y económica de España.",
+      directo: false,
+      urlBase: "https://educativo.ign.es/atlas-didactico/"
+    },
+    {
+      id: "educathyssen",
+      nombre: "EducaThyssen",
+      descripcion: "Itinerarios didácticos y actividades sobre historia del arte del Museo Nacional Thyssen-Bornemisza.",
+      directo: false,
+      urlBase: "https://www.educathyssen.org/"
+    },
+    {
+      id: "prado-educacion",
+      nombre: "Prado Educación (Museo del Prado)",
+      descripcion: "Programas escolares, guías didácticas e itinerarios artísticos del Museo Nacional del Prado.",
+      directo: false,
+      urlBase: "https://www.museodelprado.es/aprende/prado-educacion"
+    }
+  ];
+
+  const REA_PORTALES_TRANSVERSALES = [
+    {
+      id: "ceneam",
+      nombre: "CENEAM / MITECO",
+      descripcion: "Centro Nacional de Educación Ambiental: materiales sobre sostenibilidad, emergencia climática y ODS.",
+      directo: false,
+      urlBase: "https://www.miteco.gob.es/es/ceneam/recursos.html"
+    },
+    {
+      id: "inmujeres",
+      nombre: "Instituto de las Mujeres (coeducación)",
+      descripcion: "Guías didácticas, campañas y materiales educativos sobre igualdad de género y coeducación.",
+      directo: false,
+      urlBase: "https://www.inmujeres.gob.es/areasTematicas/educacion/home.htm"
+    },
+    {
+      id: "onu-ods",
+      nombre: "Naciones Unidas (ODS y derechos humanos)",
+      descripcion: "Recursos oficiales sobre los Objetivos de Desarrollo Sostenible y la Declaración Universal.",
+      directo: false,
+      urlBase: "https://www.un.org/sustainabledevelopment/es/"
+    },
+    {
+      id: "acnur",
+      nombre: "ACNUR España",
+      descripcion: "Portal en español de la Agencia de la ONU para los Refugiados (migraciones y asilo).",
+      directo: false,
+      urlBase: "https://www.acnur.org/es-es/"
+    },
+    {
+      id: "incibe",
+      nombre: "INCIBE (menores y alfabetización digital)",
+      descripcion: "Materiales educativos de seguridad digital, desinformación y pensamiento crítico en red.",
+      directo: false,
+      urlBase: "https://www.incibe.es/menores"
+    },
+    {
+      id: "amnistia",
+      nombre: "Amnistía Internacional (Red Educativa)",
+      descripcion: "Unidades didácticas y actividades de educación en derechos humanos, paz y convivencia.",
+      directo: false,
+      urlBase: "https://redescuelas.es.amnesty.org/"
+    }
+  ];
+
   const memCache = {
     eurostatCatalog: null,
     wbCatalog: null,
@@ -300,7 +434,15 @@
       estadosFuentes: {},
       paginacion: {},
       ultimaConsultaParams: null,
-      haBuscado: false
+      haBuscado: false,
+      disciplina: "Geografía e Historia (ESO)",
+      etapa: "Todas las etapas",
+      transversal: "Ninguno en concreto",
+      tipoMaterial: "Todos",
+      idiomaRea: "es",
+      priorizarLicencia: true,
+      consultaEditadaManual: false,
+      consultaManualTexto: ""
     };
   }
 
@@ -308,11 +450,13 @@
     tabActiva: "bibliografia",
     buscando: false,
     cargandoMas: false,
+    busquedaToken: 0,
     porPestana: {
       bibliografia: crearEstadoPestana("bibliografia"),
       arte: crearEstadoPestana("arte"),
       estadistica: crearEstadoPestana("estadistica"),
-      entidades: crearEstadoPestana("entidades")
+      entidades: crearEstadoPestana("entidades"),
+      rea: crearEstadoPestana("rea")
     }
   };
 
@@ -321,8 +465,24 @@
   const elTabPanel = document.getElementById("panel-resultados-general");
   const elForm = document.getElementById("form-busqueda");
   const elTermino = document.getElementById("campo-termino");
+  const elLabelTermino = document.getElementById("label-campo-termino");
   const elBtnBuscar = document.getElementById("btn-buscar");
   const elTextoBtnBuscar = document.getElementById("texto-btn-buscar");
+  const elControlesRea = document.getElementById("controles-rea");
+  const elReaDisciplina = document.getElementById("rea-disciplina");
+  const elReaEtapa = document.getElementById("rea-etapa");
+  const elReaTipo = document.getElementById("rea-tipo");
+  const elReaIdioma = document.getElementById("rea-idioma");
+  const elReaTransversal = document.getElementById("rea-transversal");
+  const elReaChips = Array.from(document.querySelectorAll("#rea-chips-transversales .btn-indicador"));
+  const elReaPriorizarLicencia = document.getElementById("rea-priorizar-licencia");
+  const elReaConsultaConstruida = document.getElementById("rea-consulta-construida");
+  const elBtnRegenerarRea = document.getElementById("btn-regenerar-consulta-rea");
+  const elPanelReaAsistido = document.getElementById("panel-rea-asistido");
+  const elTextoConsultaRea = document.getElementById("texto-consulta-rea");
+  const elBtnCopiarConsultaRea = document.getElementById("btn-copiar-consulta-rea");
+  const elRejillaReaRepos = document.getElementById("rejilla-rea-repositorios");
+  const elRejillaReaTrans = document.getElementById("rejilla-rea-transversales");
   const elBandaIndicadores = document.getElementById("banda-indicadores");
   const elBtnsIndicador = Array.from(document.querySelectorAll(".btn-indicador"));
   const elGrupoAnioDesde = document.getElementById("grupo-anio-desde");
@@ -600,6 +760,13 @@
       const org = item.organismo || "Organismo oficial";
       const cod = item.codigoTabla ? " (" + item.codigoTabla + ")" : "";
       return (org + ". (" + per + "). " + item.titulo + cod + "." + (enlace ? " " + enlace : "")).replace(/\s+/g, " ").trim();
+    }
+    if (item.dominio === "rea") {
+      const autor = item.autoriaOInstitucion || (item.autores && item.autores.join("; ")) || "Autoría sin especificar";
+      const anioRea = item.anio ? String(item.anio) : "s. f.";
+      const tipoTxt = item.tipoMaterial && item.tipoMaterial !== "Todos" ? " [" + item.tipoMaterial + "]" : "";
+      const licTxt = item.licencia ? " · " + item.licencia : "";
+      return (autor + ". (" + anioRea + "). " + (item.titulo || "Sin título") + tipoTxt + "." + licTxt + (enlace ? " " + enlace : "")).replace(/\s+/g, " ").trim();
     }
     const anio = item.anio ? String(item.anio) : "s. f.";
     const titulo = item.titulo || "Sin título";
@@ -1607,6 +1774,295 @@
     return { items, totalEstimado: total, nextCursor: nextOff, hasMore: nextOff !== null && lista.length > 0, bloqueUnico: false };
   }
 
+  // ==================== CONECTORES PESTAÑA 5: REA Y TRANSVERSALIDAD ====================
+
+  const TRANSVERSAL_KW = {
+    "Sostenibilidad, clima y ODS": "sostenibilidad clima ODS",
+    "Igualdad de género y coeducación": "igualdad género coeducación",
+    "Derechos humanos, paz y convivencia": "derechos humanos paz convivencia",
+    "Memoria democrática y ciudadanía": "memoria democrática ciudadanía",
+    "Alfabetización mediática y pensamiento crítico": "alfabetización mediática pensamiento crítico",
+    "Migraciones e interculturalidad": "migraciones interculturalidad",
+    "Patrimonio cultural y territorio": "patrimonio cultural territorio"
+  };
+
+  const TIPO_MATERIAL_KW = {
+    "Situación de aprendizaje": "situación de aprendizaje",
+    "Secuencia / eXeLearning": "secuencia didáctica eXeLearning",
+    "Unidad o guía didáctica": "unidad didáctica guía",
+    "Actividad interactiva": "actividad interactiva",
+    "Fuente comentada / dosier": "fuente primaria dosier"
+  };
+
+  function construirConsultaRea(s) {
+    const partesBool = [];
+    const partesSimple = [];
+    const libre = (s.termino || "").trim();
+    if (libre) {
+      partesBool.push('"' + libre + '"');
+      partesSimple.push(libre);
+    }
+    if (s.disciplina && s.disciplina !== "Transversal / interdisciplinar") {
+      const discLimpia = s.disciplina.replace(/\s*\(ESO\)/i, "").trim();
+      partesBool.push('"' + s.disciplina + '"');
+      partesSimple.push(discLimpia);
+    }
+    if (s.transversal && s.transversal !== "Ninguno en concreto") {
+      partesBool.push('"' + s.transversal + '"');
+      partesSimple.push(TRANSVERSAL_KW[s.transversal] || s.transversal);
+    }
+    if (s.etapa && s.etapa !== "Todas las etapas") {
+      partesBool.push('"' + s.etapa + '"');
+      partesSimple.push(/ESO/i.test(s.etapa) ? "educación secundaria" : "bachillerato");
+    }
+    if (s.tipoMaterial && s.tipoMaterial !== "Todos") {
+      if (s.tipoMaterial === "Unidad o guía didáctica") {
+        partesBool.push('("unidad didáctica" OR "guía didáctica")');
+      } else {
+        partesBool.push('"' + s.tipoMaterial + '"');
+      }
+      partesSimple.push(TIPO_MATERIAL_KW[s.tipoMaterial] || s.tipoMaterial);
+    }
+    const booleana = partesBool.join(" AND ") || "Geografía e Historia recursos educativos abiertos";
+    const simple = partesSimple.join(" ").replace(/\s+/g, " ").trim() || "didáctica geografía historia";
+    return { booleana, simple };
+  }
+
+  function obtenerMetaPedagogica(p) {
+    return {
+      disciplinaAmbito: p.disciplina || "Geografía e Historia (ESO)",
+      etapa: p.etapa || "Todas las etapas",
+      temaTransversal: p.transversal || "Ninguno en concreto",
+      tipoMaterial: p.tipoMaterial || "Todos"
+    };
+  }
+
+  async function consultarOpenAlexRea(p, cursor) {
+    const page = cursor ? Number(cursor) : 1;
+    const ped = obtenerMetaPedagogica(p);
+    const filtros = [];
+    if (p.priorizarLicencia) filtros.push("is_oa:true");
+    filtros.push(p.idiomaRea === "es_en" ? "language:es|en" : "language:es");
+
+    const termApi = p.querySimple + " didáctica educación";
+    const select = "id,doi,display_name,title,publication_year,authorships,primary_location,open_access,abstract_inverted_index,type";
+    const qs = new URLSearchParams({ search: termApi, "per-page": String(p.limite), page: String(page), select, filter: filtros.join(",") });
+
+    let resp = await fetchConTimeout("https://api.openalex.org/works?" + qs.toString(), TIMEOUT_MS);
+    if (resp.status === 429) {
+      const baseFb = p.disciplina && p.disciplina !== "Transversal / interdisciplinar"
+        ? p.disciplina.replace(/\s*\(ESO\)/i, "")
+        : "educación";
+      const qsFb = new URLSearchParams({
+        filter: ["title.search:" + baseFb].concat(filtros).join(","),
+        "per-page": String(p.limite),
+        page: String(page),
+        select
+      });
+      resp = await fetchConTimeout("https://api.openalex.org/works?" + qsFb.toString(), TIMEOUT_MS);
+    }
+    if (!resp.ok) {
+      const e = new Error("OpenAlex HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const results = Array.isArray(data.results) ? data.results : [];
+    const total = data.meta && typeof data.meta.count === "number" ? data.meta.count : null;
+    const baseOrd = (page - 1) * p.limite;
+    const items = results.map((w, idx) => {
+      const doi = normalizarDoi(w.doi);
+      const autores = (Array.isArray(w.authorships) ? w.authorships : [])
+        .map((a) => (a && a.author && a.author.display_name ? a.author.display_name.trim() : ""))
+        .filter(Boolean);
+      const loc = w.primary_location || {};
+      const src = loc.source || {};
+      const oa = w.open_access || {};
+      const esOA = Boolean(oa.is_oa);
+      const lic = loc.license || (esOA ? "Acceso abierto (" + (oa.oa_status || "OA") + ")" : "Consultar licencia");
+      return {
+        id: "oa-rea-" + (w.id ? w.id.split("/").pop() : baseOrd + idx),
+        dominio: "rea",
+        fuentes: ["openalex_rea"],
+        tipoRegistro: "Bibliografía y acceso abierto",
+        titulo: (w.display_name || w.title || "Sin título").trim(),
+        autores,
+        autoriaOInstitucion: autores.length ? autores.slice(0, 3).join("; ") : (src.display_name || "OpenAlex"),
+        anio: w.publication_year ? Number(w.publication_year) : null,
+        publicacion: src.display_name || "",
+        disciplinaAmbito: ped.disciplinaAmbito,
+        etapa: ped.etapa,
+        temaTransversal: ped.temaTransversal,
+        tipoMaterial: ped.tipoMaterial !== "Todos" ? ped.tipoMaterial : (w.type || "Publicación abierta"),
+        licencia: lic,
+        accesoAbierto: esOA,
+        accesoAbiertoTexto: lic,
+        doi,
+        doiOId: doi || (w.id ? w.id.split("/").pop() : ""),
+        resumen: recortarTexto(reconstruirResumenOpenAlex(w.abstract_inverted_index), 300),
+        url: oa.oa_url || loc.landing_page_url || (doi ? "https://doi.org/" + doi : w.id || ""),
+        ordenOriginal: baseOrd + idx
+      };
+    });
+    const hasMore = results.length > 0 && (total === null ? results.length === p.limite : page * p.limite < total);
+    return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
+  }
+
+  async function consultarZenodoRea(p, cursor) {
+    const page = cursor ? Number(cursor) : 1;
+    const size = Math.min(p.limite, 25);
+    const ped = obtenerMetaPedagogica(p);
+    const qBase = p.querySimple;
+
+    async function fetchZen(typeParam) {
+      const qs = new URLSearchParams({ q: qBase, size: String(size), page: String(page) });
+      if (p.priorizarLicencia) qs.set("access_right", "open");
+      if (typeParam) qs.set("type", typeParam);
+      const resp = await fetchConTimeout("https://zenodo.org/api/records?" + qs.toString(), TIMEOUT_MS);
+      if (!resp.ok) {
+        const e = new Error("Zenodo HTTP " + resp.status);
+        e.codigoEstado = resp.status;
+        throw e;
+      }
+      return resp.json();
+    }
+
+    let tipoPreferido = "";
+    if (ped.tipoMaterial === "Situación de aprendizaje" || ped.tipoMaterial === "Secuencia / eXeLearning") tipoPreferido = "lesson";
+    else if (ped.tipoMaterial === "Actividad interactiva") tipoPreferido = "presentation";
+
+    let data = await fetchZen(tipoPreferido);
+    let hitsObj = data && data.hits ? data.hits : {};
+    let hits = Array.isArray(hitsObj.hits) ? hitsObj.hits : [];
+    if (tipoPreferido && hits.length === 0 && page === 1) {
+      data = await fetchZen("");
+      hitsObj = data && data.hits ? data.hits : {};
+      hits = Array.isArray(hitsObj.hits) ? hitsObj.hits : [];
+    }
+
+    const total = typeof hitsObj.total === "number" ? hitsObj.total : (hitsObj.total && typeof hitsObj.total.value === "number" ? hitsObj.total.value : null);
+    const baseOrd = (page - 1) * size;
+    const items = hits.map((h, idx) => {
+      const m = h.metadata || {};
+      const autores = (Array.isArray(m.creators) ? m.creators : []).map((c) => (c.name || "").trim()).filter(Boolean);
+      const licId = (m.license && m.license.id) ? String(m.license.id).toUpperCase() : (m.access_right === "open" ? "Acceso abierto" : "Consultar");
+      const rType = (m.resource_type && m.resource_type.title) || "Recurso educativo";
+      return {
+        id: "zen-rea-" + (h.id || baseOrd + idx),
+        dominio: "rea",
+        fuentes: ["zenodo_rea"],
+        tipoRegistro: "Repositorio abierto",
+        titulo: limpiarHtml(m.title || "Sin título"),
+        autores,
+        autoriaOInstitucion: autores.length ? autores.slice(0, 3).join("; ") : "Zenodo",
+        anio: m.publication_date ? Number(String(m.publication_date).slice(0, 4)) : null,
+        publicacion: (m.journal && m.journal.title) || "Zenodo",
+        disciplinaAmbito: ped.disciplinaAmbito,
+        etapa: ped.etapa,
+        temaTransversal: ped.temaTransversal,
+        tipoMaterial: ped.tipoMaterial !== "Todos" ? ped.tipoMaterial : rType,
+        licencia: licId,
+        accesoAbierto: m.access_right === "open",
+        accesoAbiertoTexto: licId,
+        doi: normalizarDoi(h.doi || m.doi || ""),
+        doiOId: normalizarDoi(h.doi || m.doi || "") || String(h.id || ""),
+        resumen: recortarTexto(limpiarHtml(m.description || ""), 300),
+        url: (h.links && h.links.self_html) || ("https://zenodo.org/records/" + h.id),
+        ordenOriginal: baseOrd + idx + 0.25
+      };
+    });
+    const hasMore = hits.length > 0 && (total === null ? hits.length === size : page * size < total);
+    return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
+  }
+
+  async function consultarMediaWikiRea(p, cursor, host, fuenteId, prefijoId, nombreInst) {
+    const offset = cursor ? Number(cursor) : 0;
+    const ped = obtenerMetaPedagogica(p);
+    const termCorto = (p.termino && p.termino.trim())
+      ? p.termino.trim()
+      : (p.transversal !== "Ninguno en concreto"
+        ? (TRANSVERSAL_KW[p.transversal] || p.transversal)
+        : (p.disciplina || "Historia").replace(/\s*\(ESO\)/i, ""));
+    const qs = new URLSearchParams({
+      action: "query",
+      list: "search",
+      srsearch: termCorto,
+      srlimit: String(p.limite),
+      utf8: "1",
+      format: "json",
+      origin: "*"
+    });
+    if (offset > 0) qs.set("sroffset", String(offset));
+    const resp = await fetchConTimeout("https://" + host + "/w/api.php?" + qs.toString(), TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error(nombreInst + " HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const queryObj = data && data.query ? data.query : {};
+    const lista = Array.isArray(queryObj.search) ? queryObj.search : [];
+    const total = queryObj.searchinfo && typeof queryObj.searchinfo.totalhits === "number" ? queryObj.searchinfo.totalhits : null;
+    const items = lista.map((art, idx) => {
+      const titulo = (art.title || "Sin título").trim();
+      return {
+        id: prefijoId + "-" + art.pageid,
+        dominio: "rea",
+        fuentes: [fuenteId],
+        tipoRegistro: "Recurso colaborativo abierto",
+        titulo,
+        autores: [nombreInst],
+        autoriaOInstitucion: nombreInst,
+        anio: art.timestamp ? Number(String(art.timestamp).slice(0, 4)) : null,
+        publicacion: nombreInst,
+        disciplinaAmbito: ped.disciplinaAmbito,
+        etapa: ped.etapa,
+        temaTransversal: ped.temaTransversal,
+        tipoMaterial: ped.tipoMaterial !== "Todos" ? ped.tipoMaterial : "Página formativa / guía",
+        licencia: "CC BY-SA 4.0",
+        accesoAbierto: true,
+        accesoAbiertoTexto: "CC BY-SA 4.0",
+        doi: "",
+        doiOId: "pageid:" + art.pageid,
+        resumen: recortarTexto(limpiarHtml(art.snippet || ""), 300),
+        url: "https://" + host + "/wiki/" + encodeURIComponent(titulo.replace(/ /g, "_")),
+        ordenOriginal: offset + idx + 0.5
+      };
+    });
+    const nextOff = data.continue && typeof data.continue.sroffset === "number" ? data.continue.sroffset : null;
+    return { items, totalEstimado: total, nextCursor: nextOff, hasMore: nextOff !== null && lista.length > 0, bloqueUnico: false };
+  }
+
+  async function consultarWikibooksRea(p, cursor) {
+    return consultarMediaWikiRea(p, cursor, "es.wikibooks.org", "wikibooks_rea", "wbk", "Wikilibros en español");
+  }
+
+  async function consultarWikiversityRea(p, cursor) {
+    return consultarMediaWikiRea(p, cursor, "es.wikiversity.org", "wikiversity_rea", "wvr", "Wikiversidad en español");
+  }
+
+  async function consultarCommonsRea(p, cursor) {
+    const ped = obtenerMetaPedagogica(p);
+    const termGraf = (p.termino && p.termino.trim())
+      ? p.termino.trim()
+      : (p.transversal !== "Ninguno en concreto"
+        ? (TRANSVERSAL_KW[p.transversal] || p.transversal)
+        : (p.disciplina || "Historia").replace(/\s*\(ESO\)/i, ""));
+    const res = await consultarCommons({ termino: termGraf, limite: p.limite }, cursor);
+    res.items = res.items.map((it) => Object.assign({}, it, {
+      id: "cmr-" + it.id,
+      dominio: "rea",
+      fuentes: ["commons_rea"],
+      tipoRegistro: "Recurso colaborativo abierto",
+      autoriaOInstitucion: (it.autores && it.autores[0]) || "Wikimedia Commons",
+      disciplinaAmbito: ped.disciplinaAmbito,
+      etapa: ped.etapa,
+      temaTransversal: ped.temaTransversal,
+      tipoMaterial: "Material gráfico libre"
+    }));
+    return res;
+  }
+
   const EJECUTORES = {
     openalex: consultarOpenAlex,
     crossref: consultarCrossref,
@@ -1623,7 +2079,12 @@
     ine: consultarIne,
     datosgob: consultarDatosGob,
     wikidata: consultarWikidata,
-    wikipedia: consultarWikipedia
+    wikipedia: consultarWikipedia,
+    openalex_rea: consultarOpenAlexRea,
+    zenodo_rea: consultarZenodoRea,
+    wikibooks_rea: consultarWikibooksRea,
+    wikiversity_rea: consultarWikiversityRea,
+    commons_rea: consultarCommonsRea
   };
 
   // ==================== DEDUPLICACIÓN ACUMULATIVA ====================
@@ -1665,7 +2126,7 @@
         return;
       }
       const doiNorm = normalizarDoi(item.doi);
-      if (tabId === "bibliografia") {
+      if (tabId === "bibliografia" || tabId === "rea") {
         if (doiNorm && porDoi.has(doiNorm)) {
           fusionarRegistros(porDoi.get(doiNorm), item);
           return;
@@ -1720,6 +2181,54 @@
     if (desde) return term + " (desde " + desde + ")";
     if (hasta) return term + " (hasta " + hasta + ")";
     return term;
+  }
+
+  function renderizarRejillaPortales(contenedor, lista, terminoSimple) {
+    contenedor.innerHTML = "";
+    const preparada = elReaConsultaConstruida.value.trim() || terminoSimple;
+    lista.forEach((portal) => {
+      const card = crearEl("article", "tarjeta-oficial");
+      const top = crearEl("div", "tarjeta-oficial-top");
+      top.appendChild(
+        crearEl(
+          "span",
+          "oficial-modo " + (portal.directo ? "oficial-modo-directo" : "oficial-modo-manual"),
+          portal.directo ? "Enlace directo con consulta" : "Pegar consulta en buscador oficial"
+        )
+      );
+      top.appendChild(crearEl("h4", "oficial-nombre", portal.nombre));
+      top.appendChild(crearEl("p", "oficial-nota", portal.descripcion));
+      card.appendChild(top);
+
+      const acciones = crearEl("div", "oficial-acciones");
+      const a = crearEl("a", "btn-primario", portal.directo && terminoSimple ? "Buscar en portal" : "Abrir portal oficial");
+      a.href = portal.directo && terminoSimple ? portal.urlBusqueda(terminoSimple) : portal.urlBase;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      acciones.appendChild(a);
+
+      const bCopy = crearEl("button", "btn-secundario", "Copiar consulta");
+      bCopy.type = "button";
+      bCopy.disabled = !preparada;
+      bCopy.addEventListener("click", () => copiarAlPortapapeles(preparada, "Consulta copiada para " + portal.nombre + "."));
+      acciones.appendChild(bCopy);
+
+      card.appendChild(acciones);
+      contenedor.appendChild(card);
+    });
+  }
+
+  function sincronizarConsultaRea(forzarRegeneracion) {
+    const s = estado.porPestana.rea;
+    const { booleana, simple } = construirConsultaRea(s);
+    if (forzarRegeneracion || !s.consultaEditadaManual) {
+      s.consultaEditadaManual = false;
+      s.consultaManualTexto = booleana;
+      elReaConsultaConstruida.value = booleana;
+    }
+    elTextoConsultaRea.textContent = elReaConsultaConstruida.value.trim() || booleana;
+    renderizarRejillaPortales(elRejillaReaRepos, REA_PORTALES_REPOSITORIOS, simple);
+    renderizarRejillaPortales(elRejillaReaTrans, REA_PORTALES_TRANSVERSALES, simple);
   }
 
   function renderizarPortalesOficiales() {
@@ -1879,6 +2388,24 @@
           it.url
         ].map(escaparCsv).join(","));
       });
+    } else if (tab === "rea") {
+      filas.push(["id", "fuente", "titulo", "autoria_o_institucion", "anio", "disciplina_o_ambito", "etapa", "tema_transversal", "tipo_material", "licencia", "resumen", "url"].join(","));
+      items.forEach((it) => {
+        filas.push([
+          it.id,
+          it.fuentes.map((f) => FUENTES_INFO[f].nombre).join(" | "),
+          it.titulo,
+          it.autoriaOInstitucion || (it.autores || []).join("; "),
+          it.anio || "",
+          it.disciplinaAmbito || "",
+          it.etapa || "",
+          it.temaTransversal || "",
+          it.tipoMaterial || "",
+          it.licencia || "",
+          it.resumen || "",
+          it.url || ""
+        ].map(escaparCsv).join(","));
+      });
     } else {
       filas.push(["id", "fuente", "tipo_registro", "titulo", "autores", "anio", "publicacion", "acceso_abierto", "doi_o_id", "cita_apa_borrador", "url"].join(","));
       items.forEach((it) => {
@@ -1903,6 +2430,40 @@
   function generarMarkdownTexto(items, tab, termino) {
     const fecha = new Date().toISOString().slice(0, 10);
     const L = [];
+    if (tab === "rea") {
+      const sRea = estado.porPestana.rea;
+      L.push("# Dosier REA y transversalidad: " + (termino || sRea.disciplina));
+      L.push("");
+      L.push("1. Encuadre pedagógico");
+      L.push("");
+      L.push("1.1. Disciplina o ámbito: " + sRea.disciplina + ".");
+      L.push("1.2. Etapa educativa: " + sRea.etapa + ".");
+      L.push("1.3. Tema transversal: " + sRea.transversal + ".");
+      L.push("1.4. Tipo de material: " + sRea.tipoMaterial + ".");
+      L.push("1.5. Fecha de exportación: " + fecha + ".");
+      L.push("1.6. Recursos incluidos: " + items.length + ".");
+      L.push("");
+      L.push("2. Recursos abiertos seleccionados");
+      L.push("");
+      items.forEach((it, idx) => {
+        L.push("2." + (idx + 1) + ". " + it.titulo);
+        L.push("");
+        L.push("Fuente: " + it.fuentes.map((f) => FUENTES_INFO[f].nombre).join(" y ") + " (" + it.tipoRegistro.toLowerCase() + ").");
+        if (it.autoriaOInstitucion) L.push("Autoría o institución: " + it.autoriaOInstitucion + ".");
+        if (it.anio) L.push("Año: " + it.anio + ".");
+        if (it.tipoMaterial) L.push("Tipo de material: " + it.tipoMaterial + ".");
+        if (it.licencia) L.push("Licencia: " + it.licencia + ".");
+        if (it.url) L.push("Enlace oficial: " + it.url);
+        if (it.resumen) L.push("Resumen: " + it.resumen);
+        L.push("Borrador APA 7.ª edición (revisar manualmente): " + it.citaApa);
+        L.push("");
+      });
+      L.push("3. Referencias orientativas (borrador APA 7.ª edición)");
+      L.push("");
+      items.forEach((it, idx) => L.push(String(idx + 1) + ". " + it.citaApa));
+      L.push("");
+      return L.join("\n");
+    }
     L.push("# Dosier de " + TABS_CONFIG[tab].nombre.toLowerCase() + ": " + (termino || "consulta"));
     L.push("");
     L.push("1. Datos de la consulta");
@@ -1988,6 +2549,8 @@
       elNotaExportacion.textContent = "El CSV incluye obra, museo y licencia; importa el .csv en Google Sheets o sube el .md a Gemini Notebook y Google Docs.";
     } else if (estado.tabActiva === "estadistica") {
       elNotaExportacion.textContent = "El CSV incluye organismo, código de tabla y periodo; importa el .csv en Google Sheets o sube el .md a Gemini Notebook y Google Docs.";
+    } else if (estado.tabActiva === "rea") {
+      elNotaExportacion.textContent = "El CSV incluye disciplina, etapa, eje transversal, tipo y licencia; sube el .md a Google Docs o Gemini Notebook para diseñar situaciones de aprendizaje.";
     } else {
       elNotaExportacion.textContent = "Importa el archivo .csv en Google Sheets mediante Archivo > Importar, o sube el archivo .md como fuente directa en Gemini Notebook y Google Docs.";
     }
@@ -2040,7 +2603,7 @@
     elEstadoVacio.hidden = true;
     aPintar.forEach((it) => {
       const sel = s.seleccionados.has(it.id);
-      const tieneMiniatura = it.dominio === "arte" && Boolean(it.miniatura);
+      const tieneMiniatura = (it.dominio === "arte" || it.dominio === "rea") && Boolean(it.miniatura);
       const li = crearEl(
         "li",
         "tarjeta-resultado" + (tieneMiniatura ? " con-miniatura" : "") + (sel ? " seleccionada" : "")
@@ -2088,12 +2651,12 @@
       const tags = crearEl("div", "tarjeta-cabecera-tags");
       const fuentesTxt = it.fuentes.map((f) => (FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f)).join(" · ");
       tags.appendChild(crearEl("span", "etiqueta etiqueta-fuente", fuentesTxt));
-      if (it.tipoRegistro === "Base de datos estructurada" || it.tipoRegistro === "Obra de consulta general") {
+      if (it.tipoRegistro === "Base de datos estructurada" || it.tipoRegistro === "Obra de consulta general" || it.tipoRegistro === "Recurso colaborativo abierto") {
         tags.appendChild(crearEl("span", "etiqueta etiqueta-referencia", it.tipoRegistro));
       } else if (it.tipoRegistro) {
         tags.appendChild(crearEl("span", "etiqueta", it.tipoRegistro));
       }
-      if (it.dominio === "arte" && it.licencia) {
+      if ((it.dominio === "arte" || it.dominio === "rea") && it.licencia) {
         tags.appendChild(crearEl("span", "etiqueta " + (it.accesoAbierto ? "etiqueta-oa" : ""), it.licencia));
       } else if (it.accesoAbierto) {
         tags.appendChild(crearEl("span", "etiqueta etiqueta-oa", it.accesoAbiertoTexto));
@@ -2121,6 +2684,11 @@
         if (it.organismo) meta.push(it.organismo);
         if (it.codigoTabla) meta.push("Código: " + it.codigoTabla);
         if (it.periodo) meta.push(it.periodo);
+      } else if (it.dominio === "rea") {
+        if (it.autoriaOInstitucion) meta.push(it.autoriaOInstitucion);
+        if (it.anio) meta.push(String(it.anio));
+        if (it.etapa && it.etapa !== "Todas las etapas") meta.push(it.etapa);
+        if (it.tipoMaterial && it.tipoMaterial !== "Todos") meta.push(it.tipoMaterial);
       } else {
         if (it.autores && it.autores.length) {
           meta.push(it.autores.length > 4 ? it.autores.slice(0, 4).join("; ") + " et al." : it.autores.join("; "));
@@ -2212,6 +2780,9 @@
 
     elTermino.placeholder = cfg.placeholder;
     elTermino.value = s.termino;
+    elLabelTermino.textContent = cfg.mostrarRea
+      ? "Tema o palabra clave (opcional si eliges disciplina o tema transversal)"
+      : "Tema o palabra clave";
     elAnioDesde.value = s.anioDesde;
     elAnioHasta.value = s.anioHasta;
     elIdioma.value = s.idioma;
@@ -2222,8 +2793,21 @@
     elGrupoAnioHasta.hidden = !cfg.mostrarAnios;
     elGrupoIdioma.hidden = !cfg.mostrarIdioma;
     elBandaIndicadores.hidden = !cfg.mostrarIndicadores;
+    elControlesRea.hidden = !cfg.mostrarRea;
     elWrapSoloOA.hidden = !cfg.mostrarSoloOA;
     elPanelOficiales.hidden = !cfg.mostrarOficiales;
+    elPanelReaAsistido.hidden = !cfg.mostrarRea;
+
+    if (cfg.mostrarRea) {
+      elReaDisciplina.value = s.disciplina;
+      elReaEtapa.value = s.etapa;
+      elReaTipo.value = s.tipoMaterial;
+      elReaIdioma.value = s.idiomaRea;
+      elReaTransversal.value = s.transversal;
+      elReaPriorizarLicencia.checked = s.priorizarLicencia;
+      elReaChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === s.transversal));
+      sincronizarConsultaRea(false);
+    }
 
     elNotaTab.textContent = cfg.nota;
     elNotaTab.hidden = false;
@@ -2381,7 +2965,7 @@
     const limite = LIMITES_VALIDOS.includes(limVal) ? limVal : 25;
     const activas = cfg.fuentes.map((f) => f.id).filter((id) => s.activas.has(id));
 
-    if (!termino) {
+    if (!termino && !cfg.mostrarRea) {
       elValidacion.textContent = "Escribe un tema o palabra clave antes de iniciar la búsqueda.";
       elValidacion.hidden = false;
       elTermino.focus();
@@ -2420,8 +3004,22 @@
     elBtnsIndicador.forEach((b) => b.classList.toggle("activo", b.dataset.indicador === indicadorClave));
 
     const params = { termino, anioDesde, anioHasta, idioma, limite, indicadorClave };
+    if (cfg.mostrarRea) {
+      const built = construirConsultaRea(s);
+      params.disciplina = s.disciplina;
+      params.etapa = s.etapa;
+      params.transversal = s.transversal;
+      params.tipoMaterial = s.tipoMaterial;
+      params.idiomaRea = s.idiomaRea;
+      params.priorizarLicencia = s.priorizarLicencia;
+      params.querySimple = s.consultaEditadaManual && elReaConsultaConstruida.value.trim()
+        ? elReaConsultaConstruida.value.replace(/\b(AND|OR|NOT)\b/g, " ").replace(/["()]/g, " ").replace(/\s+/g, " ").trim()
+        : built.simple;
+      sincronizarConsultaRea(false);
+    }
     s.ultimaConsultaParams = params;
 
+    const miToken = ++estado.busquedaToken;
     estado.buscando = true;
     elBtnBuscar.disabled = true;
     elTextoBtnBuscar.textContent = "Buscando…";
@@ -2436,13 +3034,16 @@
 
     await consultarFuentesTanda(tab, s, activas, params, false);
 
+    if (miToken !== estado.busquedaToken) return;
     estado.buscando = false;
     elBtnBuscar.disabled = false;
     elTextoBtnBuscar.textContent = cfg.boton;
 
-    renderizarEstados();
-    renderizarResultados();
-    actualizarBarraExportacion();
+    if (estado.tabActiva === tab) {
+      renderizarEstados();
+      renderizarResultados();
+      actualizarBarraExportacion();
+    }
   }
 
   async function cargarMasResultados() {
@@ -2494,6 +3095,55 @@
     st().indicadorActivo = null;
     elBtnsIndicador.forEach((b) => b.classList.remove("activo"));
     if (TABS_CONFIG[estado.tabActiva].mostrarOficiales) renderizarPortalesOficiales();
+    if (TABS_CONFIG[estado.tabActiva].mostrarRea) sincronizarConsultaRea(false);
+  });
+
+  // Listeners específicos de la pestaña REA y transversalidad
+  elReaDisciplina.addEventListener("change", () => {
+    estado.porPestana.rea.disciplina = elReaDisciplina.value;
+    sincronizarConsultaRea(false);
+  });
+  elReaEtapa.addEventListener("change", () => {
+    estado.porPestana.rea.etapa = elReaEtapa.value;
+    sincronizarConsultaRea(false);
+  });
+  elReaTipo.addEventListener("change", () => {
+    estado.porPestana.rea.tipoMaterial = elReaTipo.value;
+    sincronizarConsultaRea(false);
+  });
+  elReaIdioma.addEventListener("change", () => {
+    estado.porPestana.rea.idiomaRea = elReaIdioma.value;
+  });
+  elReaTransversal.addEventListener("change", () => {
+    estado.porPestana.rea.transversal = elReaTransversal.value;
+    elReaChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === elReaTransversal.value));
+    sincronizarConsultaRea(false);
+  });
+  elReaChips.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = btn.dataset.transversal;
+      const sRea = estado.porPestana.rea;
+      sRea.transversal = sRea.transversal === val ? "Ninguno en concreto" : val;
+      elReaTransversal.value = sRea.transversal;
+      elReaChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === sRea.transversal));
+      sincronizarConsultaRea(false);
+    });
+  });
+  elReaPriorizarLicencia.addEventListener("change", () => {
+    estado.porPestana.rea.priorizarLicencia = elReaPriorizarLicencia.checked;
+  });
+  elReaConsultaConstruida.addEventListener("input", () => {
+    const sRea = estado.porPestana.rea;
+    sRea.consultaEditadaManual = true;
+    sRea.consultaManualTexto = elReaConsultaConstruida.value;
+    elTextoConsultaRea.textContent = elReaConsultaConstruida.value.trim();
+  });
+  elBtnRegenerarRea.addEventListener("click", () => {
+    sincronizarConsultaRea(true);
+    mostrarToast("Consulta regenerada a partir de los filtros.");
+  });
+  elBtnCopiarConsultaRea.addEventListener("click", () => {
+    copiarAlPortapapeles(elReaConsultaConstruida.value.trim(), "Consulta preparada copiada al portapapeles.");
   });
   elAnioDesde.addEventListener("input", () => {
     st().anioDesde = elAnioDesde.value;

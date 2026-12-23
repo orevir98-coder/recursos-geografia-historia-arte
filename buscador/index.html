@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./buscador.css?v=20261223pag2">
+  <link rel="stylesheet" href="./buscador.css?v=20261223f2">
 </head>
 <body>
   <a class="skip-link" href="#contenido-principal">Saltar al buscador</a>
@@ -46,7 +46,7 @@
   <main class="contenedor-principal" id="contenido-principal" tabindex="-1">
     <section class="intro-modulo" aria-labelledby="titulo-buscador">
       <h1 id="titulo-buscador" class="titulo-modulo">Buscador en fuentes abiertas</h1>
-      <p class="subtitulo-modulo">Consulta organizada en cuatro pestañas temáticas para no saturar la red del aula: únicamente se ejecutan las APIs de la pestaña activa, con caché de sesión, citas APA 7.ª edición y exportación adaptada a CSV y Markdown.</p>
+      <p class="subtitulo-modulo">Consulta organizada en cinco pestañas temáticas para no saturar la red del aula: únicamente se ejecutan las APIs de la pestaña activa, con caché de sesión, citas APA 7.ª edición y exportación adaptada a CSV y Markdown.</p>
     </section>
 
     <div class="barra-pestanas-wrap">
@@ -55,6 +55,7 @@
         <button type="button" class="btn-pestana" role="tab" id="tab-arte" data-tab="arte" aria-selected="false" aria-controls="panel-resultados-general">Arte y patrimonio</button>
         <button type="button" class="btn-pestana" role="tab" id="tab-estadistica" data-tab="estadistica" aria-selected="false" aria-controls="panel-resultados-general">Estadística y datos</button>
         <button type="button" class="btn-pestana" role="tab" id="tab-entidades" data-tab="entidades" aria-selected="false" aria-controls="panel-resultados-general">Entidades y archivos</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-rea" data-tab="rea" aria-selected="false" aria-controls="panel-resultados-general">REA y transversalidad</button>
       </div>
     </div>
 
@@ -62,7 +63,7 @@
       <form id="form-busqueda" class="form-busqueda" novalidate>
         <div class="fila-termino">
           <div class="campo-grupo campo-termino-grupo">
-            <label for="campo-termino" class="campo-etiqueta">Tema o palabra clave</label>
+            <label for="campo-termino" id="label-campo-termino" class="campo-etiqueta">Tema o palabra clave</label>
             <input
               type="search"
               id="campo-termino"
@@ -134,6 +135,87 @@
               <option value="25" selected>25 resultados</option>
               <option value="50">50 resultados</option>
             </select>
+          </div>
+        </div>
+
+        <div id="controles-rea" class="controles-rea" hidden>
+          <div class="rea-grid">
+            <div class="campo-grupo">
+              <label for="rea-disciplina" class="campo-etiqueta">Disciplina o ámbito</label>
+              <select id="rea-disciplina" class="campo-control">
+                <option value="Geografía">Geografía</option>
+                <option value="Historia">Historia</option>
+                <option value="Historia del Arte">Historia del Arte</option>
+                <option value="Geografía e Historia (ESO)" selected>Geografía e Historia (ESO)</option>
+                <option value="Transversal / interdisciplinar">Transversal / interdisciplinar</option>
+              </select>
+            </div>
+            <div class="campo-grupo">
+              <label for="rea-etapa" class="campo-etiqueta">Etapa educativa</label>
+              <select id="rea-etapa" class="campo-control">
+                <option value="Todas las etapas">Todas las etapas</option>
+                <option value="1.º y 2.º de ESO">1.º y 2.º de ESO</option>
+                <option value="3.º y 4.º de ESO">3.º y 4.º de ESO</option>
+                <option value="1.º de Bachillerato">1.º de Bachillerato</option>
+                <option value="2.º de Bachillerato (PAU)">2.º de Bachillerato (PAU)</option>
+              </select>
+            </div>
+            <div class="campo-grupo">
+              <label for="rea-tipo" class="campo-etiqueta">Tipo de material</label>
+              <select id="rea-tipo" class="campo-control">
+                <option value="Todos">Todos</option>
+                <option value="Situación de aprendizaje">Situación de aprendizaje</option>
+                <option value="Secuencia / eXeLearning">Secuencia / eXeLearning</option>
+                <option value="Unidad o guía didáctica">Unidad o guía didáctica</option>
+                <option value="Actividad interactiva">Actividad interactiva</option>
+                <option value="Fuente comentada / dosier">Fuente comentada / dosier</option>
+              </select>
+            </div>
+            <div class="campo-grupo">
+              <label for="rea-idioma" class="campo-etiqueta">Idioma</label>
+              <select id="rea-idioma" class="campo-control">
+                <option value="es" selected>Español</option>
+                <option value="es_en">Español e inglés</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rea-transversal-wrap">
+            <div class="campo-grupo">
+              <label for="rea-transversal" class="campo-etiqueta">Tema transversal</label>
+              <select id="rea-transversal" class="campo-control">
+                <option value="Ninguno en concreto">Ninguno en concreto</option>
+                <option value="Sostenibilidad, clima y ODS">Sostenibilidad, clima y ODS</option>
+                <option value="Igualdad de género y coeducación">Igualdad de género y coeducación</option>
+                <option value="Derechos humanos, paz y convivencia">Derechos humanos, paz y convivencia</option>
+                <option value="Memoria democrática y ciudadanía">Memoria democrática y ciudadanía</option>
+                <option value="Alfabetización mediática y pensamiento crítico">Alfabetización mediática y pensamiento crítico</option>
+                <option value="Migraciones e interculturalidad">Migraciones e interculturalidad</option>
+                <option value="Patrimonio cultural y territorio">Patrimonio cultural y territorio</option>
+              </select>
+            </div>
+            <div class="rea-chips-transversales" id="rea-chips-transversales" role="group" aria-label="Accesos rápidos de tema transversal">
+              <button type="button" class="btn-indicador" data-transversal="Sostenibilidad, clima y ODS">Sostenibilidad y ODS</button>
+              <button type="button" class="btn-indicador" data-transversal="Igualdad de género y coeducación">Igualdad y coeducación</button>
+              <button type="button" class="btn-indicador" data-transversal="Derechos humanos, paz y convivencia">Derechos humanos y paz</button>
+              <button type="button" class="btn-indicador" data-transversal="Memoria democrática y ciudadanía">Memoria democrática</button>
+              <button type="button" class="btn-indicador" data-transversal="Alfabetización mediática y pensamiento crítico">Alfabetización mediática</button>
+              <button type="button" class="btn-indicador" data-transversal="Migraciones e interculturalidad">Migraciones</button>
+              <button type="button" class="btn-indicador" data-transversal="Patrimonio cultural y territorio">Patrimonio y territorio</button>
+            </div>
+          </div>
+
+          <label class="casilla-rapida rea-check-licencia" for="rea-priorizar-licencia">
+            <input type="checkbox" id="rea-priorizar-licencia" checked>
+            <span>Priorizar licencias abiertas explícitas</span>
+          </label>
+
+          <div class="rea-consulta-box">
+            <div class="rea-consulta-cabecera">
+              <label for="rea-consulta-construida" class="campo-etiqueta">Consulta booleana / semántica generada (editable)</label>
+              <button type="button" id="btn-regenerar-consulta-rea" class="btn-enlace-texto">Regenerar consulta</button>
+            </div>
+            <textarea id="rea-consulta-construida" class="campo-control rea-consulta-textarea" rows="2"></textarea>
           </div>
         </div>
 
@@ -222,6 +304,38 @@
         </div>
         <div id="rejilla-oficiales" class="rejilla-oficiales"></div>
       </section>
+
+      <section id="panel-rea-asistido" class="panel-oficiales" aria-labelledby="titulo-rea-asistido" hidden>
+        <div class="cabecera-oficiales">
+          <div>
+            <h2 id="titulo-rea-asistido" class="titulo-seccion">Repositorios REA y portales de temas transversales</h2>
+            <p class="descripcion-seccion">Búsqueda asistida en repositorios oficiales españoles y europeos verificados. Copia la consulta preparada en un clic o abre directamente los portales que admiten búsqueda por URL.</p>
+          </div>
+          <div class="barra-consulta-oficial">
+            <div class="consulta-preparada-box">
+              <span class="consulta-label">Consulta preparada para repositorios</span>
+              <code id="texto-consulta-rea" class="consulta-texto"></code>
+            </div>
+            <button type="button" id="btn-copiar-consulta-rea" class="btn-secundario btn-copiar-consulta">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="1.5"/>
+                <path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1"/>
+              </svg>
+              <span>Copiar consulta preparada</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bloque-rea-asistido">
+          <h3 class="titulo-bloque-rea">1. Repositorios REA de Geografía, Historia e Historia del Arte</h3>
+          <div id="rejilla-rea-repositorios" class="rejilla-oficiales"></div>
+        </div>
+
+        <div class="bloque-rea-asistido">
+          <h3 class="titulo-bloque-rea">2. Portales para temas transversales</h3>
+          <div id="rejilla-rea-transversales" class="rejilla-oficiales"></div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -290,6 +404,6 @@
 
   <div id="aviso-toast" class="aviso-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./buscador.js?v=20261223pag2" defer></script>
+  <script src="./buscador.js?v=20261223f2" defer></script>
 </body>
 </html>
