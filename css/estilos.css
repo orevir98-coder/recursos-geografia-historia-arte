@@ -342,7 +342,35 @@ code {
 .hero-buscador {
   position: relative;
   max-width: 580px;
-  margin: 0 auto clamp(1rem, 2.2vw, 1.45rem);
+  margin: 0 auto 0.55rem;
+}
+
+.hero-buscador-ampliar {
+  max-width: 580px;
+  margin: 0 auto clamp(0.9rem, 2vw, 1.3rem);
+  text-align: center;
+}
+
+.hero-ampliar-enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.84375rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(255, 255, 255, 0.55);
+  text-decoration-thickness: 1px;
+  text-shadow: 0 1px 10px rgba(10, 20, 38, 0.85);
+  transition: color var(--transicion), text-decoration-color var(--transicion);
+}
+
+.hero-ampliar-enlace:hover,
+.hero-ampliar-enlace:focus-visible {
+  color: #FFFFFF;
+  text-decoration-color: #FFFFFF;
 }
 
 .hero-buscador-icono {

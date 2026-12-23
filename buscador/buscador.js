@@ -1,86 +1,141 @@
 (function () {
   "use strict";
 
+  // URL pública del puente en Cloudflare Workers (vacía mientras no se despliegue).
+  // Cuando se configure, se consulta /api/health y se activan automáticamente CORE, Europeana, AEMET y respaldo de INE.
+  const PROXY_BASE_URL = "";
+
   const TIMEOUT_MS = 12000;
+  const PROXY_HEALTH_TIMEOUT_MS = 6000;
   const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutos por sesión
-  const CACHE_PREFIX = "buscador_cpr_cache_v3:";
+  const HEALTH_CACHE_TTL_MS = 5 * 60 * 1000;
+  const CACHE_PREFIX = "buscador_cpr_cache_v4:";
+  const HEALTH_CACHE_KEY = "buscador_cpr_proxy_health_v1";
   const MAX_TANDA_MUSEO_DOS_PASOS = 20;
   const CONCURRENCIA_DETALLE_MUSEO = 5;
   const UMBRAL_PINTADO = 40;
   const BLOQUE_PINTADO = 30;
   const LIMITES_VALIDOS = [15, 25, 50];
 
+  const proxySalud = {
+    cargado: false,
+    urlBase: "",
+    europeana: false,
+    core: false,
+    aemet: false,
+    ine: false
+  };
+
+  let catalogoCurado = null;
+
+  // ==================== CONFIGURACIÓN DE LAS SEIS PESTAÑAS ====================
+
   const TABS_CONFIG = {
     bibliografia: {
       id: "bibliografia",
       nombre: "Bibliografía",
       boton: "Buscar bibliografía",
-      placeholder: "Ej.: Guerra Civil española, Cantón de Cartagena, reforma agraria…",
+      placeholder: "Ej.: Cantón de Cartagena, Guerra Civil española, reforma agraria…",
       mostrarAnios: true,
       mostrarIdioma: true,
       mostrarSoloOA: true,
       mostrarIndicadores: false,
-      mostrarOficiales: false,
+      mostrarRea: false,
+      tituloAsistido: "Otras bases bibliográficas e institucionales (búsqueda asistida)",
+      descripcionAsistido: "Bases sin API pública abierta por CORS o con acceso institucional. Copia la consulta preparada o abre directamente cada buscador con tus propias credenciales.",
       nota: "Consulta en paralelo en repositorios académicos abiertos con paginación acumulativa y deduplicación por DOI y título.",
       fuentes: [
         { id: "openalex", nombre: "OpenAlex", tipo: "Bibliografía académica" },
         { id: "crossref", nombre: "Crossref", tipo: "Bibliografía académica" },
         { id: "doaj", nombre: "DOAJ", tipo: "Artículo en acceso abierto" },
+        { id: "openaire", nombre: "OpenAIRE", tipo: "Producción científica europea" },
+        { id: "hal", nombre: "HAL-SHS", tipo: "Archivo abierto SHS" },
         { id: "zenodo", nombre: "Zenodo", tipo: "Repositorio de investigación" },
-        { id: "openlibrary", nombre: "Open Library", tipo: "Catálogo bibliográfico" }
+        { id: "openlibrary", nombre: "Open Library", tipo: "Catálogo bibliográfico" },
+        { id: "core", nombre: "CORE", tipo: "Acceso abierto (puente)", requiereProxy: "core" }
+      ]
+    },
+    archivos: {
+      id: "archivos",
+      nombre: "Archivos y territorio",
+      boton: "Buscar archivos y entidades",
+      placeholder: "Ej.: Cartagena, Murcia, Alfonso X, minería…",
+      mostrarAnios: false,
+      mostrarIdioma: true,
+      mostrarSoloOA: false,
+      mostrarIndicadores: false,
+      mostrarRea: false,
+      tituloAsistido: "Archivos históricos, hemerotecas y cartografía oficial",
+      descripcionAsistido: "Portales institucionales sin endpoint CORS abierto en navegador. datos.bne.es no envía cabecera CORS pública, por lo que permanece en la escala estatal asistida junto con PARES, BNE, BVPH, Hispana, CER.ES, IGN/CNIG, BOE y Defensa.",
+      nota: "En vivo se consultan datos.gob.es (catálogo nacional de datos abiertos), Wikidata (base de datos estructurada) y Wikipedia en español (obra de consulta general).",
+      fuentes: [
+        { id: "datosgob_arch", nombre: "datos.gob.es", tipo: "Datos abiertos de España" },
+        { id: "wikidata", nombre: "Wikidata", tipo: "Base de datos estructurada" },
+        { id: "wikipedia", nombre: "Wikipedia en español", tipo: "Obra de consulta general" }
+      ]
+    },
+    estadistica: {
+      id: "estadistica",
+      nombre: "Estadística, economía y clima",
+      boton: "Buscar series e indicadores",
+      placeholder: "Ej.: población, desempleo, PIB, clima, Murcia, Cartagena…",
+      mostrarAnios: true,
+      mostrarIdioma: false,
+      mostrarSoloOA: false,
+      mostrarIndicadores: true,
+      mostrarRea: false,
+      tituloAsistido: "Organismos estadísticos, económicos y climáticos (búsqueda asistida)",
+      descripcionAsistido: "Portales oficiales sin API CORS abierta o que exigen registro para descarga masiva. Copia la consulta preparada o abre cada catálogo en una pestaña nueva.",
+      nota: "Combina catálogos oficiales europeos, españoles e internacionales con series reales de Eurostat, Banco Mundial, ONU SDG, Our World in Data e INE.",
+      fuentes: [
+        { id: "eurostat", nombre: "Eurostat", tipo: "Estadística europea" },
+        { id: "worldbank", nombre: "Banco Mundial", tipo: "Indicador internacional" },
+        { id: "unsd", nombre: "ONU (UNSD SDG)", tipo: "Indicador ODS" },
+        { id: "owid_est", nombre: "Our World in Data", tipo: "Serie interactiva y CSV" },
+        { id: "ine", nombre: "INE (servicios.ine.es)", tipo: "Estadística oficial española" },
+        { id: "aemet", nombre: "AEMET (estaciones y climogramas)", tipo: "Climatología oficial (puente)", requiereProxy: "aemet" }
+      ]
+    },
+    geopolitica: {
+      id: "geopolitica",
+      nombre: "Geopolítica y conflictos",
+      boton: "Buscar series y conflictos",
+      placeholder: "Ej.: conflictos, democracia, gasto militar, derechos humanos…",
+      mostrarAnios: true,
+      mostrarIdioma: true,
+      mostrarSoloOA: false,
+      mostrarIndicadores: true,
+      mostrarRea: false,
+      tituloAsistido: "Índices geopolíticos y bases de conflictos (búsqueda asistida)",
+      descripcionAsistido: "La API directa de UCDP responde HTTP 401 (requiere token de acceso); sus series agregadas sí pueden consultarse en vivo mediante Our World in Data. El resto requiere descarga web o registro académico gratuito.",
+      nota: "En vivo se consultan Our World in Data (incluyendo series de Freedom House, V-Dem, UCDP y SIPRI) y Wikidata (entidades geopolíticas y conflictos).",
+      fuentes: [
+        { id: "owid_geo", nombre: "Our World in Data", tipo: "Serie geopolítica y CSV" },
+        { id: "wikidata_geo", nombre: "Wikidata", tipo: "Base de datos estructurada" }
       ]
     },
     arte: {
       id: "arte",
-      nombre: "Arte y patrimonio",
-      boton: "Buscar obras y patrimonio",
-      placeholder: "Ej.: Velázquez, Goya, Alhambra, Retablo…",
+      nombre: "Arte, fotografía y cine",
+      boton: "Buscar obras, fotos y archivo",
+      placeholder: "Ej.: Velázquez, Goya, Alhambra, Mona Lisa, Cartagena…",
       mostrarAnios: false,
       mostrarIdioma: false,
       mostrarSoloOA: true,
       mostrarIndicadores: false,
-      mostrarOficiales: false,
-      nota: "Colecciones abiertas con miniatura verificada (carga diferida), autoría, datación, licencia y enlace oficial.",
+      mostrarRea: false,
+      tituloAsistido: "Museos, fototecas y filmotecas (búsqueda asistida)",
+      descripcionAsistido: "Colecciones patrimoniales, fotografía histórica y archivos cinematográficos sin API CORS abierta sin clave. Usa la pasarela Wikidata en vivo para Prado, Louvre y UNESCO, o abre cada portal oficial.",
+      nota: "Museos abiertos con miniatura verificada, pasarela SPARQL acotada de Wikidata (Museo del Prado, Museo del Louvre y UNESCO), archivo visual de Internet Archive y Wikimedia Commons.",
       fuentes: [
         { id: "met", nombre: "Met Museum", tipo: "Colección de museo" },
         { id: "aic", nombre: "Art Institute of Chicago", tipo: "Colección de museo" },
         { id: "cleveland", nombre: "Cleveland Museum of Art", tipo: "Colección de museo" },
         { id: "vam", nombre: "Victoria and Albert Museum", tipo: "Colección de museo" },
-        { id: "commons", nombre: "Wikimedia Commons", tipo: "Archivo multimedia libre" }
-      ]
-    },
-    estadistica: {
-      id: "estadistica",
-      nombre: "Estadística y datos",
-      boton: "Buscar tablas e indicadores",
-      placeholder: "Ej.: población, desempleo, PIB, esperanza de vida, turismo…",
-      mostrarAnios: true,
-      mostrarIdioma: false,
-      mostrarSoloOA: false,
-      mostrarIndicadores: true,
-      mostrarOficiales: false,
-      nota: "Combina búsqueda paginada de catálogos oficiales con series reales de España y la UE mediante los indicadores clave.",
-      fuentes: [
-        { id: "eurostat", nombre: "Eurostat", tipo: "Estadística europea" },
-        { id: "worldbank", nombre: "Banco Mundial", tipo: "Indicador internacional" },
-        { id: "ine", nombre: "INE (servicios.ine.es)", tipo: "Estadística oficial española" },
-        { id: "datosgob", nombre: "datos.gob.es", tipo: "Datos abiertos de España" }
-      ]
-    },
-    entidades: {
-      id: "entidades",
-      nombre: "Entidades y archivos",
-      boton: "Buscar entidades",
-      placeholder: "Ej.: Cantón de Cartagena, Murcia, Alfonso X…",
-      mostrarAnios: false,
-      mostrarIdioma: true,
-      mostrarSoloOA: false,
-      mostrarIndicadores: false,
-      mostrarOficiales: true,
-      nota: "Wikidata se etiqueta como base de datos estructurada y Wikipedia en español como obra de consulta general (no bibliografía revisada por pares).",
-      fuentes: [
-        { id: "wikidata", nombre: "Wikidata", tipo: "Base de datos estructurada" },
-        { id: "wikipedia", nombre: "Wikipedia en español", tipo: "Obra de consulta general" }
+        { id: "wikidata_arte", nombre: "Wikidata (Prado, Louvre, UNESCO)", tipo: "Pasarela patrimonial" },
+        { id: "archive_arte", nombre: "Internet Archive (imagen y cine)", tipo: "Archivo histórico abierto" },
+        { id: "commons", nombre: "Wikimedia Commons", tipo: "Archivo multimedia libre" },
+        { id: "europeana", nombre: "Europeana", tipo: "Patrimonio europeo (puente)", requiereProxy: "europeana" }
       ]
     },
     rea: {
@@ -92,9 +147,10 @@
       mostrarIdioma: false,
       mostrarSoloOA: true,
       mostrarIndicadores: false,
-      mostrarOficiales: false,
       mostrarRea: true,
-      nota: "Capa en vivo con APIs abiertas sin clave (Procomún no dispone de endpoint SPARQL CORS público y se incluye en el panel asistido). Wikilibros, Wikiversidad y Wikimedia Commons se etiquetan como recursos colaborativos abiertos.",
+      tituloAsistido: "Repositorios REA y portales de temas transversales",
+      descripcionAsistido: "Búsqueda asistida en repositorios educativos oficiales españoles y europeos verificados (Procomún no dispone de endpoint SPARQL CORS público). Copia la consulta preparada en un clic o abre directamente los portales que admiten búsqueda por URL.",
+      nota: "Capa en vivo con APIs abiertas sin clave. Wikilibros, Wikiversidad y Wikimedia Commons se etiquetan como recursos colaborativos abiertos.",
       fuentes: [
         { id: "openalex_rea", nombre: "OpenAlex (REA y didáctica)", tipo: "Bibliografía y acceso abierto" },
         { id: "zenodo_rea", nombre: "Zenodo (abierto / docente)", tipo: "Repositorio abierto" },
@@ -112,7 +168,9 @@
     });
   });
 
-  const INDICADORES_CLAVE = {
+  // ==================== INDICADORES Y ACCESOS RÁPIDOS ====================
+
+  const INDICADORES_ESTADISTICA = {
     poblacion: {
       etiqueta: "Población total",
       termino: "población",
@@ -122,7 +180,9 @@
       wb: "SP.POP.TOTL",
       wbNombre: "Población total (España)",
       wbUnidad: "habitantes",
-      ineTerm: "población"
+      ineTerm: "población",
+      sdgTerm: "population",
+      owidTerm: "population"
     },
     desempleo: {
       etiqueta: "Tasa de desempleo",
@@ -133,7 +193,9 @@
       wb: "SL.UEM.TOTL.ZS",
       wbNombre: "Desempleo total (% población activa, España)",
       wbUnidad: "%",
-      ineTerm: "población activa"
+      ineTerm: "población activa",
+      sdgTerm: "unemployment",
+      owidTerm: "unemployment"
     },
     pib: {
       etiqueta: "PIB per cápita",
@@ -144,7 +206,9 @@
       wb: "NY.GDP.PCAP.CD",
       wbNombre: "PIB per cápita a precios actuales (España)",
       wbUnidad: "USD",
-      ineTerm: "contabilidad"
+      ineTerm: "contabilidad",
+      sdgTerm: "gdp",
+      owidTerm: "gdp per capita"
     },
     esperanza_vida: {
       etiqueta: "Esperanza de vida",
@@ -155,7 +219,9 @@
       wb: "SP.DYN.LE00.IN",
       wbNombre: "Esperanza de vida al nacer (España)",
       wbUnidad: "años",
-      ineTerm: "mortalidad"
+      ineTerm: "mortalidad",
+      sdgTerm: "mortality",
+      owidTerm: "life expectancy"
     },
     fecundidad: {
       etiqueta: "Tasa de fecundidad",
@@ -166,11 +232,58 @@
       wb: "SP.DYN.TFRT.IN",
       wbNombre: "Tasa de fertilidad total (España)",
       wbUnidad: "hijos por mujer",
-      ineTerm: "movimiento natural"
+      ineTerm: "movimiento natural",
+      sdgTerm: "fertility",
+      owidTerm: "fertility rate"
+    },
+    aemet_murcia: {
+      etiqueta: "Clima AEMET: Murcia",
+      termino: "Murcia",
+      soloAemet: true,
+      requiereProxy: "aemet"
+    },
+    aemet_cartagena: {
+      etiqueta: "Clima AEMET: Cartagena",
+      termino: "Cartagena",
+      soloAemet: true,
+      requiereProxy: "aemet"
     }
   };
 
-  const ES_EN_EUROSTAT = {
+  const INDICADORES_GEOPOLITICA = {
+    freedom_house: {
+      etiqueta: "Freedom House (libertad y democracia)",
+      termino: "Freedom House democracy",
+      owidTerm: "freedom house",
+      wdTerm: "Freedom House"
+    },
+    vdem: {
+      etiqueta: "V-Dem (variedades de democracia)",
+      termino: "V-Dem democracy index",
+      owidTerm: "v-dem",
+      wdTerm: "V-Dem"
+    },
+    ucdp_conflictos: {
+      etiqueta: "Conflictos armados (UCDP en OWID)",
+      termino: "conflictos armados UCDP",
+      owidTerm: "armed conflict UCDP",
+      wdTerm: "conflicto armado"
+    },
+    sipri_militar: {
+      etiqueta: "Gasto militar (SIPRI en OWID)",
+      termino: "gasto militar SIPRI",
+      owidTerm: "military expenditure",
+      wdTerm: "SIPRI"
+    },
+    terrorismo: {
+      etiqueta: "Terrorismo y violencia política",
+      termino: "terrorism deaths",
+      owidTerm: "terrorism",
+      wdTerm: "terrorismo"
+    }
+  };
+
+  const ES_EN_ESTADISTICA = {
     poblacion: "population",
     demografia: "demographic",
     desempleo: "unemployment",
@@ -193,7 +306,35 @@
     vivienda: "housing",
     comercio: "trade",
     clima: "climate",
-    emisiones: "emission"
+    emisiones: "emission",
+    pobreza: "poverty",
+    agua: "water",
+    igualdad: "gender equality",
+    renovables: "renewable energy",
+    desigualdad: "inequality"
+  };
+
+  const ES_EN_GEOPOLITICA = {
+    "freedom house": "freedom house",
+    "v-dem": "v-dem",
+    conflictos: "conflict",
+    conflicto: "conflict",
+    guerra: "war",
+    guerras: "war",
+    democracia: "democracy",
+    "gasto militar": "military expenditure",
+    armamento: "arms",
+    armas: "arms",
+    "derechos humanos": "human rights",
+    terrorismo: "terrorism",
+    refugiados: "refugees",
+    migraciones: "migration",
+    elecciones: "elections",
+    libertad: "freedom",
+    paz: "peace",
+    corrupcion: "corruption",
+    desigualdad: "inequality",
+    nuclear: "nuclear weapons"
   };
 
   const ES_INE_MAP = {
@@ -207,212 +348,642 @@
     "esperanza de vida": "mortalidad"
   };
 
-  const PORTALES_OFICIALES = [
+  // ==================== BLOQUES DE CAPA ASISTIDA (URLs VERIFICADAS) ====================
+
+  const ASISTIDOS_BIBLIOGRAFIA = [
     {
-      id: "bne-bdh",
-      nombre: "Biblioteca Digital Hispánica (BNE)",
-      descripcion: "Manuscritos, libros antiguos, grabados, cartografía histórica y fotografía digitalizada.",
-      directo: true,
-      urlBase: "https://bnedigital.bne.es/bd/es/simple",
-      urlBusqueda: (q) => "https://bnedigital.bne.es/bd/es/results?o=&w=" + encodeURIComponent(q) + "&f=text"
-    },
-    {
-      id: "bne-hemeroteca",
-      nombre: "Hemeroteca Digital (BNE)",
-      descripcion: "Prensa y revistas históricas españolas de los siglos XVII al XX para análisis de fuentes primarias.",
-      directo: true,
-      urlBase: "https://hemerotecadigital.bne.es/hd/es/advanced",
-      urlBusqueda: (q) => "https://hemerotecadigital.bne.es/hd/es/results?o=&w=" + encodeURIComponent(q) + "&f=text"
-    },
-    {
-      id: "bvph",
-      nombre: "Biblioteca Virtual de Prensa Histórica",
-      descripcion: "Hemeroteca cooperativa del Ministerio de Cultura con cabeceras nacionales y regionales.",
-      directo: true,
-      urlBase: "https://prensahistorica.mcu.es/",
-      urlBusqueda: (q) => "https://prensahistorica.mcu.es/es/consulta/resultados_busqueda.do?busq_texto=" + encodeURIComponent(q).replace(/%20/g, "+")
-    },
-    {
-      id: "dialnet",
-      nombre: "Dialnet",
-      descripcion: "Portal bibliográfico de producción científica hispana en historia, geografía y arte.",
-      directo: true,
-      urlBase: "https://dialnet.unirioja.es/",
-      urlBusqueda: (q) => "https://dialnet.unirioja.es/buscar/documentos?querysDismax.DOCUMENTAL_TODO=" + encodeURIComponent(q).replace(/%20/g, "+")
-    },
-    {
-      id: "hispana",
-      nombre: "Hispana",
-      descripcion: "Agregador nacional del patrimonio cultural digital español y nodo hacia Europeana.",
-      directo: true,
-      urlBase: "https://hispana.mcu.es/es/inicio/inicio.do",
-      urlBusqueda: (q) => "https://hispana.mcu.es/es/consulta/resultados_busqueda.do?busq_texto=" + encodeURIComponent(q).replace(/%20/g, "+")
-    },
-    {
-      id: "europeana",
-      nombre: "Europeana",
-      descripcion: "Repositorio europeo de patrimonio cultural, mapas, prensa y obras artísticas (sin clave privada).",
-      directo: true,
-      urlBase: "https://www.europeana.eu/es",
-      urlBusqueda: (q) => "https://www.europeana.eu/es/search?query=" + encodeURIComponent(q)
-    },
-    {
-      id: "pares",
-      nombre: "PARES (Portal de Archivos Españoles)",
-      descripcion: "Documentos digitalizados de los archivos estatales. Pega la consulta en su buscador oficial.",
-      directo: false,
-      urlBase: "https://pares.cultura.gob.es/inicio.html"
-    },
-    {
-      id: "ceres",
-      nombre: "CER.ES (Colecciones de Museos de España)",
-      descripcion: "Catálogo colectivo de museos españoles. Pega la consulta en su buscador oficial.",
-      directo: false,
-      urlBase: "https://ceres.mcu.es/"
-    },
-    {
-      id: "rah",
-      nombre: "Historia Hispánica (RAH)",
-      descripcion: "Atlas y diccionario biográfico de la Real Academia de la Historia. Pega la consulta en su buscador.",
-      directo: false,
-      urlBase: "https://historia-hispanica.rah.es/"
-    },
-    {
-      id: "aemet",
-      nombre: "AEMET (Datos y climatología)",
-      descripcion: "Series climatológicas, mapas y predicción oficial de España (la API OpenData exige clave privada).",
-      directo: false,
-      urlBase: "https://www.aemet.es/es/portada"
-    },
-    {
-      id: "datos-bne",
-      nombre: "datos.bne.es (Catálogo semántico BNE)",
-      descripcion: "Su endpoint SPARQL no envía cabecera CORS para consultas desde navegador; abre su portal oficial.",
-      directo: false,
-      urlBase: "https://datos.bne.es/"
+      titulo: "",
+      items: [
+        {
+          id: "core-web",
+          nombre: "CORE (búsqueda web)",
+          acceso: "Acceso abierto",
+          descripcion: "Agregador mundial de artículos en acceso abierto de repositorios universitarios y revistas.",
+          directo: true,
+          ocultarSiProxyActivo: "core",
+          urlBase: "https://core.ac.uk/",
+          urlBusqueda: (q) => "https://core.ac.uk/search?q=" + encodeURIComponent(q)
+        },
+        {
+          id: "semantic-scholar",
+          nombre: "Semantic Scholar",
+          acceso: "Acceso abierto · búsqueda web",
+          descripcion: "Motor académico con grafo de citas y resúmenes de artículos en ciencias sociales y humanidades.",
+          directo: true,
+          urlBase: "https://www.semanticscholar.org/",
+          urlBusqueda: (q) => "https://www.semanticscholar.org/search?q=" + encodeURIComponent(q)
+        },
+        {
+          id: "socarxiv",
+          nombre: "SocArXiv (OSF Preprints)",
+          acceso: "Acceso abierto · preprints",
+          descripcion: "Servidor abierto de borradores e investigaciones en sociología, historia y ciencias políticas.",
+          directo: true,
+          urlBase: "https://osf.io/preprints/socarxiv/",
+          urlBusqueda: (q) => "https://osf.io/preprints/socarxiv/discover?q=" + encodeURIComponent(q)
+        },
+        {
+          id: "recolecta",
+          nombre: "RECOLECTA (FECYT)",
+          acceso: "Acceso abierto",
+          descripcion: "Recolector nacional de ciencia abierta que agrupa repositorios de universidades y centros españoles.",
+          directo: false,
+          urlBase: "https://buscador.recolecta.fecyt.es/"
+        },
+        {
+          id: "dialnet",
+          nombre: "Dialnet",
+          acceso: "Acceso abierto / registro institucional",
+          descripcion: "Principal portal bibliográfico de producción científica hispana en Geografía, Historia e Historia del Arte.",
+          directo: true,
+          urlBase: "https://dialnet.unirioja.es/",
+          urlBusqueda: (q) => "https://dialnet.unirioja.es/buscar/documentos?querysDismax.DOCUMENTAL_TODO=" + encodeURIComponent(q).replace(/%20/g, "+")
+        },
+        {
+          id: "jstor",
+          nombre: "JSTOR",
+          acceso: "Suscripción institucional / acceso parcial",
+          descripcion: "Biblioteca digital de revistas académicas y monografías clásicas en historia y ciencias sociales.",
+          directo: true,
+          urlBase: "https://www.jstor.org/",
+          urlBusqueda: (q) => "https://www.jstor.org/action/doBasicSearch?Query=" + encodeURIComponent(q).replace(/%20/g, "+")
+        },
+        {
+          id: "google-academico",
+          nombre: "Google Académico",
+          acceso: "Acceso abierto",
+          descripcion: "Índice académico general con seguimiento de citas y versiones abiertas de repositorios.",
+          directo: true,
+          urlBase: "https://scholar.google.es/",
+          urlBusqueda: (q) => "https://scholar.google.es/scholar?q=" + encodeURIComponent(q).replace(/%20/g, "+")
+        },
+        {
+          id: "wos",
+          nombre: "Web of Science",
+          acceso: "Suscripción institucional",
+          descripcion: "Base bibliométrica de referencia (acceso mediante biblioteca universitaria o institución suscrita).",
+          directo: false,
+          urlBase: "https://www.webofscience.com/"
+        },
+        {
+          id: "scopus",
+          nombre: "Scopus",
+          acceso: "Suscripción institucional",
+          descripcion: "Base de resúmenes y citas de Elsevier (acceso mediante biblioteca universitaria o institución suscrita).",
+          directo: false,
+          urlBase: "https://www.scopus.com/"
+        }
+      ]
     }
   ];
 
-  // Portales oficiales asistidos para REA (Bloque 1) y temas transversales (Bloque 2), verificados el 2026-12-23
-  const REA_PORTALES_REPOSITORIOS = [
+  const ASISTIDOS_ARCHIVOS = [
     {
-      id: "procomun",
-      nombre: "Procomún (INTEF)",
-      descripcion: "Red de recursos educativos abiertos del Ministerio. Sin endpoint SPARQL/CORS público; pega la consulta en su buscador.",
-      directo: false,
-      urlBase: "https://procomun.intef.es/"
+      titulo: "1. Escala estatal",
+      items: [
+        {
+          id: "pares",
+          nombre: "PARES (Portal de Archivos Españoles)",
+          acceso: "Acceso abierto",
+          descripcion: "Documentos digitalizados de CDMH, AHN, AGA, AGS y AGI. Pega la consulta en su buscador oficial.",
+          directo: false,
+          urlBase: "https://pares.cultura.gob.es/inicio.html"
+        },
+        {
+          id: "bne-bdh",
+          nombre: "Biblioteca Digital Hispánica (BNE)",
+          acceso: "Acceso abierto",
+          descripcion: "Manuscritos, libros antiguos, grabados, cartografía histórica y fotografía digitalizada.",
+          directo: true,
+          urlBase: "https://bnedigital.bne.es/bd/es/simple",
+          urlBusqueda: (q) => "https://bnedigital.bne.es/bd/es/results?o=&w=" + encodeURIComponent(q) + "&f=text"
+        },
+        {
+          id: "bne-hemeroteca",
+          nombre: "Hemeroteca Digital (BNE)",
+          acceso: "Acceso abierto",
+          descripcion: "Prensa y revistas históricas españolas de los siglos XVII al XX para análisis de fuentes primarias.",
+          directo: true,
+          urlBase: "https://hemerotecadigital.bne.es/hd/es/advanced",
+          urlBusqueda: (q) => "https://hemerotecadigital.bne.es/hd/es/results?o=&w=" + encodeURIComponent(q) + "&f=text"
+        },
+        {
+          id: "datos-bne",
+          nombre: "datos.bne.es (BNE semántica)",
+          acceso: "Acceso abierto · sin CORS",
+          descripcion: "Catálogo de datos enlazados de la Biblioteca Nacional de España. Sin cabecera CORS para navegador.",
+          directo: false,
+          urlBase: "https://datos.bne.es/"
+        },
+        {
+          id: "bvph",
+          nombre: "Biblioteca Virtual de Prensa Histórica",
+          acceso: "Acceso abierto",
+          descripcion: "Hemeroteca cooperativa del Ministerio de Cultura con cabeceras nacionales y regionales.",
+          directo: true,
+          urlBase: "https://prensahistorica.mcu.es/",
+          urlBusqueda: (q) => "https://prensahistorica.mcu.es/es/consulta/resultados_busqueda.do?busq_texto=" + encodeURIComponent(q).replace(/%20/g, "+")
+        },
+        {
+          id: "hispana",
+          nombre: "Hispana",
+          acceso: "Acceso abierto",
+          descripcion: "Agregador nacional del patrimonio cultural digital español y nodo hacia Europeana.",
+          directo: true,
+          urlBase: "https://hispana.mcu.es/es/inicio/inicio.do",
+          urlBusqueda: (q) => "https://hispana.mcu.es/es/consulta/resultados_busqueda.do?busq_texto=" + encodeURIComponent(q).replace(/%20/g, "+")
+        },
+        {
+          id: "ceres-arch",
+          nombre: "CER.ES (Museos de España)",
+          acceso: "Acceso abierto",
+          descripcion: "Catálogo colectivo de colecciones de museos españoles con fichas técnicas e imágenes.",
+          directo: false,
+          urlBase: "https://ceres.mcu.es/"
+        },
+        {
+          id: "ign-cnig",
+          nombre: "IGN / CNIG (Centro de Descargas y Fototeca)",
+          acceso: "Acceso abierto",
+          descripcion: "Cartografía MTN50, ortofotos PNOA, vuelo americano 1956-1957 y datos GIS oficiales.",
+          directo: false,
+          urlBase: "https://centrodedescargas.cnig.es/CentroDescargas/"
+        },
+        {
+          id: "boe",
+          nombre: "BOE y Gazeta histórica",
+          acceso: "Acceso abierto",
+          descripcion: "Legislación contemporánea e histórica española desde el siglo XVII (incluye Gaceta de Madrid).",
+          directo: true,
+          urlBase: "https://www.boe.es/buscar/boe.php",
+          urlBusqueda: (q) => "https://www.boe.es/buscar/boe.php?campo%5B0%5D=DOC&dato%5B0%5D=" + encodeURIComponent(q).replace(/%20/g, "+")
+        },
+        {
+          id: "defensa",
+          nombre: "Biblioteca Virtual de Defensa",
+          acceso: "Acceso abierto",
+          descripcion: "Cartografía militar, planos de fortificaciones y documentación histórica naval y terrestre.",
+          directo: false,
+          urlBase: "https://bibliotecavirtual.defensa.gob.es/"
+        }
+      ]
     },
     {
-      id: "cedec-edia",
-      nombre: "Proyecto EDIA / CeDeC (INTEF)",
-      descripcion: "Situaciones de aprendizaje y secuencias didácticas abiertas de Geografía e Historia en eXeLearning.",
-      directo: true,
-      urlBase: "https://cedec.intef.es/proyecto-edia/",
-      urlBusqueda: (q) => "https://cedec.intef.es/?s=" + encodeURIComponent(q)
-    },
-    {
-      id: "rea-andalucia",
-      nombre: "Proyecto REA Andalucía",
-      descripcion: "Banco público de recursos educativos abiertos de la Junta de Andalucía para Secundaria y Bachillerato.",
-      directo: false,
-      urlBase: "https://edea.juntadeandalucia.es/bancorecursos/"
-    },
-    {
-      id: "crea-extremadura",
-      nombre: "Proyecto CREA (Extremadura)",
-      descripcion: "Secuencias eXeLearning y materiales abiertos de la Consejería de Educación de Extremadura.",
-      directo: true,
-      urlBase: "https://programacrea.educarex.es/",
-      urlBusqueda: (q) => "https://programacrea.educarex.es/?s=" + encodeURIComponent(q)
-    },
-    {
-      id: "educarm",
-      nombre: "Recursos Educativos (Educarm)",
-      descripcion: "Sección pública de recursos educativos de la Consejería de Educación de la Región de Murcia.",
-      directo: false,
-      urlBase: "https://recursoseducativos.carm.es/"
-    },
-    {
-      id: "historiana",
-      nombre: "Historiana (EuroClio)",
-      descripcion: "Fuentes primarias europeas, actividades listas para clase y herramientas digitales de Historia.",
-      directo: false,
-      urlBase: "https://historiana.eu/"
-    },
-    {
-      id: "ign-atlas",
-      nombre: "Atlas Didáctico del IGN",
-      descripcion: "Mapas temáticos interactivos de geografía física, humana y económica de España.",
-      directo: false,
-      urlBase: "https://educativo.ign.es/atlas-didactico/"
-    },
-    {
-      id: "educathyssen",
-      nombre: "EducaThyssen",
-      descripcion: "Itinerarios didácticos y actividades sobre historia del arte del Museo Nacional Thyssen-Bornemisza.",
-      directo: false,
-      urlBase: "https://www.educathyssen.org/"
-    },
-    {
-      id: "prado-educacion",
-      nombre: "Prado Educación (Museo del Prado)",
-      descripcion: "Programas escolares, guías didácticas e itinerarios artísticos del Museo Nacional del Prado.",
-      directo: false,
-      urlBase: "https://www.museodelprado.es/aprende/prado-educacion"
+      titulo: "2. Escala Región de Murcia y Cartagena",
+      items: [
+        {
+          id: "amc-cartagena",
+          nombre: "Archivo Municipal de Cartagena",
+          acceso: "Acceso abierto",
+          descripcion: "Catálogo municipal y hemeroteca digitalizada de Cartagena (sistema Pandora) con texto completo.",
+          directo: false,
+          urlBase: "https://archivo.cartagena.es/"
+        },
+        {
+          id: "agrm",
+          nombre: "Archivo General de la Región de Murcia (AGRM)",
+          acceso: "Acceso abierto",
+          descripcion: "Fondos documentales y fotográficos históricos de la Región de Murcia.",
+          directo: false,
+          urlBase: "https://archivogeneral.carm.es/"
+        },
+        {
+          id: "carmesi",
+          nombre: "Proyecto CARMESÍ",
+          acceso: "Acceso abierto",
+          descripcion: "Patrimonio documental digitalizado de archivos municipales y colecciones murcianas.",
+          directo: false,
+          urlBase: "https://www.regmurcia.com/carmesi"
+        },
+        {
+          id: "bdrm",
+          nombre: "Biblioteca Digital de la Región de Murcia (BDRM)",
+          acceso: "Acceso abierto",
+          descripcion: "Prensa histórica regional, fondo antiguo y cartografía histórica murciana.",
+          directo: false,
+          urlBase: "https://bibliotecaregional.carm.es/"
+        },
+        {
+          id: "iderm",
+          nombre: "IDERM (Infraestructura de Datos Espaciales)",
+          acceso: "Acceso abierto",
+          descripcion: "Ortofotos históricas y servicios cartográficos territoriales de la Región de Murcia.",
+          directo: false,
+          urlBase: "https://iderm.imida.es/"
+        },
+        {
+          id: "crem",
+          nombre: "CREM (Centro Regional de Estadística)",
+          acceso: "Acceso abierto",
+          descripcion: "Series estadísticas municipales y regionales de la Región de Murcia y Cartagena.",
+          directo: false,
+          urlBase: "https://econet.carm.es/"
+        }
+      ]
     }
   ];
 
-  const REA_PORTALES_TRANSVERSALES = [
+  const ASISTIDOS_ESTADISTICA = [
     {
-      id: "ceneam",
-      nombre: "CENEAM / MITECO",
-      descripcion: "Centro Nacional de Educación Ambiental: materiales sobre sostenibilidad, emergencia climática y ODS.",
-      directo: false,
-      urlBase: "https://www.miteco.gob.es/es/ceneam/recursos.html"
-    },
-    {
-      id: "inmujeres",
-      nombre: "Instituto de las Mujeres (coeducación)",
-      descripcion: "Guías didácticas, campañas y materiales educativos sobre igualdad de género y coeducación.",
-      directo: false,
-      urlBase: "https://www.inmujeres.gob.es/areasTematicas/educacion/home.htm"
-    },
-    {
-      id: "onu-ods",
-      nombre: "Naciones Unidas (ODS y derechos humanos)",
-      descripcion: "Recursos oficiales sobre los Objetivos de Desarrollo Sostenible y la Declaración Universal.",
-      directo: false,
-      urlBase: "https://www.un.org/sustainabledevelopment/es/"
-    },
-    {
-      id: "acnur",
-      nombre: "ACNUR España",
-      descripcion: "Portal en español de la Agencia de la ONU para los Refugiados (migraciones y asilo).",
-      directo: false,
-      urlBase: "https://www.acnur.org/es-es/"
-    },
-    {
-      id: "incibe",
-      nombre: "INCIBE (menores y alfabetización digital)",
-      descripcion: "Materiales educativos de seguridad digital, desinformación y pensamiento crítico en red.",
-      directo: false,
-      urlBase: "https://www.incibe.es/menores"
-    },
-    {
-      id: "amnistia",
-      nombre: "Amnistía Internacional (Red Educativa)",
-      descripcion: "Unidades didácticas y actividades de educación en derechos humanos, paz y convivencia.",
-      directo: false,
-      urlBase: "https://redescuelas.es.amnesty.org/"
+      titulo: "",
+      items: [
+        {
+          id: "aemet-web",
+          nombre: "AEMET (valores climatológicos)",
+          acceso: "Acceso abierto · web",
+          descripcion: "Series y valores climatológicos normales oficiales de estaciones españolas para climogramas.",
+          directo: false,
+          ocultarSiProxyActivo: "aemet",
+          urlBase: "https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos"
+        },
+        {
+          id: "cis",
+          nombre: "CIS (Centro de Investigaciones Sociológicas)",
+          acceso: "Acceso abierto",
+          descripcion: "Catálogo oficial de encuestas, barómetros y series de opinión pública en España.",
+          directo: false,
+          urlBase: "https://www.cis.es/es/estudios/catalogo?catalogo=estudio&sort=publishDate-&t=0"
+        },
+        {
+          id: "bde",
+          nombre: "Banco de España (estadísticas)",
+          acceso: "Acceso abierto",
+          descripcion: "Series históricas, tipos de interés, deuda pública y boletines económicos oficiales.",
+          directo: false,
+          urlBase: "https://www.bde.es/wbe/es/estadisticas/"
+        },
+        {
+          id: "bce",
+          nombre: "Banco Central Europeo (BCE)",
+          acceso: "Acceso abierto",
+          descripcion: "Portal de datos monetarios y macroeconómicos de la eurozona (ECB Data Portal).",
+          directo: false,
+          urlBase: "https://data.ecb.europa.eu/"
+        },
+        {
+          id: "eea",
+          nombre: "Agencia Europea de Medio Ambiente (EEA)",
+          acceso: "Acceso abierto",
+          descripcion: "Datos ambientales, emisiones, calidad del aire y mapas temáticos de Europa.",
+          directo: true,
+          urlBase: "https://www.eea.europa.eu/en/datahub",
+          urlBusqueda: (q) => "https://www.eea.europa.eu/en/datahub?search=" + encodeURIComponent(q)
+        },
+        {
+          id: "eurobarometro",
+          nombre: "Eurobarómetro",
+          acceso: "Acceso abierto",
+          descripcion: "Encuestas periódicas de la Comisión Europea sobre actitudes y valores en los Estados miembros.",
+          directo: false,
+          urlBase: "https://europa.eu/eurobarometer/screen/home"
+        },
+        {
+          id: "copernicus",
+          nombre: "Copernicus Climate Change Service",
+          acceso: "Registro gratuito para descargas",
+          descripcion: "Reanálisis climático europeo, anomalías térmicas y series para enseñanza del cambio climático.",
+          directo: false,
+          urlBase: "https://climate.copernicus.eu/"
+        },
+        {
+          id: "fmi",
+          nombre: "FMI (IMF Data)",
+          acceso: "Acceso abierto",
+          descripcion: "Indicadores macroeconómicos internacionales, comercio y previsiones del Fondo Monetario Internacional.",
+          directo: false,
+          urlBase: "https://www.imf.org/en/Data"
+        },
+        {
+          id: "ocde",
+          nombre: "OCDE (Data Explorer)",
+          acceso: "Acceso abierto",
+          descripcion: "Series comparativas de economía, educación, desigualdad y demografía de los países de la OCDE.",
+          directo: false,
+          urlBase: "https://data-explorer.oecd.org/"
+        },
+        {
+          id: "ipcc",
+          nombre: "IPCC (Data Distribution Centre)",
+          acceso: "Acceso abierto",
+          descripcion: "Escenarios y datos climáticos de referencia empleados en los informes de evaluación del IPCC.",
+          directo: false,
+          urlBase: "https://www.ipcc.ch/data/"
+        }
+      ]
     }
   ];
+
+  const ASISTIDOS_GEOPOLITICA = [
+    {
+      titulo: "",
+      items: [
+        {
+          id: "freedom-house",
+          nombre: "Freedom House (Freedom in the World)",
+          acceso: "Acceso abierto",
+          descripcion: "Informes anuales y tablas comparativas sobre derechos políticos y libertades civiles desde 1972.",
+          directo: false,
+          urlBase: "https://freedomhouse.org/report/freedom-world"
+        },
+        {
+          id: "vdem",
+          nombre: "V-Dem (Varieties of Democracy)",
+          acceso: "Acceso abierto",
+          descripcion: "Conjuntos de datos longitudinales sobre regímenes políticos y calidad democrática mundial.",
+          directo: false,
+          urlBase: "https://www.v-dem.net/data/the-v-dem-dataset/"
+        },
+        {
+          id: "ucdp",
+          nombre: "UCDP (Uppsala Conflict Data Program)",
+          acceso: "Acceso abierto · API con token",
+          descripcion: "Enciclopedia de conflictos armados, violencia no estatal y unilateral. Descargas directas en su portal.",
+          directo: false,
+          urlBase: "https://ucdp.uu.se/"
+        },
+        {
+          id: "sipri",
+          nombre: "SIPRI (gasto militar y armamento)",
+          acceso: "Acceso abierto",
+          descripcion: "Bases de gasto militar, transferencias de armas y control de armamento internacional.",
+          directo: false,
+          urlBase: "https://www.sipri.org/databases"
+        },
+        {
+          id: "acled",
+          nombre: "ACLED",
+          acceso: "Registro gratuito",
+          descripcion: "Datos desagregados de conflictos políticos y protestas con actualización periódica (requiere cuenta).",
+          directo: false,
+          urlBase: "https://acleddata.com/"
+        },
+        {
+          id: "gtd",
+          nombre: "Global Terrorism Database (GTD)",
+          acceso: "Registro académico gratuito",
+          descripcion: "Base de incidentes terroristas globales elaborada por la Universidad de Maryland.",
+          directo: false,
+          urlBase: "https://www.start.umd.edu/data-tools/GTD"
+        },
+        {
+          id: "gti",
+          nombre: "Global Terrorism Index (IEP)",
+          acceso: "Acceso abierto",
+          descripcion: "Índice y cartografía comparada anual del impacto del terrorismo a escala mundial.",
+          directo: false,
+          urlBase: "https://www.visionofhumanity.org/maps/global-terrorism-index/"
+        }
+      ]
+    }
+  ];
+
+  const ASISTIDOS_ARTE = [
+    {
+      titulo: "",
+      items: [
+        {
+          id: "prado",
+          nombre: "Museo Nacional del Prado",
+          acceso: "Acceso abierto",
+          descripcion: "Colección oficial con fichas catalográficas científicas y buscador por autor, escuela y técnica.",
+          directo: false,
+          urlBase: "https://www.museodelprado.es/coleccion"
+        },
+        {
+          id: "louvre",
+          nombre: "Museo del Louvre (Collections)",
+          acceso: "Acceso abierto",
+          descripcion: "Catálogo oficial en línea del Musée du Louvre con imágenes y fichas de investigación.",
+          directo: true,
+          urlBase: "https://collections.louvre.fr/",
+          urlBusqueda: (q) => "https://collections.louvre.fr/en/recherche?q=" + encodeURIComponent(q)
+        },
+        {
+          id: "ceres-arte",
+          nombre: "CER.ES (Museos de España)",
+          acceso: "Acceso abierto",
+          descripcion: "Red Digital de Colecciones de Museos de España para pintura, escultura y arqueología.",
+          directo: false,
+          urlBase: "https://ceres.mcu.es/"
+        },
+        {
+          id: "europeana-web",
+          nombre: "Europeana",
+          acceso: "Acceso abierto",
+          descripcion: "Repositorio europeo de obras de arte, fotografía histórica, prensa y mapas patrimoniales.",
+          directo: true,
+          ocultarSiProxyActivo: "europeana",
+          urlBase: "https://www.europeana.eu/es",
+          urlBusqueda: (q) => "https://www.europeana.eu/es/search?query=" + encodeURIComponent(q)
+        },
+        {
+          id: "unesco",
+          nombre: "UNESCO (Patrimonio Mundial)",
+          acceso: "Acceso abierto",
+          descripcion: "Lista oficial del Patrimonio Mundial con criterios de inscripción, mapas y documentación histórica.",
+          directo: false,
+          urlBase: "https://whc.unesco.org/es/list/"
+        },
+        {
+          id: "ipce",
+          nombre: "Fototeca del IPCE",
+          acceso: "Acceso abierto",
+          descripcion: "Archivo de fotografía histórica del patrimonio arquitectónico y artístico español (Ministerio de Cultura).",
+          directo: false,
+          urlBase: "https://ipce.cultura.gob.es/documentacion/fototeca.html"
+        },
+        {
+          id: "nodo",
+          nombre: "NO-DO (Filmoteca / RTVE)",
+          acceso: "Acceso abierto",
+          descripcion: "Noticiarios y documentales cinematográficos históricos de España digitalizados para docencia.",
+          directo: false,
+          urlBase: "https://www.rtve.es/filmoteca/no-do/"
+        },
+        {
+          id: "filmoteca-es",
+          nombre: "Filmoteca Española",
+          acceso: "Acceso abierto",
+          descripcion: "Información catalográfica y programas de preservación del patrimonio cinematográfico español.",
+          directo: false,
+          urlBase: "https://www.cultura.gob.es/cultura/areas/cine/mc/fe/portada.html"
+        },
+        {
+          id: "british-pathe",
+          nombre: "British Pathé",
+          acceso: "Consulta web gratuita",
+          descripcion: "Archivo histórico de noticiarios y metraje documental internacional de los siglos XIX y XX.",
+          directo: true,
+          urlBase: "https://www.britishpathe.com/",
+          urlBusqueda: (q) => "https://www.britishpathe.com/search/?q=" + encodeURIComponent(q)
+        },
+        {
+          id: "bne-visual",
+          nombre: "BNE visual (grabados, dibujos y mapas)",
+          acceso: "Acceso abierto",
+          descripcion: "Consulta directa de fondos gráficos, cartografía y fotografía en la Biblioteca Digital Hispánica.",
+          directo: true,
+          urlBase: "https://bnedigital.bne.es/bd/es/results?f=material&w=dibujos",
+          urlBusqueda: (q) => "https://bnedigital.bne.es/bd/es/results?o=&w=" + encodeURIComponent(q) + "&f=text"
+        }
+      ]
+    }
+  ];
+
+  const ASISTIDOS_REA = [
+    {
+      titulo: "1. Repositorios REA de Geografía, Historia e Historia del Arte",
+      items: [
+        {
+          id: "procomun",
+          nombre: "Procomún (INTEF)",
+          acceso: "Acceso abierto",
+          descripcion: "Red de recursos educativos abiertos del Ministerio. Sin endpoint SPARQL/CORS público; pega la consulta en su buscador.",
+          directo: false,
+          urlBase: "https://procomun.intef.es/"
+        },
+        {
+          id: "cedec-edia",
+          nombre: "Proyecto EDIA / CeDeC (INTEF)",
+          acceso: "Acceso abierto",
+          descripcion: "Situaciones de aprendizaje y secuencias didácticas abiertas de Geografía e Historia en eXeLearning.",
+          directo: true,
+          urlBase: "https://cedec.intef.es/proyecto-edia/",
+          urlBusqueda: (q) => "https://cedec.intef.es/?s=" + encodeURIComponent(q)
+        },
+        {
+          id: "rea-andalucia",
+          nombre: "Proyecto REA Andalucía",
+          acceso: "Acceso abierto",
+          descripcion: "Banco público de recursos educativos abiertos de la Junta de Andalucía para Secundaria y Bachillerato.",
+          directo: false,
+          urlBase: "https://edea.juntadeandalucia.es/bancorecursos/"
+        },
+        {
+          id: "crea-extremadura",
+          nombre: "Proyecto CREA (Extremadura)",
+          acceso: "Acceso abierto",
+          descripcion: "Secuencias eXeLearning y materiales abiertos de la Consejería de Educación de Extremadura.",
+          directo: true,
+          urlBase: "https://programacrea.educarex.es/",
+          urlBusqueda: (q) => "https://programacrea.educarex.es/?s=" + encodeURIComponent(q)
+        },
+        {
+          id: "educarm",
+          nombre: "Recursos Educativos (Educarm)",
+          acceso: "Acceso abierto",
+          descripcion: "Sección pública de recursos educativos de la Consejería de Educación de la Región de Murcia.",
+          directo: false,
+          urlBase: "https://recursoseducativos.carm.es/"
+        },
+        {
+          id: "historiana",
+          nombre: "Historiana (EuroClio)",
+          acceso: "Acceso abierto",
+          descripcion: "Fuentes primarias europeas, actividades listas para clase y herramientas digitales de Historia.",
+          directo: false,
+          urlBase: "https://historiana.eu/"
+        },
+        {
+          id: "ign-atlas",
+          nombre: "Atlas Didáctico del IGN",
+          acceso: "Acceso abierto",
+          descripcion: "Mapas temáticos interactivos de geografía física, humana y económica de España.",
+          directo: false,
+          urlBase: "https://educativo.ign.es/atlas-didactico/"
+        },
+        {
+          id: "educathyssen",
+          nombre: "EducaThyssen",
+          acceso: "Acceso abierto",
+          descripcion: "Itinerarios didácticos y actividades sobre historia del arte del Museo Nacional Thyssen-Bornemisza.",
+          directo: false,
+          urlBase: "https://www.educathyssen.org/"
+        },
+        {
+          id: "prado-educacion",
+          nombre: "Prado Educación (Museo del Prado)",
+          acceso: "Acceso abierto",
+          descripcion: "Programas escolares, guías didácticas e itinerarios artísticos del Museo Nacional del Prado.",
+          directo: false,
+          urlBase: "https://www.museodelprado.es/aprende/prado-educacion"
+        }
+      ]
+    },
+    {
+      titulo: "2. Portales para temas transversales",
+      items: [
+        {
+          id: "ceneam",
+          nombre: "CENEAM / MITECO",
+          acceso: "Acceso abierto",
+          descripcion: "Centro Nacional de Educación Ambiental: materiales sobre sostenibilidad, emergencia climática y ODS.",
+          directo: false,
+          urlBase: "https://www.miteco.gob.es/es/ceneam/recursos.html"
+        },
+        {
+          id: "inmujeres",
+          nombre: "Instituto de las Mujeres (coeducación)",
+          acceso: "Acceso abierto",
+          descripcion: "Guías didácticas, campañas y materiales educativos sobre igualdad de género y coeducación.",
+          directo: false,
+          urlBase: "https://www.inmujeres.gob.es/areasTematicas/educacion/home.htm"
+        },
+        {
+          id: "onu-ods",
+          nombre: "Naciones Unidas (ODS y derechos humanos)",
+          acceso: "Acceso abierto",
+          descripcion: "Recursos oficiales sobre los Objetivos de Desarrollo Sostenible y la Declaración Universal.",
+          directo: false,
+          urlBase: "https://www.un.org/sustainabledevelopment/es/"
+        },
+        {
+          id: "acnur",
+          nombre: "ACNUR Educación",
+          acceso: "Acceso abierto",
+          descripcion: "Materiales didácticos en español sobre migraciones, refugio, asilo e interculturalidad.",
+          directo: false,
+          urlBase: "https://www.acnur.org/es-es/que-hacemos/educacion"
+        },
+        {
+          id: "incibe",
+          nombre: "INCIBE (menores y alfabetización digital)",
+          acceso: "Acceso abierto",
+          descripcion: "Materiales educativos de seguridad digital, desinformación y pensamiento crítico en red.",
+          directo: false,
+          urlBase: "https://www.incibe.es/menores"
+        }
+      ]
+    }
+  ];
+
+  const ASISTIDOS_POR_TAB = {
+    bibliografia: ASISTIDOS_BIBLIOGRAFIA,
+    archivos: ASISTIDOS_ARCHIVOS,
+    estadistica: ASISTIDOS_ESTADISTICA,
+    geopolitica: ASISTIDOS_GEOPOLITICA,
+    arte: ASISTIDOS_ARTE,
+    rea: ASISTIDOS_REA
+  };
+
+  // ==================== CACHÉS Y ESTADO ====================
 
   const memCache = {
     eurostatCatalog: null,
     wbCatalog: null,
+    unsdIndicators: null,
     ineOps: null,
     ineTablasPorQuery: new Map()
   };
+
+  function fuenteDisponible(f) {
+    if (!f.requiereProxy) return true;
+    return Boolean(proxySalud.urlBase && proxySalud[f.requiereProxy]);
+  }
+
+  function fuentesDisponiblesTab(tabId) {
+    return TABS_CONFIG[tabId].fuentes.filter(fuenteDisponible);
+  }
 
   function crearEstadoPestana(tabId) {
     return {
@@ -422,7 +993,7 @@
       idioma: "es",
       limite: 25,
       indicadorActivo: null,
-      activas: new Set(TABS_CONFIG[tabId].fuentes.map((f) => f.id)),
+      activas: new Set(TABS_CONFIG[tabId].fuentes.filter((f) => !f.requiereProxy).map((f) => f.id)),
       resultados: [],
       visibles: [],
       limitePintado: BLOQUE_PINTADO,
@@ -453,14 +1024,16 @@
     busquedaToken: 0,
     porPestana: {
       bibliografia: crearEstadoPestana("bibliografia"),
-      arte: crearEstadoPestana("arte"),
+      archivos: crearEstadoPestana("archivos"),
       estadistica: crearEstadoPestana("estadistica"),
-      entidades: crearEstadoPestana("entidades"),
+      geopolitica: crearEstadoPestana("geopolitica"),
+      arte: crearEstadoPestana("arte"),
       rea: crearEstadoPestana("rea")
     }
   };
 
-  // Referencias DOM
+  // ==================== REFERENCIAS DOM ====================
+
   const elTabs = Array.from(document.querySelectorAll(".btn-pestana"));
   const elTabPanel = document.getElementById("panel-resultados-general");
   const elForm = document.getElementById("form-busqueda");
@@ -468,6 +1041,11 @@
   const elLabelTermino = document.getElementById("label-campo-termino");
   const elBtnBuscar = document.getElementById("btn-buscar");
   const elTextoBtnBuscar = document.getElementById("texto-btn-buscar");
+
+  const elBandaIndicadores = document.getElementById("banda-indicadores");
+  const elTituloBandaIndicadores = document.getElementById("titulo-banda-indicadores");
+  const elIndicadoresLista = document.getElementById("indicadores-lista");
+
   const elControlesRea = document.getElementById("controles-rea");
   const elReaDisciplina = document.getElementById("rea-disciplina");
   const elReaEtapa = document.getElementById("rea-etapa");
@@ -478,13 +1056,7 @@
   const elReaPriorizarLicencia = document.getElementById("rea-priorizar-licencia");
   const elReaConsultaConstruida = document.getElementById("rea-consulta-construida");
   const elBtnRegenerarRea = document.getElementById("btn-regenerar-consulta-rea");
-  const elPanelReaAsistido = document.getElementById("panel-rea-asistido");
-  const elTextoConsultaRea = document.getElementById("texto-consulta-rea");
-  const elBtnCopiarConsultaRea = document.getElementById("btn-copiar-consulta-rea");
-  const elRejillaReaRepos = document.getElementById("rejilla-rea-repositorios");
-  const elRejillaReaTrans = document.getElementById("rejilla-rea-transversales");
-  const elBandaIndicadores = document.getElementById("banda-indicadores");
-  const elBtnsIndicador = Array.from(document.querySelectorAll(".btn-indicador"));
+
   const elGrupoAnioDesde = document.getElementById("grupo-anio-desde");
   const elGrupoAnioHasta = document.getElementById("grupo-anio-hasta");
   const elAnioDesde = document.getElementById("campo-anio-desde");
@@ -493,9 +1065,15 @@
   const elIdioma = document.getElementById("campo-idioma");
   const elLimite = document.getElementById("campo-limite");
   const elNotaTab = document.getElementById("nota-tab");
+  const elEstadoPuente = document.getElementById("estado-puente");
   const elAvisoTopeMuseo = document.getElementById("aviso-tope-museo");
   const elFuentesCasillas = document.getElementById("fuentes-casillas");
   const elValidacion = document.getElementById("mensaje-validacion");
+
+  const elSeccionCatalogoCurado = document.getElementById("seccion-catalogo-curado");
+  const elContadorCatalogoCurado = document.getElementById("contador-catalogo-curado");
+  const elEnlaceVerEnCatalogo = document.getElementById("enlace-ver-en-catalogo");
+  const elListaCatalogoCurado = document.getElementById("lista-catalogo-curado");
 
   const elPanelEstados = document.getElementById("panel-estados");
   const elListaEstados = document.getElementById("lista-estados");
@@ -516,10 +1094,12 @@
   const elBtnMostrarMas = document.getElementById("btn-mostrar-mas");
   const elBtnCargarMas = document.getElementById("btn-cargar-mas");
 
-  const elPanelOficiales = document.getElementById("panel-oficiales");
+  const elPanelAsistido = document.getElementById("panel-asistido");
+  const elTituloAsistido = document.getElementById("titulo-asistido");
+  const elDescripcionAsistido = document.getElementById("descripcion-asistido");
   const elConsultaPreparada = document.getElementById("texto-consulta-preparada");
   const elBtnCopiarConsulta = document.getElementById("btn-copiar-consulta");
-  const elRejillaOficiales = document.getElementById("rejilla-oficiales");
+  const elContenedorBloquesAsistidos = document.getElementById("contenedor-bloques-asistidos");
 
   const elBarraExportacion = document.getElementById("barra-exportacion");
   const elResumenSel = document.getElementById("resumen-seleccion");
@@ -621,7 +1201,6 @@
     return (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
   }
 
-  // Ejecución controlada por lotes para evitar saturación en APIs de detalle (máx. 5 en paralelo)
   async function ejecutarEnLotes(items, tamLote, fn) {
     const salida = [];
     for (let i = 0; i < items.length; i += tamLote) {
@@ -632,7 +1211,6 @@
     return salida;
   }
 
-  // Caché por página en sessionStorage
   function claveCache(tab, fid, params, cursor) {
     return (
       CACHE_PREFIX +
@@ -645,6 +1223,11 @@
         params.idioma || "",
         params.limite || "",
         params.indicadorClave || "",
+        params.disciplina || "",
+        params.transversal || "",
+        params.etapa || "",
+        params.tipoMaterial || "",
+        params.priorizarLicencia ? "oa1" : "oa0",
         cursor === null || cursor === undefined ? "init" : String(cursor)
       ].join("|")
     );
@@ -689,12 +1272,166 @@
 
   function clasificarError(err) {
     if (err && err.name === "AbortError") return "tiempo agotado";
+    if (err && err.codigoEstado === 503) return "pendiente de clave en puente";
     if (err && (err.codigoEstado === 429 || err.codigoEstado === 403 || err.codigoEstado === 410)) {
       return "bloqueada por CORS o límite de uso";
     }
-    if (err instanceof TypeError) return "bloqueada por CORS o límite de uso";
     return "bloqueada por CORS o límite de uso";
   }
+
+  // ==================== PUENTE CLOUDFLARE (/api/health) ====================
+
+  function actualizarNotaPuente() {
+    if (!proxySalud.urlBase) {
+      elEstadoPuente.hidden = true;
+      return;
+    }
+    const activos = [];
+    if (proxySalud.core) activos.push("CORE");
+    if (proxySalud.europeana) activos.push("Europeana");
+    if (proxySalud.aemet) activos.push("AEMET");
+    if (proxySalud.ine) activos.push("respaldo INE");
+    if (activos.length) {
+      elEstadoPuente.textContent = "Puente Cloudflare activo en solo lectura: " + activos.join(", ") + ".";
+      elEstadoPuente.hidden = false;
+    } else {
+      elEstadoPuente.hidden = true;
+    }
+  }
+
+  async function comprobarSaludProxy() {
+    const base = String(PROXY_BASE_URL || "").trim().replace(/\/+$/, "");
+    if (!base) {
+      proxySalud.cargado = true;
+      proxySalud.urlBase = "";
+      return;
+    }
+    proxySalud.urlBase = base;
+    try {
+      const raw = sessionStorage.getItem(HEALTH_CACHE_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && obj.base === base && Date.now() - obj.ts < HEALTH_CACHE_TTL_MS && obj.data) {
+          aplicarSaludProxy(obj.data);
+          return;
+        }
+      }
+    } catch (_err) {
+      // Ignorar errores de caché
+    }
+    try {
+      const resp = await fetchConTimeout(base + "/api/health", PROXY_HEALTH_TIMEOUT_MS);
+      if (!resp.ok) throw new Error("health HTTP " + resp.status);
+      const data = await resp.json();
+      aplicarSaludProxy(data);
+      try {
+        sessionStorage.setItem(HEALTH_CACHE_KEY, JSON.stringify({ base, ts: Date.now(), data }));
+      } catch (_err) {}
+    } catch (_err) {
+      proxySalud.cargado = true;
+      proxySalud.core = false;
+      proxySalud.europeana = false;
+      proxySalud.aemet = false;
+      proxySalud.ine = false;
+    }
+  }
+
+  function aplicarSaludProxy(data) {
+    proxySalud.cargado = true;
+    proxySalud.core = Boolean(data && data.core);
+    proxySalud.europeana = Boolean(data && data.europeana);
+    proxySalud.aemet = Boolean(data && data.aemet);
+    proxySalud.ine = Boolean(data && data.ine);
+
+    Object.keys(TABS_CONFIG).forEach((tabId) => {
+      TABS_CONFIG[tabId].fuentes.forEach((f) => {
+        if (f.requiereProxy && proxySalud[f.requiereProxy]) {
+          estado.porPestana[tabId].activas.add(f.id);
+        }
+      });
+    });
+
+    actualizarNotaPuente();
+    activarPestana(estado.tabActiva, true);
+  }
+
+  // ==================== CATÁLOGO CURADO (../data/recursos.json) ====================
+
+  function resolverUrlCatalogo(url) {
+    const raw = String(url || "").trim();
+    if (!raw) return "../";
+    if (/^\.\//.test(raw)) return "../" + raw.slice(2);
+    return raw;
+  }
+
+  async function cargarCatalogoCurado() {
+    if (catalogoCurado !== null) return catalogoCurado;
+    try {
+      const resp = await fetchConTimeout("../data/recursos.json", 6000, { cache: "no-cache" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      catalogoCurado = Array.isArray(data && data.recursos) ? data.recursos : [];
+    } catch (_err) {
+      catalogoCurado = [];
+    }
+    return catalogoCurado;
+  }
+
+  function buscarEnCatalogoCurado(termino) {
+    const q = normalizarTexto(termino);
+    if (!q || !Array.isArray(catalogoCurado) || !catalogoCurado.length) return [];
+    const tokens = q.split(" ").filter((t) => t.length >= 3);
+    return catalogoCurado.filter((r) => {
+      const etiquetasTxt = Array.isArray(r.etiquetas) ? r.etiquetas.join(" ") : "";
+      const pajar = normalizarTexto([r.titulo, r.descripcion, etiquetasTxt, r.disciplina, r.categoria, r.url].join(" "));
+      if (pajar.includes(q)) return true;
+      if (tokens.length >= 2) return tokens.every((t) => pajar.includes(t));
+      return false;
+    });
+  }
+
+  function renderizarCatalogoCurado(termino) {
+    const limpio = String(termino || "").trim();
+    if (!limpio) {
+      elSeccionCatalogoCurado.hidden = true;
+      return;
+    }
+    const coincidencias = buscarEnCatalogoCurado(limpio);
+    if (!coincidencias.length) {
+      elSeccionCatalogoCurado.hidden = true;
+      return;
+    }
+    elSeccionCatalogoCurado.hidden = false;
+    elContadorCatalogoCurado.textContent =
+      coincidencias.length === 1
+        ? "1 recurso seleccionado en el catálogo del curso coincide con «" + limpio + "»."
+        : coincidencias.length + " recursos seleccionados en el catálogo del curso coinciden con «" + limpio + "».";
+    elEnlaceVerEnCatalogo.href = "../?q=" + encodeURIComponent(limpio);
+
+    elListaCatalogoCurado.innerHTML = "";
+    coincidencias.slice(0, 12).forEach((rec) => {
+      const li = crearEl("li", "tarjeta-curada");
+      const tags = crearEl("div", "tarjeta-curada-tags");
+      if (rec.disciplina) tags.appendChild(crearEl("span", "etiqueta etiqueta-fuente", rec.disciplina));
+      if (rec.categoria && rec.categoria !== rec.disciplina) tags.appendChild(crearEl("span", "etiqueta", rec.categoria));
+      li.appendChild(tags);
+
+      const h3 = crearEl("h3", "tarjeta-curada-titulo");
+      const a = crearEl("a", "", rec.titulo || "Recurso del catálogo");
+      a.href = resolverUrlCatalogo(rec.url);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      h3.appendChild(a);
+      li.appendChild(h3);
+
+      if (rec.descripcion) {
+        li.appendChild(crearEl("p", "tarjeta-curada-desc", recortarTexto(rec.descripcion, 165)));
+      }
+      elListaCatalogoCurado.appendChild(li);
+    });
+  }
+
+  // ==================== UTILIDADES DE CITACIÓN APA 7 ====================
 
   function reconstruirResumenOpenAlex(index) {
     if (!index || typeof index !== "object") return "";
@@ -751,12 +1488,15 @@
       const dat = item.datacion || "s. f.";
       return (
         autor + ". (" + dat + "). " + (item.titulo || "Obra sin título") +
-        " [" + (item.licencia || "Licencia por verificar") + "]. " + (item.museo || "") + "." +
+        " [" + (item.licencia || "licencia por verificar") + "]. " + (item.museo || "") + "." +
         (enlace ? " " + enlace : "")
       ).replace(/\s+/g, " ").trim();
     }
-    if (item.dominio === "estadistica") {
-      const per = item.periodo || "s. f.";
+    if (item.dominio === "estadistica" || item.dominio === "geopolitica") {
+      if (item.tipoRegistro === "Base de datos estructurada") {
+        return "Wikidata. (s. f.). " + item.titulo + " [base de datos estructurada]. Fundación Wikimedia." + (enlace ? " " + enlace : "");
+      }
+      const per = item.periodo || (item.anio ? String(item.anio) : "s. f.");
       const org = item.organismo || "Organismo oficial";
       const cod = item.codigoTabla ? " (" + item.codigoTabla + ")" : "";
       return (org + ". (" + per + "). " + item.titulo + cod + "." + (enlace ? " " + enlace : "")).replace(/\s+/g, " ").trim();
@@ -829,7 +1569,7 @@
         anio: w.publication_year ? Number(w.publication_year) : null,
         publicacion: src.display_name || "",
         accesoAbierto: esOA,
-        accesoAbiertoTexto: esOA ? "Acceso abierto" : "No abierto / consultar",
+        accesoAbiertoTexto: esOA ? "Acceso abierto" : "Suscripción / consultar",
         doi,
         doiOId: doi || (w.id ? w.id.split("/").pop() : ""),
         resumen: recortarTexto(reconstruirResumenOpenAlex(w.abstract_inverted_index), 300),
@@ -890,7 +1630,7 @@
         doiOId: doi,
         resumen: recortarTexto(limpiarHtml(it.abstract || ""), 300),
         url: doi ? "https://doi.org/" + doi : (it.URL || ""),
-        ordenOriginal: offset + idx + 0.2
+        ordenOriginal: offset + idx + 0.15
       };
     });
     const nextOff = offset + rawItems.length;
@@ -937,16 +1677,144 @@
         doiOId: doi || r.id || "",
         resumen: recortarTexto(limpiarHtml(b.abstract || ""), 300),
         url: (linkObj && linkObj.url) || (doi ? "https://doi.org/" + doi : ""),
-        ordenOriginal: baseOrd + idx + 0.35
+        ordenOriginal: baseOrd + idx + 0.25
       });
     });
     const hasMore = rawResults.length > 0 && (total === null ? rawResults.length === p.limite : page * p.limite < total);
     return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
   }
 
+  async function consultarOpenAIRE(p, cursor) {
+    const page = cursor ? Number(cursor) : 1;
+    const size = Math.min(p.limite, 25);
+    const qs = new URLSearchParams({
+      search: p.termino,
+      type: "publication",
+      pageSize: String(size),
+      page: String(page)
+    });
+    if (p.anioDesde) qs.set("fromPublicationDate", p.anioDesde + "-01-01");
+    if (p.anioHasta) qs.set("toPublicationDate", p.anioHasta + "-12-31");
+
+    const resp = await fetchConTimeout("https://api.openaire.eu/graph/v2/researchProducts?" + qs.toString(), TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("OpenAIRE HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const results = Array.isArray(data.results) ? data.results : [];
+    const total = data.header && typeof data.header.numFound === "number" ? data.header.numFound : null;
+    const baseOrd = (page - 1) * size;
+    const items = results.map((it, idx) => {
+      const autores = (Array.isArray(it.authors) ? it.authors : [])
+        .map((a) => (a && a.fullName ? String(a.fullName).trim() : ""))
+        .filter(Boolean);
+      const pids = Array.isArray(it.pids) ? it.pids : [];
+      const doiObj = pids.find((pid) => pid && String(pid.scheme || "").toLowerCase() === "doi");
+      const doi = doiObj ? normalizarDoi(doiObj.value) : "";
+      const pubDate = String(it.publicationDate || "");
+      const anio = /^\d{4}/.test(pubDate) ? Number(pubDate.slice(0, 4)) : null;
+      const bestAcc = it.bestAccessRight || {};
+      const esOA = String(bestAcc.label || "").toUpperCase() === "OPEN";
+      let url = "";
+      (Array.isArray(it.instances) ? it.instances : []).forEach((inst) => {
+        if (!url && inst && Array.isArray(inst.urls) && inst.urls[0]) url = inst.urls[0];
+        if (inst && inst.accessRight && String(inst.accessRight.label || "").toUpperCase() === "OPEN" && Array.isArray(inst.urls) && inst.urls[0]) {
+          url = inst.urls[0];
+        }
+      });
+      const desc = Array.isArray(it.descriptions) && it.descriptions[0] ? limpiarHtml(it.descriptions[0]) : "";
+      return {
+        id: "oaire-" + (it.id || baseOrd + idx),
+        dominio: "bibliografia",
+        fuentes: ["openaire"],
+        tipoRegistro: "Producción científica europea",
+        titulo: limpiarHtml(it.mainTitle || "Sin título"),
+        autores,
+        anio,
+        publicacion: (it.container && it.container.name) || it.publisher || "OpenAIRE",
+        accesoAbierto: esOA,
+        accesoAbiertoTexto: esOA ? "Acceso abierto (OpenAIRE)" : "Acceso restringido / consultar",
+        doi,
+        doiOId: doi || String(it.id || ""),
+        resumen: recortarTexto(desc, 300),
+        url: url || (doi ? "https://doi.org/" + doi : "https://explore.openaire.eu/"),
+        ordenOriginal: baseOrd + idx + 0.35
+      };
+    });
+    const hasMore = results.length > 0 && (total === null ? results.length === size : page * size < total);
+    return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
+  }
+
+  async function consultarHal(p, cursor) {
+    const start = cursor ? Number(cursor) : 0;
+    const rows = Math.min(p.limite, 25);
+
+    async function pedirHal(conIdioma) {
+      const qs = new URLSearchParams({
+        q: p.termino,
+        rows: String(rows),
+        start: String(start),
+        wt: "json",
+        fl: "docid,title_s,authFullName_s,producedDateY_i,journalTitle_s,doiId_s,uri_s,fileMain_s,abstract_s,language_s,openAccess_bool"
+      });
+      qs.append("fq", "domain_s:0.shs");
+      if (p.anioDesde || p.anioHasta) {
+        qs.append("fq", "producedDateY_i:[" + (p.anioDesde || "*") + " TO " + (p.anioHasta || "*") + "]");
+      }
+      if (conIdioma && p.idioma === "es") {
+        qs.append("fq", "language_s:es");
+      }
+      const resp = await fetchConTimeout("https://api.archives-ouvertes.fr/search/?" + qs.toString(), TIMEOUT_MS);
+      if (!resp.ok) {
+        const e = new Error("HAL-SHS HTTP " + resp.status);
+        e.codigoEstado = resp.status;
+        throw e;
+      }
+      return resp.json();
+    }
+
+    let data = await pedirHal(p.idioma === "es");
+    let respObj = data && data.response ? data.response : {};
+    let docs = Array.isArray(respObj.docs) ? respObj.docs : [];
+    if (!docs.length && p.idioma === "es" && start === 0) {
+      data = await pedirHal(false);
+      respObj = data && data.response ? data.response : {};
+      docs = Array.isArray(respObj.docs) ? respObj.docs : [];
+    }
+
+    const total = typeof respObj.numFound === "number" ? respObj.numFound : null;
+    const items = docs.map((d, idx) => {
+      const tit = Array.isArray(d.title_s) ? d.title_s[0] : d.title_s;
+      const absRaw = Array.isArray(d.abstract_s) ? d.abstract_s[0] : d.abstract_s;
+      const doi = normalizarDoi(d.doiId_s || "");
+      const esOA = Boolean(d.openAccess_bool || d.fileMain_s);
+      return {
+        id: "hal-" + (d.docid || start + idx),
+        dominio: "bibliografia",
+        fuentes: ["hal"],
+        tipoRegistro: "Archivo abierto SHS",
+        titulo: limpiarHtml(tit || "Sin título"),
+        autores: Array.isArray(d.authFullName_s) ? d.authFullName_s : [],
+        anio: d.producedDateY_i ? Number(d.producedDateY_i) : null,
+        publicacion: d.journalTitle_s || "HAL Archives Ouvertes",
+        accesoAbierto: esOA,
+        accesoAbiertoTexto: esOA ? "Acceso abierto (HAL)" : "Referencia HAL",
+        doi,
+        doiOId: doi || String(d.docid || ""),
+        resumen: recortarTexto(limpiarHtml(absRaw || ""), 300),
+        url: d.fileMain_s || d.uri_s || "",
+        ordenOriginal: start + idx + 0.45
+      };
+    });
+    const nextStart = start + docs.length;
+    const hasMore = docs.length > 0 && (total === null ? docs.length === rows : nextStart < total);
+    return { items, totalEstimado: total, nextCursor: hasMore ? nextStart : null, hasMore, bloqueUnico: false };
+  }
+
   async function consultarZenodo(p, cursor) {
     const page = cursor ? Number(cursor) : 1;
-    // La API anónima de Zenodo limita size a 25 registros (HTTP 400 con size=50)
     const size = Math.min(p.limite, 25);
     const url = "https://zenodo.org/api/records?q=" + encodeURIComponent(p.termino) + "&size=" + size + "&page=" + page;
     const resp = await fetchConTimeout(url, TIMEOUT_MS);
@@ -985,7 +1853,7 @@
         doiOId: doi || String(h.id || ""),
         resumen: recortarTexto(limpiarHtml(m.description || ""), 300),
         url: (h.links && h.links.self_html) || ("https://zenodo.org/records/" + h.id),
-        ordenOriginal: baseOrd + idx + 0.5
+        ordenOriginal: baseOrd + idx + 0.55
       });
     });
     const hasMore = hits.length > 0 && (total === null ? hits.length === size : page * size < total);
@@ -1041,7 +1909,746 @@
     return { items, totalEstimado: total, nextCursor: hasMore ? nextOff : null, hasMore, bloqueUnico: false };
   }
 
-  // ==================== CONECTORES PESTAÑA 2: ARTE Y PATRIMONIO ====================
+  async function consultarCoreProxy(p, cursor) {
+    if (!proxySalud.urlBase || !proxySalud.core) {
+      const e = new Error("CORE requiere puente activo");
+      e.codigoEstado = 503;
+      throw e;
+    }
+    const offset = cursor ? Number(cursor) : 0;
+    const qs = new URLSearchParams({
+      q: p.termino,
+      limit: String(Math.min(p.limite, 25)),
+      offset: String(offset)
+    });
+    if (p.anioDesde) qs.set("yearFrom", p.anioDesde);
+    if (p.anioHasta) qs.set("yearTo", p.anioHasta);
+
+    const resp = await fetchConTimeout(proxySalud.urlBase + "/api/core?" + qs.toString(), TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("CORE HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const results = Array.isArray(data.results) ? data.results : [];
+    const total = typeof data.totalHits === "number" ? data.totalHits : null;
+    const items = results.map((w, idx) => {
+      const doi = normalizarDoi(w.doi || "");
+      const autores = Array.isArray(w.authors) ? w.authors : [];
+      const esOA = Boolean(w.isOa || w.downloadUrl);
+      return {
+        id: "core-" + (w.id || offset + idx),
+        dominio: "bibliografia",
+        fuentes: ["core"],
+        viaPuente: true,
+        tipoRegistro: "Acceso abierto (CORE)",
+        titulo: limpiarHtml(w.title || "Sin título"),
+        autores,
+        anio: w.yearPublished ? Number(w.yearPublished) : null,
+        publicacion: w.journal || w.publisher || "CORE",
+        accesoAbierto: esOA,
+        accesoAbiertoTexto: esOA ? "Acceso abierto (CORE)" : "Consultar en CORE",
+        doi,
+        doiOId: doi || String(w.id || ""),
+        resumen: recortarTexto(limpiarHtml(w.abstract || ""), 300),
+        url: w.downloadUrl || w.url || (doi ? "https://doi.org/" + doi : "https://core.ac.uk/"),
+        ordenOriginal: offset + idx + 0.72
+      };
+    });
+    const nextOff = offset + results.length;
+    const hasMore = results.length > 0 && (total === null ? results.length === Math.min(p.limite, 25) : nextOff < total);
+    return { items, totalEstimado: total, nextCursor: hasMore ? nextOff : null, hasMore, bloqueUnico: false };
+  }
+
+  // ==================== CONECTORES PESTAÑA 2: ARCHIVOS Y TERRITORIO ====================
+
+  function extraerTextoLang(val) {
+    if (!val) return "";
+    if (typeof val === "string") return val;
+    if (Array.isArray(val)) {
+      const es = val.find((v) => v && v._lang === "es");
+      const pick = es || val[0];
+      return pick && pick._value ? String(pick._value) : String(pick || "");
+    }
+    return val._value ? String(val._value) : "";
+  }
+
+  async function consultarDatosGobArch(p, cursor) {
+    const page = cursor ? Number(cursor) : 0;
+    const url = "https://datos.gob.es/apidata/catalog/dataset/title/" + encodeURIComponent(p.termino) + ".json?_pageSize=" + p.limite + "&_page=" + page;
+    const resp = await fetchConTimeout(url, TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("datos.gob.es HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const resObj = data && data.result ? data.result : {};
+    const rawItems = Array.isArray(resObj.items) ? resObj.items : [];
+    const baseOrd = page * p.limite;
+    const items = rawItems.map((it, idx) => {
+      const titulo = extraerTextoLang(it.title) || "Conjunto de datos sin título";
+      const desc = recortarTexto(limpiarHtml(extraerTextoLang(it.description)), 240);
+      const fechaMod = it.modified ? String(it.modified).slice(0, 10) : (it.issued ? String(it.issued).slice(0, 10) : "");
+      const pubRaw = typeof it.publisher === "string" ? it.publisher.split("/").pop() : "Administración pública";
+      const urlFinal = it._about || "https://datos.gob.es/";
+      const cod = String(it.identifier || urlFinal.split("/").pop() || "").slice(0, 48);
+      return {
+        id: "dg-arch-" + page + "-" + idx + "-" + urlFinal,
+        dominio: "archivos",
+        fuentes: ["datosgob_arch"],
+        tipoRegistro: "Datos abiertos de España",
+        titulo,
+        autores: [pubRaw || "datos.gob.es"],
+        anio: fechaMod ? Number(fechaMod.slice(0, 4)) : null,
+        publicacion: "Catálogo Nacional de Datos Abiertos",
+        accesoAbierto: true,
+        accesoAbiertoTexto: "Datos abiertos públicos",
+        doi: "",
+        doiOId: cod,
+        resumen: desc,
+        url: urlFinal,
+        ordenOriginal: baseOrd + idx + 0.1
+      };
+    });
+    const hasMore = Boolean(resObj.next) && rawItems.length > 0;
+    return { items, totalEstimado: null, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
+  }
+
+  async function consultarWikidata(p, cursor, fuenteId, dominio) {
+    const offset = cursor ? Number(cursor) : 0;
+    const lang = p.idioma === "es" ? "es" : "en";
+    const qs = new URLSearchParams({
+      action: "wbsearchentities",
+      search: p.termino,
+      language: lang,
+      uselang: "es",
+      format: "json",
+      limit: String(p.limite),
+      origin: "*"
+    });
+    if (offset > 0) qs.set("continue", String(offset));
+    const resp = await fetchConTimeout("https://www.wikidata.org/w/api.php?" + qs.toString(), TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("Wikidata HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const lista = Array.isArray(data.search) ? data.search : [];
+    const items = lista.map((ent, idx) => ({
+      id: "wd-" + fuenteId + "-" + ent.id,
+      dominio: dominio || "archivos",
+      fuentes: [fuenteId || "wikidata"],
+      tipoRegistro: "Base de datos estructurada",
+      organismo: "Wikidata",
+      titulo: (ent.label || ent.id || "Sin etiqueta").trim(),
+      autores: ["Wikidata"],
+      anio: null,
+      publicacion: "Wikidata (base de datos estructurada)",
+      accesoAbierto: true,
+      accesoAbiertoTexto: "Acceso abierto (CC0)",
+      doi: "",
+      doiOId: ent.id || "",
+      resumen: recortarTexto(ent.description || "Entidad estructurada sin descripción breve en español.", 300),
+      url: ent.concepturi || ("https://www.wikidata.org/wiki/" + encodeURIComponent(ent.id || "")),
+      ordenOriginal: offset + idx + 0.25
+    }));
+    const nextCont = typeof data["search-continue"] === "number" ? data["search-continue"] : null;
+    return { items, totalEstimado: null, nextCursor: nextCont, hasMore: nextCont !== null && lista.length > 0, bloqueUnico: false };
+  }
+
+  async function consultarWikipedia(p, cursor) {
+    const offset = cursor ? Number(cursor) : 0;
+    const qs = new URLSearchParams({
+      action: "query",
+      list: "search",
+      srsearch: p.termino,
+      srlimit: String(p.limite),
+      utf8: "1",
+      format: "json",
+      origin: "*"
+    });
+    if (offset > 0) qs.set("sroffset", String(offset));
+    const resp = await fetchConTimeout("https://es.wikipedia.org/w/api.php?" + qs.toString(), TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("Wikipedia HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const queryObj = data && data.query ? data.query : {};
+    const lista = Array.isArray(queryObj.search) ? queryObj.search : [];
+    const total = queryObj.searchinfo && typeof queryObj.searchinfo.totalhits === "number" ? queryObj.searchinfo.totalhits : null;
+    const items = lista.map((art, idx) => {
+      const titulo = (art.title || "Sin título").trim();
+      const anioMod = art.timestamp ? Number(String(art.timestamp).slice(0, 4)) : null;
+      return {
+        id: "wp-" + art.pageid,
+        dominio: "archivos",
+        fuentes: ["wikipedia"],
+        tipoRegistro: "Obra de consulta general",
+        titulo,
+        autores: ["Wikipedia en español"],
+        anio: anioMod,
+        publicacion: "Wikipedia, la enciclopedia libre",
+        accesoAbierto: true,
+        accesoAbiertoTexto: "Acceso abierto (CC BY-SA)",
+        doi: "",
+        doiOId: "pageid:" + art.pageid,
+        resumen: recortarTexto(limpiarHtml(art.snippet || ""), 300),
+        url: "https://es.wikipedia.org/wiki/" + encodeURIComponent(titulo.replace(/ /g, "_")),
+        ordenOriginal: offset + idx + 0.45
+      };
+    });
+    const nextOff = data.continue && typeof data.continue.sroffset === "number" ? data.continue.sroffset : null;
+    return { items, totalEstimado: total, nextCursor: nextOff, hasMore: nextOff !== null && lista.length > 0, bloqueUnico: false };
+  }
+
+  // ==================== CONECTORES PESTAÑA 3 Y 4: ESTADÍSTICA, CLIMA Y GEOPOLÍTICA ====================
+
+  function traducirTermino(termino, diccionario) {
+    const t = normalizarTexto(termino);
+    for (const [es, en] of Object.entries(diccionario)) {
+      if (t.includes(es)) return en;
+    }
+    return t;
+  }
+
+  async function consultarEurostatSerie(code, nombre, unidad) {
+    const url = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/" + code + "?geo=ES&lastTimePeriod=6&lang=EN";
+    const resp = await fetchConTimeout(url, TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("Eurostat HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const d = await resp.json();
+    const dim = d.dimension || {};
+    const timeCat = (dim.time && dim.time.category) || {};
+    const timeIdx = timeCat.index || {};
+    const sizes = d.size || [];
+    const ids = d.id || [];
+    const tPos = ids.indexOf("time");
+    const vals = d.value || {};
+    const keys = Object.keys(vals).map(Number).filter((k) => Number.isFinite(vals[k]));
+
+    let periodo = "serie reciente";
+    let ultimoDato = "";
+    if (tPos >= 0 && Object.keys(timeIdx).length && keys.length) {
+      const tiemposOrden = Object.entries(timeIdx).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+      let stride = 1;
+      for (let i = tPos + 1; i < sizes.length; i += 1) stride *= sizes[i];
+      const tSize = sizes[tPos];
+      const porAnio = new Map();
+      keys.forEach((flat) => {
+        const ti = Math.floor(flat / stride) % tSize;
+        const an = tiemposOrden[ti];
+        if (an && !porAnio.has(an)) porAnio.set(an, vals[flat]);
+      });
+      const aniosOrden = Array.from(porAnio.keys()).sort();
+      if (aniosOrden.length) {
+        periodo = aniosOrden[0] + "–" + aniosOrden[aniosOrden.length - 1];
+        const ultAnio = aniosOrden[aniosOrden.length - 1];
+        ultimoDato = "Último dato disponible (" + ultAnio + "): " + formatearNumero(porAnio.get(ultAnio)) + " " + unidad;
+      }
+    }
+    return {
+      items: [{
+        id: "est-ind-" + code,
+        dominio: "estadistica",
+        fuentes: ["eurostat"],
+        tipoRegistro: "Serie estadística",
+        organismo: "Eurostat",
+        codigoTabla: code,
+        titulo: nombre,
+        periodo,
+        anio: Number(periodo.slice(-4)) || null,
+        ultimoDato,
+        accesoAbierto: true,
+        accesoAbiertoTexto: "Datos abiertos (Eurostat)",
+        autores: ["Eurostat"],
+        publicacion: "Eurostat Data Browser",
+        resumen: d.label ? "Tabla oficial: " + d.label + "." : "",
+        url: "https://ec.europa.eu/eurostat/databrowser/view/" + code + "/default/table?lang=en",
+        doi: "",
+        doiOId: code,
+        ordenOriginal: 0
+      }],
+      totalEstimado: 1,
+      nextCursor: null,
+      hasMore: false,
+      bloqueUnico: true
+    };
+  }
+
+  async function consultarEurostat(p, cursor) {
+    if (p.indicadorClave && INDICADORES_ESTADISTICA[p.indicadorClave] && INDICADORES_ESTADISTICA[p.indicadorClave].eurostat) {
+      const ind = INDICADORES_ESTADISTICA[p.indicadorClave];
+      return consultarEurostatSerie(ind.eurostat, ind.eurostatNombre, ind.eurostatUnidad);
+    }
+    const offset = cursor ? Number(cursor) : 0;
+    if (!memCache.eurostatCatalog) {
+      const resp = await fetchConTimeout(
+        "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/all?detail=allstubs&format=JSON",
+        TIMEOUT_MS
+      );
+      if (!resp.ok) {
+        const e = new Error("Eurostat cat HTTP " + resp.status);
+        e.codigoEstado = resp.status;
+        throw e;
+      }
+      const d = await resp.json();
+      memCache.eurostatCatalog = (d && d.link && Array.isArray(d.link.item)) ? d.link.item : [];
+    }
+    const qEn = traducirTermino(p.termino, ES_EN_ESTADISTICA);
+    const qEs = normalizarTexto(p.termino);
+    const allMatches = [];
+    for (const item of memCache.eurostatCatalog) {
+      const lbl = String(item.label || "");
+      const code = (item.extension && item.extension.id) || "";
+      const hay = normalizarTexto(lbl + " " + code);
+      if (hay.includes(qEn) || hay.includes(qEs)) allMatches.push({ lbl, code });
+    }
+    const slice = allMatches.slice(offset, offset + p.limite);
+    const items = slice.map((m, idx) => ({
+      id: "est-" + m.code,
+      dominio: "estadistica",
+      fuentes: ["eurostat"],
+      tipoRegistro: "Tabla estadística",
+      organismo: "Eurostat",
+      codigoTabla: m.code,
+      titulo: m.lbl || m.code,
+      periodo: "Catálogo Eurostat vigente",
+      anio: null,
+      ultimoDato: "",
+      accesoAbierto: true,
+      accesoAbiertoTexto: "Datos abiertos (Eurostat)",
+      autores: ["Eurostat"],
+      publicacion: "Eurostat SDMX",
+      resumen: "Conjunto de datos europeo oficial. Abre el visor interactivo para filtrar España, comunidades autónomas o UE-27.",
+      url: "https://ec.europa.eu/eurostat/databrowser/view/" + encodeURIComponent(m.code) + "/default/table?lang=en",
+      doi: "",
+      doiOId: m.code,
+      ordenOriginal: offset + idx
+    }));
+    const nextOff = offset + slice.length;
+    return { items, totalEstimado: allMatches.length, nextCursor: nextOff < allMatches.length ? nextOff : null, hasMore: nextOff < allMatches.length, bloqueUnico: false };
+  }
+
+  async function consultarBancoMundialSerie(code, nombre, unidad, desde, hasta) {
+    const rDesde = desde || "2015";
+    const rHasta = hasta || "2025";
+    const url = "https://api.worldbank.org/v2/country/ESP/indicator/" + code + "?format=json&date=" + rDesde + ":" + rHasta + "&per_page=20";
+    const resp = await fetchConTimeout(url, TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("WorldBank HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const d = await resp.json();
+    const rows = (Array.isArray(d) && Array.isArray(d[1]) ? d[1] : []).filter((r) => r.value !== null && r.value !== undefined);
+    let periodo = rDesde + "–" + rHasta;
+    let ultimoDato = "";
+    let ultAnioNum = null;
+    if (rows.length) {
+      rows.sort((a, b) => Number(a.date) - Number(b.date));
+      periodo = rows[0].date + "–" + rows[rows.length - 1].date;
+      const ult = rows[rows.length - 1];
+      ultAnioNum = Number(ult.date);
+      ultimoDato = "España (" + ult.date + "): " + formatearNumero(Number(ult.value)) + " " + unidad;
+    }
+    return {
+      items: [{
+        id: "wb-ind-" + code,
+        dominio: "estadistica",
+        fuentes: ["worldbank"],
+        tipoRegistro: "Serie estadística",
+        organismo: "Banco Mundial",
+        codigoTabla: code,
+        titulo: nombre,
+        periodo,
+        anio: ultAnioNum,
+        ultimoDato,
+        accesoAbierto: true,
+        accesoAbiertoTexto: "Datos abiertos (CC BY 4.0)",
+        autores: ["Banco Mundial"],
+        publicacion: "World Development Indicators",
+        resumen: "Serie histórica anual para España comparable internacionalmente.",
+        url: "https://datos.bancomundial.org/indicador/" + code + "?locations=ES",
+        doi: "",
+        doiOId: code,
+        ordenOriginal: 0.1
+      }],
+      totalEstimado: 1,
+      nextCursor: null,
+      hasMore: false,
+      bloqueUnico: true
+    };
+  }
+
+  async function consultarBancoMundial(p, cursor) {
+    if (p.indicadorClave && INDICADORES_ESTADISTICA[p.indicadorClave] && INDICADORES_ESTADISTICA[p.indicadorClave].wb) {
+      const ind = INDICADORES_ESTADISTICA[p.indicadorClave];
+      return consultarBancoMundialSerie(ind.wb, ind.wbNombre, ind.wbUnidad, p.anioDesde, p.anioHasta);
+    }
+    const offset = cursor ? Number(cursor) : 0;
+    if (!memCache.wbCatalog) {
+      const resp = await fetchConTimeout("https://api.worldbank.org/v2/es/indicator?format=json&per_page=400", TIMEOUT_MS);
+      if (!resp.ok) {
+        const e = new Error("WorldBank cat HTTP " + resp.status);
+        e.codigoEstado = resp.status;
+        throw e;
+      }
+      const d = await resp.json();
+      memCache.wbCatalog = Array.isArray(d) && Array.isArray(d[1]) ? d[1] : [];
+    }
+    const q = normalizarTexto(p.termino);
+    const matches = memCache.wbCatalog.filter((it) => normalizarTexto((it.name || "") + " " + (it.id || "")).includes(q));
+    const slice = matches.slice(offset, offset + p.limite);
+    const items = slice.map((it, idx) => ({
+      id: "wb-" + it.id,
+      dominio: "estadistica",
+      fuentes: ["worldbank"],
+      tipoRegistro: "Indicador internacional",
+      organismo: "Banco Mundial",
+      codigoTabla: it.id,
+      titulo: it.name || it.id,
+      periodo: "Serie histórica internacional",
+      anio: null,
+      ultimoDato: "",
+      accesoAbierto: true,
+      accesoAbiertoTexto: "Datos abiertos (CC BY 4.0)",
+      autores: ["Banco Mundial"],
+      publicacion: (it.source && it.source.value) || "World Bank Open Data",
+      resumen: recortarTexto(it.sourceNote || "", 260),
+      url: "https://datos.bancomundial.org/indicador/" + it.id + "?locations=ES",
+      doi: "",
+      doiOId: it.id,
+      ordenOriginal: offset + idx + 0.2
+    }));
+    const nextOff = offset + slice.length;
+    return { items, totalEstimado: matches.length, nextCursor: nextOff < matches.length ? nextOff : null, hasMore: nextOff < matches.length, bloqueUnico: false };
+  }
+
+  async function consultarUnsdSdg(p, cursor) {
+    const offset = cursor ? Number(cursor) : 0;
+    if (!memCache.unsdIndicators) {
+      const resp = await fetchConTimeout("https://unstats.un.org/sdgapi/v1/sdg/Indicator/List", TIMEOUT_MS);
+      if (!resp.ok) {
+        const e = new Error("UNSD HTTP " + resp.status);
+        e.codigoEstado = resp.status;
+        throw e;
+      }
+      const d = await resp.json();
+      memCache.unsdIndicators = Array.isArray(d) ? d : [];
+    }
+    const baseTerm = p.indicadorClave && INDICADORES_ESTADISTICA[p.indicadorClave] && INDICADORES_ESTADISTICA[p.indicadorClave].sdgTerm
+      ? INDICADORES_ESTADISTICA[p.indicadorClave].sdgTerm
+      : p.termino;
+    const qEn = traducirTermino(baseTerm, ES_EN_ESTADISTICA);
+    const qEs = normalizarTexto(baseTerm);
+    const matches = memCache.unsdIndicators.filter((it) => {
+      const hay = normalizarTexto((it.code || "") + " " + (it.description || "") + " goal " + (it.goal || ""));
+      return hay.includes(qEn) || hay.includes(qEs);
+    });
+    const slice = matches.slice(offset, offset + p.limite);
+
+    // En la tanda inicial, consultar el último dato para España (areaCode=724) en los 2 primeros indicadores
+    const datosEspana = new Map();
+    if (offset === 0 && slice.length > 0) {
+      await Promise.all(
+        slice.slice(0, 2).map(async (ind) => {
+          try {
+            const urlD = "https://unstats.un.org/sdgapi/v1/sdg/Indicator/Data?indicator=" + encodeURIComponent(ind.code) + "&areaCode=724&pageSize=10";
+            const r = await fetchConTimeout(urlD, 6000);
+            if (!r.ok) return;
+            const jd = await r.json();
+            const rows = Array.isArray(jd && jd.data) ? jd.data : [];
+            const validas = rows.filter((x) => x.value !== null && x.value !== undefined && x.timePeriodStart);
+            if (!validas.length) return;
+            validas.sort((a, b) => Number(b.timePeriodStart) - Number(a.timePeriodStart));
+            const u = validas[0];
+            datosEspana.set(ind.code, "España (" + u.timePeriodStart + "): " + u.value);
+          } catch (_err) {
+            // Ignorar si un indicador no devuelve serie nacional directa
+          }
+        })
+      );
+    }
+
+    const items = slice.map((it, idx) => ({
+      id: "unsd-" + it.code,
+      dominio: "estadistica",
+      fuentes: ["unsd"],
+      tipoRegistro: "Indicador ODS",
+      organismo: "ONU (UNSD)",
+      codigoTabla: "ODS " + (it.goal || "") + " · Ind. " + (it.code || ""),
+      titulo: it.description || it.code,
+      periodo: "Agenda 2030",
+      anio: null,
+      ultimoDato: datosEspana.get(it.code) || "",
+      accesoAbierto: true,
+      accesoAbiertoTexto: "Datos abiertos (ONU SDG)",
+      autores: ["Naciones Unidas (UNSD)"],
+      publicacion: "UN Global SDG Database",
+      resumen: "Indicador oficial del objetivo " + (it.goal || "") + ", meta " + (it.target || "") + ". Consulta los datos de España (código 724) y comparativas internacionales.",
+      url: "https://unstats.un.org/sdgs/dataportal/database",
+      doi: "",
+      doiOId: it.code,
+      ordenOriginal: offset + idx + 0.3
+    }));
+    const nextOff = offset + slice.length;
+    return { items, totalEstimado: matches.length, nextCursor: nextOff < matches.length ? nextOff : null, hasMore: nextOff < matches.length, bloqueUnico: false };
+  }
+
+  async function consultarOwid(p, cursor, fuenteId, dominio, diccionario) {
+    const page = cursor ? Number(cursor) : 0;
+    let qBase = p.termino;
+    if (p.indicadorClave) {
+      const ind = INDICADORES_ESTADISTICA[p.indicadorClave] || INDICADORES_GEOPOLITICA[p.indicadorClave];
+      if (ind && ind.owidTerm) qBase = ind.owidTerm;
+    }
+    const qEn = traducirTermino(qBase, diccionario);
+    const qs = new URLSearchParams({
+      q: qEn,
+      type: "charts",
+      hitsPerPage: String(Math.min(p.limite, 25)),
+      page: String(page)
+    });
+    const resp = await fetchConTimeout("https://ourworldindata.org/api/search?" + qs.toString(), TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("OWID HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const results = Array.isArray(data.results) ? data.results : [];
+    const total = typeof data.nbHits === "number" ? data.nbHits : null;
+    const nbPages = typeof data.nbPages === "number" ? data.nbPages : null;
+    const baseOrd = page * Math.min(p.limite, 25);
+    const items = results.map((it, idx) => {
+      const slug = it.slug || "";
+      const webUrl = slug ? "https://ourworldindata.org/grapher/" + slug : (it.url ? "https://ourworldindata.org" + it.url : "https://ourworldindata.org/");
+      const csvUrl = slug && it.type === "chart" ? "https://ourworldindata.org/grapher/" + slug + ".csv" : "";
+      const anio = it.updatedAt ? Number(String(it.updatedAt).slice(0, 4)) : null;
+      return {
+        id: "owid-" + fuenteId + "-" + (slug || baseOrd + idx),
+        dominio,
+        fuentes: [fuenteId],
+        tipoRegistro: dominio === "geopolitica" ? "Serie geopolítica y CSV" : "Serie interactiva y CSV",
+        organismo: "Our World in Data",
+        codigoTabla: slug || "grapher",
+        titulo: limpiarHtml(it.title || slug || "Gráfico OWID"),
+        periodo: it.publishedAt ? "Act. " + String(it.updatedAt || it.publishedAt).slice(0, 10) : "Serie histórica",
+        anio,
+        ultimoDato: it.source ? "Fuente primaria: " + it.source : "",
+        accesoAbierto: true,
+        accesoAbiertoTexto: "Datos abiertos (CC BY)",
+        autores: ["Our World in Data"],
+        publicacion: it.containerTitle || "Our World in Data",
+        resumen: recortarTexto(limpiarHtml(it.subtitle || ""), 260),
+        url: webUrl,
+        csvUrl,
+        doi: "",
+        doiOId: slug || "owid",
+        ordenOriginal: baseOrd + idx + 0.36
+      };
+    });
+    const hasMore = nbPages !== null ? page + 1 < nbPages : results.length === Math.min(p.limite, 25);
+    return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
+  }
+
+  async function fetchIneJson(ruta) {
+    const directa = "https://servicios.ine.es/wstempus/js/ES/" + ruta;
+    if (proxySalud.urlBase && proxySalud.ine) {
+      try {
+        const rp = await fetchConTimeout(proxySalud.urlBase + "/api/ine/" + ruta, TIMEOUT_MS);
+        if (rp.ok) return await rp.json();
+      } catch (_err) {
+        // Reintento directo al INE si el puente no responde
+      }
+    }
+    const resp = await fetchConTimeout(directa, TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("INE HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    return resp.json();
+  }
+
+  async function consultarIne(p, cursor) {
+    const offset = cursor ? Number(cursor) : 0;
+    if (!memCache.ineOps) {
+      memCache.ineOps = await fetchIneJson("OPERACIONES_DISPONIBLES");
+    }
+    const qBase = (p.indicadorClave && INDICADORES_ESTADISTICA[p.indicadorClave] && INDICADORES_ESTADISTICA[p.indicadorClave].ineTerm)
+      ? INDICADORES_ESTADISTICA[p.indicadorClave].ineTerm
+      : p.termino;
+    const qNorm = normalizarTexto(qBase);
+    const q = normalizarTexto(ES_INE_MAP[qNorm] || qBase);
+    const cacheKeyOps = qNorm + "|" + q;
+
+    let allTablas = memCache.ineTablasPorQuery.get(cacheKeyOps);
+    if (!allTablas) {
+      const opsMatch = (Array.isArray(memCache.ineOps) ? memCache.ineOps : [])
+        .filter((op) => {
+          const hay = normalizarTexto((op.Nombre || "") + " " + (op.Descripcion || ""));
+          return hay.includes(q) || hay.includes(qNorm);
+        })
+        .slice(0, 4);
+      if (!opsMatch.length) {
+        return { items: [], totalEstimado: 0, nextCursor: null, hasMore: false, bloqueUnico: false };
+      }
+      const resultadosOps = await Promise.all(
+        opsMatch.map((op) =>
+          fetchIneJson("TABLAS_OPERACION/" + op.Id)
+            .then((tablas) => ({ op, tablas: Array.isArray(tablas) ? tablas : [] }))
+            .catch(() => ({ op, tablas: [] }))
+        )
+      );
+      allTablas = [];
+      resultadosOps.forEach(({ op, tablas }) => {
+        tablas.forEach((t) => allTablas.push({ op, t }));
+      });
+      memCache.ineTablasPorQuery.set(cacheKeyOps, allTablas);
+    }
+
+    const slice = allTablas.slice(offset, offset + p.limite);
+    const items = slice.map(({ op, t }, idx) => ({
+      id: "ine-" + t.Id,
+      dominio: "estadistica",
+      fuentes: ["ine"],
+      viaPuente: Boolean(proxySalud.urlBase && proxySalud.ine),
+      tipoRegistro: "Tabla estadística oficial",
+      organismo: "INE",
+      codigoTabla: "Tabla " + t.Id + (op.Cod_IOE ? " · IOE " + op.Cod_IOE : ""),
+      titulo: t.Nombre || op.Nombre,
+      periodo: t.Anyo_Inicio ? t.Anyo_Inicio + "–actual" : "Consultar periodicidad",
+      anio: t.Anyo_Inicio ? Number(t.Anyo_Inicio) : null,
+      ultimoDato: "",
+      accesoAbierto: true,
+      accesoAbiertoTexto: "Datos abiertos (INE)",
+      autores: ["Instituto Nacional de Estadística"],
+      publicacion: op.Nombre || "INEbase",
+      resumen: recortarTexto(op.Descripcion || "", 240),
+      url: "https://www.ine.es/jaxiT3/Tabla.htm?t=" + t.Id,
+      doi: "",
+      doiOId: "INE-" + t.Id,
+      ordenOriginal: offset + idx + 0.45
+    }));
+    const nextOff = offset + slice.length;
+    return { items, totalEstimado: allTablas.length, nextCursor: nextOff < allTablas.length ? nextOff : null, hasMore: nextOff < allTablas.length, bloqueUnico: false };
+  }
+
+  async function consultarAemetProxy(p) {
+    if (!proxySalud.urlBase || !proxySalud.aemet) {
+      const e = new Error("AEMET requiere puente activo");
+      e.codigoEstado = 503;
+      throw e;
+    }
+    const qs = new URLSearchParams({
+      modo: "estaciones",
+      q: p.termino,
+      limit: String(Math.min(p.limite, 25))
+    });
+    const resp = await fetchConTimeout(proxySalud.urlBase + "/api/aemet?" + qs.toString(), TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("AEMET HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const estaciones = Array.isArray(data.estaciones) ? data.estaciones : [];
+    const items = estaciones.map((est, idx) => ({
+      id: "aemet-" + est.indicativo,
+      dominio: "estadistica",
+      fuentes: ["aemet"],
+      viaPuente: true,
+      esEstacionAemet: true,
+      idema: est.indicativo,
+      provincia: est.provincia || "",
+      altitud: est.altitud || "",
+      tipoRegistro: "Estación climatológica AEMET",
+      organismo: "AEMET",
+      codigoTabla: "IDEMA " + est.indicativo,
+      titulo: (est.nombre || est.indicativo) + (est.provincia ? " (" + est.provincia + ")" : ""),
+      periodo: "Valores normales climatológicos (1991–2020 / serie disponible)",
+      anio: null,
+      ultimoDato: "Altitud: " + (est.altitud || "—") + " m · Lat: " + (est.latitud || "—") + " · Lon: " + (est.longitud || "—"),
+      accesoAbierto: true,
+      accesoAbiertoTexto: "Datos abiertos (AEMET)",
+      autores: ["Agencia Estatal de Meteorología"],
+      publicacion: "AEMET OpenData",
+      resumen: "Pulsa el botón inferior para recuperar los 12 meses de temperaturas medias y precipitación y preparar un climograma de aula.",
+      url: "https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos",
+      doi: "",
+      doiOId: "AEMET-" + est.indicativo,
+      ordenOriginal: idx + 0.55
+    }));
+    return { items, totalEstimado: typeof data.total === "number" ? data.total : items.length, nextCursor: null, hasMore: false, bloqueUnico: true };
+  }
+
+  async function cargarNormalesAemet(idema, contenedor) {
+    if (!proxySalud.urlBase || !proxySalud.aemet) return;
+    contenedor.innerHTML = "";
+    contenedor.appendChild(crearEl("p", "aemet-nota-normales", "Consultando valores normales mensuales en AEMET…"));
+    try {
+      const resp = await fetchConTimeout(
+        proxySalud.urlBase + "/api/aemet?modo=normales&idema=" + encodeURIComponent(idema),
+        TIMEOUT_MS
+      );
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const filas = Array.isArray(data.normales) ? data.normales : [];
+      if (!filas.length) {
+        contenedor.innerHTML = "";
+        contenedor.appendChild(crearEl("p", "aemet-nota-normales", "Esta estación no dispone de serie de valores normales en AEMET OpenData. Prueba con una estación sinóptica principal (por ejemplo, Murcia/Alcantarilla o San Javier)."));
+        return;
+      }
+      const meses = ["E", "F", "M", "A", "My", "Jn", "Jl", "Ag", "S", "O", "N", "D", "Año"];
+      const porMes = new Map();
+      filas.forEach((f) => {
+        const m = Number(f.mes);
+        if (Number.isFinite(m)) porMes.set(m, f);
+      });
+      const wrap = crearEl("div", "aemet-tabla-scroll");
+      const table = crearEl("table", "aemet-tabla");
+      const thead = document.createElement("thead");
+      const hr = document.createElement("tr");
+      hr.appendChild(crearEl("th", "", "Variable"));
+      meses.forEach((m) => hr.appendChild(crearEl("th", "", m)));
+      thead.appendChild(hr);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      const filaT = document.createElement("tr");
+      filaT.appendChild(crearEl("td", "", "Temp. media (°C)"));
+      const filaP = document.createElement("tr");
+      filaP.appendChild(crearEl("td", "", "Precip. (mm)"));
+      for (let m = 1; m <= 13; m += 1) {
+        const obj = porMes.get(m) || {};
+        const tm = obj.tm_mes !== undefined && obj.tm_mes !== null && obj.tm_mes !== "" ? String(obj.tm_mes).replace(".", ",") : "—";
+        const pr = obj.p_mes !== undefined && obj.p_mes !== null && obj.p_mes !== "" ? String(obj.p_mes).replace(".", ",") : "—";
+        filaT.appendChild(crearEl("td", "", tm));
+        filaP.appendChild(crearEl("td", "", pr));
+      }
+      tbody.append(filaT, filaP);
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+
+      contenedor.innerHTML = "";
+      contenedor.appendChild(wrap);
+      contenedor.appendChild(crearEl("p", "aemet-nota-normales", "Fuente: AEMET OpenData (estación " + idema + "). Valores convertidos a UTF-8 en el puente gratuito."));
+    } catch (_err) {
+      contenedor.innerHTML = "";
+      contenedor.appendChild(crearEl("p", "aemet-nota-normales", "No se pudieron recuperar los valores normales de esta estación."));
+    }
+  }
+
+  // ==================== CONECTORES PESTAÑA 5: ARTE, FOTOGRAFÍA Y CINE ====================
 
   async function consultarMet(p, cursor) {
     const offset = cursor ? Number(cursor) : 0;
@@ -1065,7 +2672,6 @@
         return { items: [], totalEstimado: total, nextCursor: null, hasMore: false, bloqueUnico: false };
       }
 
-      // Lotes de máximo 5 peticiones de detalle en paralelo
       const detalles = await ejecutarEnLotes(ids, CONCURRENCIA_DETALLE_MUSEO, (id) =>
         fetch("https://collectionapi.metmuseum.org/public/collection/v1/objects/" + id, { signal: controller.signal })
           .then((r) => (r.ok ? r.json() : null))
@@ -1150,7 +2756,7 @@
           doi: "",
           doiOId: "AIC-" + it.id,
           resumen: it.medium_display || "",
-          ordenOriginal: baseOrd + idx + 0.15
+          ordenOriginal: baseOrd + idx + 0.12
         };
       });
     const hasMore = totalPages !== null ? page < totalPages : items.length === p.limite;
@@ -1194,7 +2800,7 @@
           doi: "",
           doiOId: "CMA-" + (it.accession_number || it.id),
           resumen: it.technique || "",
-          ordenOriginal: skip + idx + 0.3
+          ordenOriginal: skip + idx + 0.24
         };
       });
     const nextSkip = skip + raw.length;
@@ -1240,10 +2846,148 @@
           doi: "",
           doiOId: r.systemNumber || "",
           resumen: [r.objectType, r._primaryPlace].filter(Boolean).join(" · "),
-          ordenOriginal: baseOrd + idx + 0.45
+          ordenOriginal: baseOrd + idx + 0.36
         };
       });
     const hasMore = pages !== null ? page < pages : items.length === p.limite;
+    return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
+  }
+
+  async function consultarWikidataArte(p) {
+    const limpio = String(p.termino || "").replace(/["\\{}<>]/g, " ").replace(/\s+/g, " ").trim();
+    if (!limpio) {
+      return { items: [], totalEstimado: 0, nextCursor: null, hasMore: false, bloqueUnico: true };
+    }
+    const limite = Math.min(p.limite, 25);
+    const sparql = [
+      "SELECT DISTINCT ?item ?itemLabel ?creatorLabel ?colLabel ?inception ?img ?whcId WHERE {",
+      "  SERVICE wikibase:mwapi {",
+      '    bd:serviceParam wikibase:endpoint "www.wikidata.org";',
+      '                    wikibase:api "Search";',
+      '                    mwapi:srsearch "' + limpio + ' haswbstatement:P195=Q160112|P276=Q19675|P195=Q3044768|P1435=Q9259";',
+      '                    mwapi:srlimit "' + limite + '".',
+      "    ?item wikibase:apiOutputItem mwapi:title.",
+      "  }",
+      "  OPTIONAL { ?item wdt:P170 ?creator. }",
+      "  OPTIONAL { ?item wdt:P195 ?col. }",
+      "  OPTIONAL { ?item wdt:P571 ?inception. }",
+      "  OPTIONAL { ?item wdt:P18 ?img. }",
+      "  OPTIONAL { ?item wdt:P757 ?whcId. }",
+      '  SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en". }',
+      "} LIMIT " + limite
+    ].join("\n");
+
+    const resp = await fetchConTimeout(
+      "https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(sparql),
+      TIMEOUT_MS
+    );
+    if (!resp.ok) {
+      const e = new Error("Wikidata SPARQL HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const bindings = (data && data.results && Array.isArray(data.results.bindings)) ? data.results.bindings : [];
+    const vistos = new Set();
+    const items = [];
+    bindings.forEach((b, idx) => {
+      const uri = b.item && b.item.value ? b.item.value : "";
+      const qid = uri.split("/").pop();
+      if (!qid || vistos.has(qid)) return;
+      vistos.add(qid);
+
+      const whcId = b.whcId && b.whcId.value ? b.whcId.value : "";
+      const colRaw = b.colLabel && b.colLabel.value ? b.colLabel.value : "";
+      const museo = whcId ? "UNESCO (Patrimonio Mundial)" : (colRaw || "Museo del Prado / Louvre / UNESCO");
+      const rawImg = b.img && b.img.value ? b.img.value : "";
+      const miniatura = rawImg
+        ? rawImg.replace(/^http:\/\//i, "https://") + (rawImg.includes("?") ? "&width=400" : "?width=400")
+        : "";
+      const inc = b.inception && b.inception.value ? String(b.inception.value) : "";
+      const anioM = inc.match(/^\d{3,4}/);
+      const urlOficial = whcId ? "https://whc.unesco.org/es/list/" + encodeURIComponent(whcId) : uri;
+
+      items.push({
+        id: "wda-" + qid,
+        dominio: "arte",
+        fuentes: ["wikidata_arte"],
+        tipoRegistro: "Pasarela patrimonial",
+        titulo: (b.itemLabel && b.itemLabel.value) || qid,
+        autores: [b.creatorLabel && b.creatorLabel.value ? b.creatorLabel.value : (whcId ? "UNESCO" : "Autoría por verificar")],
+        datacion: anioM ? anioM[0] : "",
+        anio: anioM ? Number(anioM[0]) : null,
+        museo,
+        publicacion: "Wikidata SPARQL (datos estructurados)",
+        licencia: "Metadatos CC0 · verificar imagen",
+        accesoAbierto: true,
+        accesoAbiertoTexto: "CC0 (Wikidata)",
+        miniatura,
+        url: urlOficial,
+        doi: "",
+        doiOId: qid + (whcId ? " · WHC " + whcId : ""),
+        resumen: whcId
+          ? "Sitio inscrito en la Lista del Patrimonio Mundial de la UNESCO (ficha enlazada)."
+          : "Registro catalográfico estructurado vinculado al Museo del Prado o al Museo del Louvre.",
+        ordenOriginal: idx + 0.44
+      });
+    });
+    return { items, totalEstimado: items.length, nextCursor: null, hasMore: false, bloqueUnico: true };
+  }
+
+  async function consultarInternetArchiveArte(p, cursor) {
+    const page = cursor ? Number(cursor) : 1;
+    const rows = Math.min(p.limite, 25);
+    const q = "(" + p.termino + ") AND mediatype:(image OR movies)";
+    const qs = new URLSearchParams({
+      q,
+      rows: String(rows),
+      page: String(page),
+      output: "json"
+    });
+    ["identifier", "title", "creator", "date", "mediatype", "description", "licenseurl"].forEach((fl) => qs.append("fl[]", fl));
+    const resp = await fetchConTimeout("https://archive.org/advancedsearch.php?" + qs.toString(), TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("Internet Archive HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const rObj = data && data.response ? data.response : {};
+    const docs = Array.isArray(rObj.docs) ? rObj.docs : [];
+    const total = typeof rObj.numFound === "number" ? rObj.numFound : null;
+    const baseOrd = (page - 1) * rows;
+    const items = docs.map((d, idx) => {
+      const id = String(d.identifier || "");
+      const fecha = String(Array.isArray(d.date) ? d.date[0] : (d.date || ""));
+      const anioM = fecha.match(/\d{4}/);
+      const creador = Array.isArray(d.creator) ? d.creator[0] : (d.creator || "Internet Archive");
+      const tipo = d.mediatype === "movies" ? "Cine / metraje histórico" : "Fotografía / imagen de archivo";
+      const descRaw = Array.isArray(d.description) ? d.description.join(" ") : (d.description || "");
+      const lic = String(d.licenseurl || "Revisar licencia en Internet Archive");
+      const esLibre = /creativecommons\.org|publicdomain/i.test(lic);
+      return {
+        id: "ia-" + id,
+        dominio: "arte",
+        fuentes: ["archive_arte"],
+        tipoRegistro: tipo,
+        titulo: limpiarHtml(Array.isArray(d.title) ? d.title[0] : (d.title || id || "Documento sin título")),
+        autores: [limpiarHtml(creador)],
+        datacion: anioM ? anioM[0] : "",
+        anio: anioM ? Number(anioM[0]) : null,
+        museo: "Internet Archive",
+        publicacion: tipo,
+        licencia: esLibre ? "Acceso abierto / CC" : "Consultar derechos",
+        accesoAbierto: esLibre,
+        accesoAbiertoTexto: esLibre ? "Acceso abierto" : "Consultar en origen",
+        miniatura: id ? "https://archive.org/services/img/" + encodeURIComponent(id) : "",
+        url: id ? "https://archive.org/details/" + encodeURIComponent(id) : "https://archive.org/",
+        doi: "",
+        doiOId: id,
+        resumen: recortarTexto(limpiarHtml(descRaw), 240),
+        ordenOriginal: baseOrd + idx + 0.56
+      };
+    });
+    const hasMore = docs.length > 0 && (total === null ? docs.length === rows : page * rows < total);
     return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
   }
 
@@ -1305,476 +3049,68 @@
           doi: "",
           doiOId: "pageid:" + pg.pageid,
           resumen: "",
-          ordenOriginal: offset + idx + 0.6
+          ordenOriginal: offset + idx + 0.65
         };
       });
     const nextOff = data.continue && typeof data.continue.gsroffset === "number" ? data.continue.gsroffset : null;
     return { items, totalEstimado: null, nextCursor: nextOff, hasMore: nextOff !== null, bloqueUnico: false };
   }
 
-  // ==================== CONECTORES PESTAÑA 3: ESTADÍSTICA Y DATOS ====================
-
-  function traducirTerminoEurostat(termino) {
-    const t = normalizarTexto(termino);
-    for (const [es, en] of Object.entries(ES_EN_EUROSTAT)) {
-      if (t.includes(es)) return en;
-    }
-    return t;
-  }
-
-  async function consultarEurostatSerie(code, nombre, unidad) {
-    const url = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/" + code + "?geo=ES&lastTimePeriod=6&lang=EN";
-    const resp = await fetchConTimeout(url, TIMEOUT_MS);
-    if (!resp.ok) {
-      const e = new Error("Eurostat HTTP " + resp.status);
-      e.codigoEstado = resp.status;
+  async function consultarEuropeanaProxy(p, cursor) {
+    if (!proxySalud.urlBase || !proxySalud.europeana) {
+      const e = new Error("Europeana requiere puente activo");
+      e.codigoEstado = 503;
       throw e;
     }
-    const d = await resp.json();
-    const dim = d.dimension || {};
-    const timeCat = (dim.time && dim.time.category) || {};
-    const timeIdx = timeCat.index || {};
-    const sizes = d.size || [];
-    const ids = d.id || [];
-    const tPos = ids.indexOf("time");
-    const vals = d.value || {};
-    const keys = Object.keys(vals).map(Number).filter((k) => Number.isFinite(vals[k]));
-
-    let periodo = "serie reciente";
-    let ultimoDato = "";
-    if (tPos >= 0 && Object.keys(timeIdx).length && keys.length) {
-      const tiemposOrden = Object.entries(timeIdx).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
-      let stride = 1;
-      for (let i = tPos + 1; i < sizes.length; i += 1) stride *= sizes[i];
-      const tSize = sizes[tPos];
-      const porAnio = new Map();
-      keys.forEach((flat) => {
-        const ti = Math.floor(flat / stride) % tSize;
-        const an = tiemposOrden[ti];
-        if (an && !porAnio.has(an)) porAnio.set(an, vals[flat]);
-      });
-      const aniosOrden = Array.from(porAnio.keys()).sort();
-      if (aniosOrden.length) {
-        periodo = aniosOrden[0] + "–" + aniosOrden[aniosOrden.length - 1];
-        const ultAnio = aniosOrden[aniosOrden.length - 1];
-        ultimoDato = "Último dato disponible (" + ultAnio + "): " + formatearNumero(porAnio.get(ultAnio)) + " " + unidad;
-      }
-    }
-    return {
-      items: [{
-        id: "est-ind-" + code,
-        dominio: "estadistica",
-        fuentes: ["eurostat"],
-        tipoRegistro: "Serie estadística",
-        organismo: "Eurostat",
-        codigoTabla: code,
-        titulo: nombre,
-        periodo,
-        anio: Number(periodo.slice(-4)) || null,
-        ultimoDato,
-        accesoAbierto: true,
-        accesoAbiertoTexto: "Datos abiertos (Eurostat)",
-        autores: ["Eurostat"],
-        publicacion: "Eurostat Data Browser",
-        resumen: d.label ? "Tabla oficial: " + d.label + "." : "",
-        url: "https://ec.europa.eu/eurostat/databrowser/view/" + code + "/default/table?lang=en",
-        doi: "",
-        doiOId: code,
-        ordenOriginal: 0
-      }],
-      totalEstimado: 1,
-      nextCursor: null,
-      hasMore: false,
-      bloqueUnico: true
-    };
-  }
-
-  async function consultarEurostat(p, cursor) {
-    if (p.indicadorClave && INDICADORES_CLAVE[p.indicadorClave]) {
-      const ind = INDICADORES_CLAVE[p.indicadorClave];
-      return consultarEurostatSerie(ind.eurostat, ind.eurostatNombre, ind.eurostatUnidad);
-    }
-    const offset = cursor ? Number(cursor) : 0;
-    if (!memCache.eurostatCatalog) {
-      const resp = await fetchConTimeout(
-        "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/all?detail=allstubs&format=JSON",
-        TIMEOUT_MS
-      );
-      if (!resp.ok) {
-        const e = new Error("Eurostat cat HTTP " + resp.status);
-        e.codigoEstado = resp.status;
-        throw e;
-      }
-      const d = await resp.json();
-      memCache.eurostatCatalog = (d && d.link && Array.isArray(d.link.item)) ? d.link.item : [];
-    }
-    const qEn = traducirTerminoEurostat(p.termino);
-    const qEs = normalizarTexto(p.termino);
-    const allMatches = [];
-    for (const item of memCache.eurostatCatalog) {
-      const lbl = String(item.label || "");
-      const code = (item.extension && item.extension.id) || "";
-      const hay = normalizarTexto(lbl + " " + code);
-      if (hay.includes(qEn) || hay.includes(qEs)) {
-        allMatches.push({ lbl, code });
-      }
-    }
-    const slice = allMatches.slice(offset, offset + p.limite);
-    const items = slice.map((m, idx) => ({
-      id: "est-" + m.code,
-      dominio: "estadistica",
-      fuentes: ["eurostat"],
-      tipoRegistro: "Tabla estadística",
-      organismo: "Eurostat",
-      codigoTabla: m.code,
-      titulo: m.lbl || m.code,
-      periodo: "Catálogo Eurostat vigente",
-      anio: null,
-      ultimoDato: "",
-      accesoAbierto: true,
-      accesoAbiertoTexto: "Datos abiertos (Eurostat)",
-      autores: ["Eurostat"],
-      publicacion: "Eurostat SDMX",
-      resumen: "Conjunto de datos europeo oficial. Abre el visor interactivo para filtrar España, comunidades autónomas o UE-27.",
-      url: "https://ec.europa.eu/eurostat/databrowser/view/" + encodeURIComponent(m.code) + "/default/table?lang=en",
-      doi: "",
-      doiOId: m.code,
-      ordenOriginal: offset + idx
-    }));
-    const nextOff = offset + slice.length;
-    return {
-      items,
-      totalEstimado: allMatches.length,
-      nextCursor: nextOff < allMatches.length ? nextOff : null,
-      hasMore: nextOff < allMatches.length,
-      bloqueUnico: false
-    };
-  }
-
-  async function consultarBancoMundialSerie(code, nombre, unidad, desde, hasta) {
-    const rDesde = desde || "2015";
-    const rHasta = hasta || "2025";
-    const url = "https://api.worldbank.org/v2/country/ESP/indicator/" + code + "?format=json&date=" + rDesde + ":" + rHasta + "&per_page=20";
-    const resp = await fetchConTimeout(url, TIMEOUT_MS);
+    const start = cursor ? Number(cursor) : 1;
+    const rows = Math.min(p.limite, 25);
+    const qs = new URLSearchParams({
+      q: p.termino,
+      rows: String(rows),
+      start: String(start)
+    });
+    const resp = await fetchConTimeout(proxySalud.urlBase + "/api/europeana?" + qs.toString(), TIMEOUT_MS);
     if (!resp.ok) {
-      const e = new Error("WorldBank HTTP " + resp.status);
-      e.codigoEstado = resp.status;
-      throw e;
-    }
-    const d = await resp.json();
-    const rows = (Array.isArray(d) && Array.isArray(d[1]) ? d[1] : []).filter((r) => r.value !== null && r.value !== undefined);
-    let periodo = rDesde + "–" + rHasta;
-    let ultimoDato = "";
-    let ultAnioNum = null;
-    if (rows.length) {
-      rows.sort((a, b) => Number(a.date) - Number(b.date));
-      periodo = rows[0].date + "–" + rows[rows.length - 1].date;
-      const ult = rows[rows.length - 1];
-      ultAnioNum = Number(ult.date);
-      ultimoDato = "España (" + ult.date + "): " + formatearNumero(Number(ult.value)) + " " + unidad;
-    }
-    return {
-      items: [{
-        id: "wb-ind-" + code,
-        dominio: "estadistica",
-        fuentes: ["worldbank"],
-        tipoRegistro: "Serie estadística",
-        organismo: "Banco Mundial",
-        codigoTabla: code,
-        titulo: nombre,
-        periodo,
-        anio: ultAnioNum,
-        ultimoDato,
-        accesoAbierto: true,
-        accesoAbiertoTexto: "Datos abiertos (CC BY 4.0)",
-        autores: ["Banco Mundial"],
-        publicacion: "World Development Indicators",
-        resumen: "Serie histórica anual para España comparable internacionalmente.",
-        url: "https://datos.bancomundial.org/indicador/" + code + "?locations=ES",
-        doi: "",
-        doiOId: code,
-        ordenOriginal: 0.1
-      }],
-      totalEstimado: 1,
-      nextCursor: null,
-      hasMore: false,
-      bloqueUnico: true
-    };
-  }
-
-  async function consultarBancoMundial(p, cursor) {
-    if (p.indicadorClave && INDICADORES_CLAVE[p.indicadorClave]) {
-      const ind = INDICADORES_CLAVE[p.indicadorClave];
-      return consultarBancoMundialSerie(ind.wb, ind.wbNombre, ind.wbUnidad, p.anioDesde, p.anioHasta);
-    }
-    const offset = cursor ? Number(cursor) : 0;
-    if (!memCache.wbCatalog) {
-      const resp = await fetchConTimeout("https://api.worldbank.org/v2/es/indicator?format=json&per_page=400", TIMEOUT_MS);
-      if (!resp.ok) {
-        const e = new Error("WorldBank cat HTTP " + resp.status);
-        e.codigoEstado = resp.status;
-        throw e;
-      }
-      const d = await resp.json();
-      memCache.wbCatalog = Array.isArray(d) && Array.isArray(d[1]) ? d[1] : [];
-    }
-    const q = normalizarTexto(p.termino);
-    const matches = memCache.wbCatalog.filter((it) => normalizarTexto((it.name || "") + " " + (it.id || "")).includes(q));
-    const slice = matches.slice(offset, offset + p.limite);
-    const items = slice.map((it, idx) => ({
-      id: "wb-" + it.id,
-      dominio: "estadistica",
-      fuentes: ["worldbank"],
-      tipoRegistro: "Indicador internacional",
-      organismo: "Banco Mundial",
-      codigoTabla: it.id,
-      titulo: it.name || it.id,
-      periodo: "Serie histórica internacional",
-      anio: null,
-      ultimoDato: "",
-      accesoAbierto: true,
-      accesoAbiertoTexto: "Datos abiertos (CC BY 4.0)",
-      autores: ["Banco Mundial"],
-      publicacion: (it.source && it.source.value) || "World Bank Open Data",
-      resumen: recortarTexto(it.sourceNote || "", 260),
-      url: "https://datos.bancomundial.org/indicador/" + it.id + "?locations=ES",
-      doi: "",
-      doiOId: it.id,
-      ordenOriginal: offset + idx + 0.25
-    }));
-    const nextOff = offset + slice.length;
-    return {
-      items,
-      totalEstimado: matches.length,
-      nextCursor: nextOff < matches.length ? nextOff : null,
-      hasMore: nextOff < matches.length,
-      bloqueUnico: false
-    };
-  }
-
-  async function consultarIne(p, cursor) {
-    const offset = cursor ? Number(cursor) : 0;
-    if (!memCache.ineOps) {
-      const resp = await fetchConTimeout("https://servicios.ine.es/wstempus/js/ES/OPERACIONES_DISPONIBLES", TIMEOUT_MS);
-      if (!resp.ok) {
-        const e = new Error("INE HTTP " + resp.status);
-        e.codigoEstado = resp.status;
-        throw e;
-      }
-      memCache.ineOps = await resp.json();
-    }
-    const qBase = (p.indicadorClave && INDICADORES_CLAVE[p.indicadorClave]) ? INDICADORES_CLAVE[p.indicadorClave].ineTerm : p.termino;
-    const qNorm = normalizarTexto(qBase);
-    const q = normalizarTexto(ES_INE_MAP[qNorm] || qBase);
-    const cacheKeyOps = qNorm + "|" + q;
-
-    let allTablas = memCache.ineTablasPorQuery.get(cacheKeyOps);
-    if (!allTablas) {
-      const opsMatch = (Array.isArray(memCache.ineOps) ? memCache.ineOps : [])
-        .filter((op) => {
-          const hay = normalizarTexto((op.Nombre || "") + " " + (op.Descripcion || ""));
-          return hay.includes(q) || hay.includes(qNorm);
-        })
-        .slice(0, 4);
-      if (!opsMatch.length) {
-        return { items: [], totalEstimado: 0, nextCursor: null, hasMore: false, bloqueUnico: false };
-      }
-      const resultadosOps = await Promise.all(
-        opsMatch.map((op) =>
-          fetchConTimeout("https://servicios.ine.es/wstempus/js/ES/TABLAS_OPERACION/" + op.Id, TIMEOUT_MS)
-            .then((r) => (r.ok ? r.json() : []))
-            .then((tablas) => ({ op, tablas: Array.isArray(tablas) ? tablas : [] }))
-            .catch(() => ({ op, tablas: [] }))
-        )
-      );
-      allTablas = [];
-      resultadosOps.forEach(({ op, tablas }) => {
-        tablas.forEach((t) => allTablas.push({ op, t }));
-      });
-      memCache.ineTablasPorQuery.set(cacheKeyOps, allTablas);
-    }
-
-    const slice = allTablas.slice(offset, offset + p.limite);
-    const items = slice.map(({ op, t }, idx) => ({
-      id: "ine-" + t.Id,
-      dominio: "estadistica",
-      fuentes: ["ine"],
-      tipoRegistro: "Tabla estadística oficial",
-      organismo: "INE",
-      codigoTabla: "Tabla " + t.Id + (op.Cod_IOE ? " · IOE " + op.Cod_IOE : ""),
-      titulo: t.Nombre || op.Nombre,
-      periodo: t.Anyo_Inicio ? t.Anyo_Inicio + "–actual" : "Consultar periodicidad",
-      anio: t.Anyo_Inicio ? Number(t.Anyo_Inicio) : null,
-      ultimoDato: "",
-      accesoAbierto: true,
-      accesoAbiertoTexto: "Datos abiertos (INE)",
-      autores: ["Instituto Nacional de Estadística"],
-      publicacion: op.Nombre || "INEbase",
-      resumen: recortarTexto(op.Descripcion || "", 240),
-      url: "https://www.ine.es/jaxiT3/Tabla.htm?t=" + t.Id,
-      doi: "",
-      doiOId: "INE-" + t.Id,
-      ordenOriginal: offset + idx + 0.4
-    }));
-    const nextOff = offset + slice.length;
-    return {
-      items,
-      totalEstimado: allTablas.length,
-      nextCursor: nextOff < allTablas.length ? nextOff : null,
-      hasMore: nextOff < allTablas.length,
-      bloqueUnico: false
-    };
-  }
-
-  function extraerTextoLang(val) {
-    if (!val) return "";
-    if (typeof val === "string") return val;
-    if (Array.isArray(val)) {
-      const es = val.find((v) => v && v._lang === "es");
-      const pick = es || val[0];
-      return pick && pick._value ? String(pick._value) : String(pick || "");
-    }
-    return val._value ? String(val._value) : "";
-  }
-
-  async function consultarDatosGob(p, cursor) {
-    const page = cursor ? Number(cursor) : 0;
-    const url = "https://datos.gob.es/apidata/catalog/dataset/title/" + encodeURIComponent(p.termino) + ".json?_pageSize=" + p.limite + "&_page=" + page;
-    const resp = await fetchConTimeout(url, TIMEOUT_MS);
-    if (!resp.ok) {
-      const e = new Error("datos.gob.es HTTP " + resp.status);
+      const e = new Error("Europeana HTTP " + resp.status);
       e.codigoEstado = resp.status;
       throw e;
     }
     const data = await resp.json();
-    const resObj = data && data.result ? data.result : {};
-    const rawItems = Array.isArray(resObj.items) ? resObj.items : [];
-    const baseOrd = page * p.limite;
+    const rawItems = Array.isArray(data.items) ? data.items : [];
+    const total = typeof data.totalResults === "number" ? data.totalResults : null;
     const items = rawItems.map((it, idx) => {
-      const titulo = extraerTextoLang(it.title) || "Conjunto de datos sin título";
-      const desc = recortarTexto(limpiarHtml(extraerTextoLang(it.description)), 240);
-      const fechaMod = it.modified ? String(it.modified).slice(0, 10) : (it.issued ? String(it.issued).slice(0, 10) : "");
-      const pubRaw = typeof it.publisher === "string" ? it.publisher.split("/").pop() : "Administración pública";
-      const urlFinal = it._about || "https://datos.gob.es/";
-      const cod = String(it.identifier || urlFinal.split("/").pop() || "").slice(0, 48);
+      const lic = it.rights || "Consultar licencia";
+      const esLibre = /creativecommons\.org|publicdomain/i.test(lic);
+      const anioM = String(it.year || "").match(/\d{4}/);
       return {
-        id: "dg-" + page + "-" + idx + "-" + urlFinal,
-        dominio: "estadistica",
-        fuentes: ["datosgob"],
-        tipoRegistro: "Conjunto de datos abiertos",
-        organismo: "datos.gob.es",
-        codigoTabla: cod,
-        titulo,
-        periodo: fechaMod ? "Act. " + fechaMod : "Consultar vigencia",
-        anio: fechaMod ? Number(fechaMod.slice(0, 4)) : null,
-        ultimoDato: "",
-        accesoAbierto: true,
-        accesoAbiertoTexto: "Datos abiertos públicos",
-        autores: [pubRaw || "datos.gob.es"],
-        publicacion: "Catálogo Nacional de Datos Abiertos",
-        resumen: desc,
-        url: urlFinal,
+        id: "eur-" + (it.id || start + idx),
+        dominio: "arte",
+        fuentes: ["europeana"],
+        viaPuente: true,
+        tipoRegistro: it.type || "Patrimonio europeo",
+        titulo: limpiarHtml(it.title || "Sin título"),
+        autores: it.creator ? [limpiarHtml(it.creator)] : [it.dataProvider || "Europeana"],
+        datacion: anioM ? anioM[0] : "",
+        anio: anioM ? Number(anioM[0]) : null,
+        museo: it.dataProvider || "Europeana",
+        publicacion: it.type || "Europeana",
+        licencia: esLibre ? "Abierto / Creative Commons" : "Consultar derechos",
+        accesoAbierto: esLibre,
+        accesoAbiertoTexto: esLibre ? "Abierto / CC" : "Consultar en origen",
+        miniatura: it.preview || "",
+        url: it.url || "https://www.europeana.eu/es",
         doi: "",
-        doiOId: cod,
-        ordenOriginal: baseOrd + idx + 0.65
+        doiOId: String(it.id || ""),
+        resumen: recortarTexto(limpiarHtml(it.description || ""), 220),
+        ordenOriginal: start + idx + 0.72
       };
     });
-    const hasMore = Boolean(resObj.next) && rawItems.length > 0;
-    return { items, totalEstimado: null, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
+    const nextStart = start + rawItems.length;
+    const hasMore = rawItems.length > 0 && (total === null ? rawItems.length === rows : nextStart <= total);
+    return { items, totalEstimado: total, nextCursor: hasMore ? nextStart : null, hasMore, bloqueUnico: false };
   }
 
-  // ==================== CONECTORES PESTAÑA 4: ENTIDADES Y ARCHIVOS ====================
-
-  async function consultarWikidata(p, cursor) {
-    const offset = cursor ? Number(cursor) : 0;
-    const lang = p.idioma === "es" ? "es" : "en";
-    const qs = new URLSearchParams({
-      action: "wbsearchentities",
-      search: p.termino,
-      language: lang,
-      uselang: "es",
-      format: "json",
-      limit: String(p.limite),
-      origin: "*"
-    });
-    if (offset > 0) qs.set("continue", String(offset));
-    const resp = await fetchConTimeout("https://www.wikidata.org/w/api.php?" + qs.toString(), TIMEOUT_MS);
-    if (!resp.ok) {
-      const e = new Error("Wikidata HTTP " + resp.status);
-      e.codigoEstado = resp.status;
-      throw e;
-    }
-    const data = await resp.json();
-    const lista = Array.isArray(data.search) ? data.search : [];
-    const items = lista.map((ent, idx) => ({
-      id: "wd-" + ent.id,
-      dominio: "entidades",
-      fuentes: ["wikidata"],
-      tipoRegistro: "Base de datos estructurada",
-      titulo: (ent.label || ent.id || "Sin etiqueta").trim(),
-      autores: ["Wikidata"],
-      anio: null,
-      publicacion: "Wikidata (base de datos estructurada)",
-      accesoAbierto: true,
-      accesoAbiertoTexto: "Acceso abierto (CC0)",
-      doi: "",
-      doiOId: ent.id || "",
-      resumen: recortarTexto(ent.description || "Entidad estructurada sin descripción breve en español.", 300),
-      url: ent.concepturi || ("https://www.wikidata.org/wiki/" + encodeURIComponent(ent.id || "")),
-      ordenOriginal: offset + idx
-    }));
-    const nextCont = typeof data["search-continue"] === "number" ? data["search-continue"] : null;
-    return { items, totalEstimado: null, nextCursor: nextCont, hasMore: nextCont !== null && lista.length > 0, bloqueUnico: false };
-  }
-
-  async function consultarWikipedia(p, cursor) {
-    const offset = cursor ? Number(cursor) : 0;
-    const qs = new URLSearchParams({
-      action: "query",
-      list: "search",
-      srsearch: p.termino,
-      srlimit: String(p.limite),
-      utf8: "1",
-      format: "json",
-      origin: "*"
-    });
-    if (offset > 0) qs.set("sroffset", String(offset));
-    const resp = await fetchConTimeout("https://es.wikipedia.org/w/api.php?" + qs.toString(), TIMEOUT_MS);
-    if (!resp.ok) {
-      const e = new Error("Wikipedia HTTP " + resp.status);
-      e.codigoEstado = resp.status;
-      throw e;
-    }
-    const data = await resp.json();
-    const queryObj = data && data.query ? data.query : {};
-    const lista = Array.isArray(queryObj.search) ? queryObj.search : [];
-    const total = queryObj.searchinfo && typeof queryObj.searchinfo.totalhits === "number" ? queryObj.searchinfo.totalhits : null;
-    const items = lista.map((art, idx) => {
-      const titulo = (art.title || "Sin título").trim();
-      const anioMod = art.timestamp ? Number(String(art.timestamp).slice(0, 4)) : null;
-      return {
-        id: "wp-" + art.pageid,
-        dominio: "entidades",
-        fuentes: ["wikipedia"],
-        tipoRegistro: "Obra de consulta general",
-        titulo,
-        autores: ["Wikipedia en español"],
-        anio: anioMod,
-        publicacion: "Wikipedia, la enciclopedia libre",
-        accesoAbierto: true,
-        accesoAbiertoTexto: "Acceso abierto (CC BY-SA)",
-        doi: "",
-        doiOId: "pageid:" + art.pageid,
-        resumen: recortarTexto(limpiarHtml(art.snippet || ""), 300),
-        url: "https://es.wikipedia.org/wiki/" + encodeURIComponent(titulo.replace(/ /g, "_")),
-        ordenOriginal: offset + idx + 0.3
-      };
-    });
-    const nextOff = data.continue && typeof data.continue.sroffset === "number" ? data.continue.sroffset : null;
-    return { items, totalEstimado: total, nextCursor: nextOff, hasMore: nextOff !== null && lista.length > 0, bloqueUnico: false };
-  }
-
-  // ==================== CONECTORES PESTAÑA 5: REA Y TRANSVERSALIDAD ====================
+  // ==================== CONECTORES PESTAÑA 6: REA Y TRANSVERSALIDAD ====================
 
   const TRANSVERSAL_KW = {
     "Sostenibilidad, clima y ODS": "sostenibilidad clima ODS",
@@ -2033,14 +3369,6 @@
     return { items, totalEstimado: total, nextCursor: nextOff, hasMore: nextOff !== null && lista.length > 0, bloqueUnico: false };
   }
 
-  async function consultarWikibooksRea(p, cursor) {
-    return consultarMediaWikiRea(p, cursor, "es.wikibooks.org", "wikibooks_rea", "wbk", "Wikilibros en español");
-  }
-
-  async function consultarWikiversityRea(p, cursor) {
-    return consultarMediaWikiRea(p, cursor, "es.wikiversity.org", "wikiversity_rea", "wvr", "Wikiversidad en español");
-  }
-
   async function consultarCommonsRea(p, cursor) {
     const ped = obtenerMetaPedagogica(p);
     const termGraf = (p.termino && p.termino.trim())
@@ -2067,23 +3395,34 @@
     openalex: consultarOpenAlex,
     crossref: consultarCrossref,
     doaj: consultarDoaj,
+    openaire: consultarOpenAIRE,
+    hal: consultarHal,
     zenodo: consultarZenodo,
     openlibrary: consultarOpenLibrary,
+    core: consultarCoreProxy,
+    datosgob_arch: consultarDatosGobArch,
+    wikidata: (p, c) => consultarWikidata(p, c, "wikidata", "archivos"),
+    wikipedia: consultarWikipedia,
+    eurostat: consultarEurostat,
+    worldbank: consultarBancoMundial,
+    unsd: consultarUnsdSdg,
+    owid_est: (p, c) => consultarOwid(p, c, "owid_est", "estadistica", ES_EN_ESTADISTICA),
+    ine: consultarIne,
+    aemet: consultarAemetProxy,
+    owid_geo: (p, c) => consultarOwid(p, c, "owid_geo", "geopolitica", ES_EN_GEOPOLITICA),
+    wikidata_geo: (p, c) => consultarWikidata(p, c, "wikidata_geo", "geopolitica"),
     met: consultarMet,
     aic: consultarAic,
     cleveland: consultarCleveland,
     vam: consultarVam,
+    wikidata_arte: consultarWikidataArte,
+    archive_arte: consultarInternetArchiveArte,
     commons: consultarCommons,
-    eurostat: consultarEurostat,
-    worldbank: consultarBancoMundial,
-    ine: consultarIne,
-    datosgob: consultarDatosGob,
-    wikidata: consultarWikidata,
-    wikipedia: consultarWikipedia,
+    europeana: consultarEuropeanaProxy,
     openalex_rea: consultarOpenAlexRea,
     zenodo_rea: consultarZenodoRea,
-    wikibooks_rea: consultarWikibooksRea,
-    wikiversity_rea: consultarWikiversityRea,
+    wikibooks_rea: (p, c) => consultarMediaWikiRea(p, c, "es.wikibooks.org", "wikibooks_rea", "wbk", "Wikilibros en español"),
+    wikiversity_rea: (p, c) => consultarMediaWikiRea(p, c, "es.wikiversity.org", "wikiversity_rea", "wvr", "Wikiversidad en español"),
     commons_rea: consultarCommonsRea
   };
 
@@ -2173,6 +3512,9 @@
   }
 
   function construirConsultaPreparada() {
+    if (estado.tabActiva === "rea") {
+      return elReaConsultaConstruida.value.trim() || construirConsultaRea(estado.porPestana.rea).booleana;
+    }
     const term = elTermino.value.trim();
     const desde = elAnioDesde.value.trim();
     const hasta = elAnioHasta.value.trim();
@@ -2183,98 +3525,125 @@
     return term;
   }
 
-  function renderizarRejillaPortales(contenedor, lista, terminoSimple) {
-    contenedor.innerHTML = "";
-    const preparada = elReaConsultaConstruida.value.trim() || terminoSimple;
-    lista.forEach((portal) => {
-      const card = crearEl("article", "tarjeta-oficial");
-      const top = crearEl("div", "tarjeta-oficial-top");
-      top.appendChild(
-        crearEl(
-          "span",
-          "oficial-modo " + (portal.directo ? "oficial-modo-directo" : "oficial-modo-manual"),
-          portal.directo ? "Enlace directo con consulta" : "Pegar consulta en buscador oficial"
-        )
-      );
-      top.appendChild(crearEl("h4", "oficial-nombre", portal.nombre));
-      top.appendChild(crearEl("p", "oficial-nota", portal.descripcion));
-      card.appendChild(top);
+  function renderizarIndicadores() {
+    const tab = estado.tabActiva;
+    const s = st();
+    elIndicadoresLista.innerHTML = "";
+    if (tab === "estadistica") {
+      elTituloBandaIndicadores.textContent = "Indicadores clave de Geografía e Historia contemporánea (España / UE)";
+      Object.entries(INDICADORES_ESTADISTICA).forEach(([clave, info]) => {
+        if (info.requiereProxy && !(proxySalud.urlBase && proxySalud[info.requiereProxy])) return;
+        const btn = crearEl("button", "btn-indicador" + (s.indicadorActivo === clave ? " activo" : ""), info.etiqueta);
+        btn.type = "button";
+        btn.dataset.indicador = clave;
+        btn.addEventListener("click", () => ejecutarBusqueda(null, clave));
+        elIndicadoresLista.appendChild(btn);
+      });
+      elBandaIndicadores.hidden = false;
+    } else if (tab === "geopolitica") {
+      elTituloBandaIndicadores.textContent = "Accesos rápidos en Our World in Data (series geopolíticas verificadas)";
+      Object.entries(INDICADORES_GEOPOLITICA).forEach(([clave, info]) => {
+        const btn = crearEl("button", "btn-indicador" + (s.indicadorActivo === clave ? " activo" : ""), info.etiqueta);
+        btn.type = "button";
+        btn.dataset.indicador = clave;
+        btn.addEventListener("click", () => ejecutarBusqueda(null, clave));
+        elIndicadoresLista.appendChild(btn);
+      });
+      elBandaIndicadores.hidden = false;
+    } else {
+      elBandaIndicadores.hidden = true;
+    }
+  }
 
-      const acciones = crearEl("div", "oficial-acciones");
-      const a = crearEl("a", "btn-primario", portal.directo && terminoSimple ? "Buscar en portal" : "Abrir portal oficial");
-      a.href = portal.directo && terminoSimple ? portal.urlBusqueda(terminoSimple) : portal.urlBase;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      acciones.appendChild(a);
+  function renderizarPanelAsistido() {
+    const tab = estado.tabActiva;
+    const cfg = TABS_CONFIG[tab];
+    const bloques = ASISTIDOS_POR_TAB[tab] || [];
+    elPanelAsistido.hidden = bloques.length === 0;
+    if (!bloques.length) return;
 
-      const bCopy = crearEl("button", "btn-secundario", "Copiar consulta");
-      bCopy.type = "button";
-      bCopy.disabled = !preparada;
-      bCopy.addEventListener("click", () => copiarAlPortapapeles(preparada, "Consulta copiada para " + portal.nombre + "."));
-      acciones.appendChild(bCopy);
+    elTituloAsistido.textContent = cfg.tituloAsistido;
+    elDescripcionAsistido.textContent = cfg.descripcionAsistido;
 
-      card.appendChild(acciones);
-      contenedor.appendChild(card);
+    const termSimple = tab === "rea"
+      ? construirConsultaRea(estado.porPestana.rea).simple
+      : elTermino.value.trim();
+    const preparada = construirConsultaPreparada();
+
+    elConsultaPreparada.textContent = preparada || "Introduce un tema arriba para preparar la consulta";
+    elBtnCopiarConsulta.disabled = !preparada;
+    elContenedorBloquesAsistidos.innerHTML = "";
+
+    bloques.forEach((bloque) => {
+      const visibles = bloque.items.filter((p) => {
+        if (p.ocultarSiProxyActivo && proxySalud.urlBase && proxySalud[p.ocultarSiProxyActivo]) return false;
+        return true;
+      });
+      if (!visibles.length) return;
+
+      const wrap = crearEl("div", "bloque-asistido");
+      if (bloque.titulo) {
+        wrap.appendChild(crearEl("h3", "titulo-bloque-asistido", bloque.titulo));
+      }
+      const grid = crearEl("div", "rejilla-oficiales");
+      visibles.forEach((portal) => {
+        const card = crearEl("article", "tarjeta-oficial");
+        const top = crearEl("div", "tarjeta-oficial-top");
+        const badges = crearEl("div", "oficial-badges");
+        badges.appendChild(
+          crearEl(
+            "span",
+            "oficial-modo " + (portal.directo ? "oficial-modo-directo" : "oficial-modo-manual"),
+            portal.directo ? "Enlace directo con consulta" : "Pegar consulta en buscador oficial"
+          )
+        );
+        if (portal.acceso) {
+          badges.appendChild(crearEl("span", "oficial-acceso", portal.acceso));
+        }
+        top.appendChild(badges);
+        top.appendChild(crearEl("h4", "oficial-nombre", portal.nombre));
+        top.appendChild(crearEl("p", "oficial-nota", portal.descripcion));
+        card.appendChild(top);
+
+        const acciones = crearEl("div", "oficial-acciones");
+        const a = crearEl("a", "btn-primario", portal.directo && termSimple ? "Buscar en portal" : "Abrir portal oficial");
+        a.href = portal.directo && termSimple ? portal.urlBusqueda(termSimple) : portal.urlBase;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        acciones.appendChild(a);
+
+        const bCopy = crearEl("button", "btn-secundario", "Copiar consulta");
+        bCopy.type = "button";
+        bCopy.disabled = !preparada;
+        bCopy.addEventListener("click", () => copiarAlPortapapeles(preparada, "Consulta copiada para " + portal.nombre + "."));
+        acciones.appendChild(bCopy);
+
+        card.appendChild(acciones);
+        grid.appendChild(card);
+      });
+      wrap.appendChild(grid);
+      elContenedorBloquesAsistidos.appendChild(wrap);
     });
   }
 
   function sincronizarConsultaRea(forzarRegeneracion) {
     const s = estado.porPestana.rea;
-    const { booleana, simple } = construirConsultaRea(s);
+    const { booleana } = construirConsultaRea(s);
     if (forzarRegeneracion || !s.consultaEditadaManual) {
       s.consultaEditadaManual = false;
       s.consultaManualTexto = booleana;
       elReaConsultaConstruida.value = booleana;
     }
-    elTextoConsultaRea.textContent = elReaConsultaConstruida.value.trim() || booleana;
-    renderizarRejillaPortales(elRejillaReaRepos, REA_PORTALES_REPOSITORIOS, simple);
-    renderizarRejillaPortales(elRejillaReaTrans, REA_PORTALES_TRANSVERSALES, simple);
-  }
-
-  function renderizarPortalesOficiales() {
-    const term = elTermino.value.trim();
-    const preparada = construirConsultaPreparada();
-    elConsultaPreparada.textContent = preparada || "Introduce un tema arriba para preparar la consulta";
-    elBtnCopiarConsulta.disabled = !preparada;
-    elRejillaOficiales.innerHTML = "";
-
-    PORTALES_OFICIALES.forEach((portal) => {
-      const card = crearEl("article", "tarjeta-oficial");
-      const top = crearEl("div", "tarjeta-oficial-top");
-      top.appendChild(
-        crearEl(
-          "span",
-          "oficial-modo " + (portal.directo ? "oficial-modo-directo" : "oficial-modo-manual"),
-          portal.directo ? "Enlace directo con consulta" : "Pegar consulta en buscador oficial"
-        )
-      );
-      top.appendChild(crearEl("h3", "oficial-nombre", portal.nombre));
-      top.appendChild(crearEl("p", "oficial-nota", portal.descripcion));
-      card.appendChild(top);
-
-      const acciones = crearEl("div", "oficial-acciones");
-      const a = crearEl("a", "btn-primario", portal.directo && term ? "Buscar en portal" : "Abrir portal oficial");
-      a.href = portal.directo && term ? portal.urlBusqueda(term) : portal.urlBase;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      acciones.appendChild(a);
-
-      const bCopy = crearEl("button", "btn-secundario", "Copiar consulta");
-      bCopy.type = "button";
-      bCopy.disabled = !preparada;
-      bCopy.addEventListener("click", () => copiarAlPortapapeles(preparada, "Consulta copiada para " + portal.nombre + "."));
-      acciones.appendChild(bCopy);
-
-      card.appendChild(acciones);
-      elRejillaOficiales.appendChild(card);
-    });
+    if (estado.tabActiva === "rea") {
+      renderizarPanelAsistido();
+    }
   }
 
   function renderizarCasillasFuentes() {
-    const cfg = TABS_CONFIG[estado.tabActiva];
     const s = st();
+    const disponibles = fuentesDisponiblesTab(estado.tabActiva);
     elFuentesCasillas.innerHTML = "";
-    cfg.fuentes.forEach((f) => {
+    disponibles.forEach((f) => {
       const lbl = crearEl("label", "casilla-fuente");
       lbl.setAttribute("for", "src-" + f.id);
       const chk = document.createElement("input");
@@ -2294,21 +3663,21 @@
   }
 
   function renderizarFiltroFuentes() {
-    const cfg = TABS_CONFIG[estado.tabActiva];
     const s = st();
+    const disponibles = fuentesDisponiblesTab(estado.tabActiva);
     elFiltroFuente.innerHTML = "";
     const optAll = document.createElement("option");
     optAll.value = "todas";
     optAll.textContent = "Todas las fuentes";
     elFiltroFuente.appendChild(optAll);
-    cfg.fuentes.forEach((f) => {
+    disponibles.forEach((f) => {
       const opt = document.createElement("option");
       opt.value = f.id;
       opt.textContent = f.nombre;
       if (s.filtroFuente === f.id) opt.selected = true;
       elFiltroFuente.appendChild(opt);
     });
-    if (!cfg.fuentes.some((f) => f.id === s.filtroFuente)) s.filtroFuente = "todas";
+    if (!disponibles.some((f) => f.id === s.filtroFuente)) s.filtroFuente = "todas";
     elFiltroFuente.value = s.filtroFuente;
   }
 
@@ -2328,7 +3697,7 @@
       li.appendChild(crearEl("span", "estado-nombre", FUENTES_INFO[k] ? FUENTES_INFO[k].nombre : k));
       let clase = "estado-sin";
       if (info.estado === "correcta") clase = "estado-ok";
-      else if (info.estado === "tiempo agotado") clase = "estado-aviso";
+      else if (info.estado === "tiempo agotado" || info.estado === "pendiente de clave en puente") clase = "estado-aviso";
       else if (info.estado === "bloqueada por CORS o límite de uso") clase = "estado-error";
       else if (info.estado === "consultando…" || info.estado === "cargando más…") clase = "estado-cargando";
       let texto = info.estado;
@@ -2345,7 +3714,7 @@
     });
   }
 
-  // ==================== EXPORTACIÓN (SELECCIONADOS O TODOS LOS CARGADOS) ====================
+  // ==================== EXPORTACIÓN CSV (BOM UTF-8) Y MARKDOWN ====================
 
   function obtenerItemsParaExportar() {
     const s = st();
@@ -2362,7 +3731,7 @@
       items.forEach((it) => {
         filas.push([
           it.id,
-          it.fuentes.map((f) => FUENTES_INFO[f].nombre).join(" | "),
+          it.fuentes.map((f) => FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f).join(" | "),
           it.titulo,
           (it.autores || []).join("; "),
           it.datacion || "",
@@ -2373,8 +3742,8 @@
           it.url
         ].map(escaparCsv).join(","));
       });
-    } else if (tab === "estadistica") {
-      filas.push(["id", "organismo", "codigo_tabla", "titulo", "periodo", "ultimo_dato", "acceso_abierto", "cita_apa_borrador", "url"].join(","));
+    } else if (tab === "estadistica" || tab === "geopolitica") {
+      filas.push(["id", "organismo", "codigo_tabla", "titulo", "periodo", "ultimo_dato", "acceso_abierto", "csv_directo", "cita_apa_borrador", "url"].join(","));
       items.forEach((it) => {
         filas.push([
           it.id,
@@ -2384,6 +3753,7 @@
           it.periodo || "",
           it.ultimoDato || "",
           it.accesoAbiertoTexto || "",
+          it.csvUrl || "",
           it.citaApa,
           it.url
         ].map(escaparCsv).join(","));
@@ -2393,7 +3763,7 @@
       items.forEach((it) => {
         filas.push([
           it.id,
-          it.fuentes.map((f) => FUENTES_INFO[f].nombre).join(" | "),
+          it.fuentes.map((f) => FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f).join(" | "),
           it.titulo,
           it.autoriaOInstitucion || (it.autores || []).join("; "),
           it.anio || "",
@@ -2411,7 +3781,7 @@
       items.forEach((it) => {
         filas.push([
           it.id,
-          it.fuentes.map((f) => FUENTES_INFO[f].nombre).join(" | "),
+          it.fuentes.map((f) => FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f).join(" | "),
           it.tipoRegistro,
           it.titulo,
           (it.autores || []).join("; "),
@@ -2432,9 +3802,9 @@
     const L = [];
     if (tab === "rea") {
       const sRea = estado.porPestana.rea;
-      L.push("# Dosier REA y transversalidad: " + (termino || sRea.disciplina));
+      L.push("# Dosier de REA y transversalidad: " + (termino || sRea.disciplina));
       L.push("");
-      L.push("1. Encuadre pedagógico");
+      L.push("## 1. Encuadre pedagógico");
       L.push("");
       L.push("1.1. Disciplina o ámbito: " + sRea.disciplina + ".");
       L.push("1.2. Etapa educativa: " + sRea.etapa + ".");
@@ -2443,12 +3813,12 @@
       L.push("1.5. Fecha de exportación: " + fecha + ".");
       L.push("1.6. Recursos incluidos: " + items.length + ".");
       L.push("");
-      L.push("2. Recursos abiertos seleccionados");
+      L.push("## 2. Recursos abiertos seleccionados");
       L.push("");
       items.forEach((it, idx) => {
-        L.push("2." + (idx + 1) + ". " + it.titulo);
+        L.push("### 2." + (idx + 1) + ". " + it.titulo);
         L.push("");
-        L.push("Fuente: " + it.fuentes.map((f) => FUENTES_INFO[f].nombre).join(" y ") + " (" + it.tipoRegistro.toLowerCase() + ").");
+        L.push("Fuente: " + it.fuentes.map((f) => FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f).join(" y ") + " (" + it.tipoRegistro.toLowerCase() + ").");
         if (it.autoriaOInstitucion) L.push("Autoría o institución: " + it.autoriaOInstitucion + ".");
         if (it.anio) L.push("Año: " + it.anio + ".");
         if (it.tipoMaterial) L.push("Tipo de material: " + it.tipoMaterial + ".");
@@ -2458,26 +3828,27 @@
         L.push("Borrador APA 7.ª edición (revisar manualmente): " + it.citaApa);
         L.push("");
       });
-      L.push("3. Referencias orientativas (borrador APA 7.ª edición)");
+      L.push("## 3. Referencias orientativas (borrador APA 7.ª edición)");
       L.push("");
       items.forEach((it, idx) => L.push(String(idx + 1) + ". " + it.citaApa));
       L.push("");
       return L.join("\n");
     }
+
     L.push("# Dosier de " + TABS_CONFIG[tab].nombre.toLowerCase() + ": " + (termino || "consulta"));
     L.push("");
-    L.push("1. Datos de la consulta");
+    L.push("## 1. Datos de la consulta");
     L.push("");
     L.push("1.1. Ámbito: " + TABS_CONFIG[tab].nombre + ".");
     L.push("1.2. Término consultado: " + (termino || "") + ".");
     L.push("1.3. Fecha de exportación: " + fecha + ".");
     L.push("1.4. Registros incluidos: " + items.length + ".");
     L.push("");
-    L.push("2. Fichas incluidas");
+    L.push("## 2. Fichas incluidas");
     L.push("");
 
     items.forEach((it, idx) => {
-      L.push("2." + (idx + 1) + ". " + it.titulo);
+      L.push("### 2." + (idx + 1) + ". " + it.titulo);
       L.push("");
       if (tab === "arte") {
         L.push("Museo o colección: " + (it.museo || "sin especificar") + ".");
@@ -2485,13 +3856,14 @@
         if (it.datacion) L.push("Datación: " + it.datacion + ".");
         if (it.licencia) L.push("Licencia: " + it.licencia + ".");
         if (it.miniatura) L.push("Miniatura: " + it.miniatura);
-      } else if (tab === "estadistica") {
+      } else if (tab === "estadistica" || tab === "geopolitica") {
         L.push("Organismo: " + (it.organismo || "sin especificar") + ".");
         if (it.codigoTabla) L.push("Código de tabla o indicador: " + it.codigoTabla + ".");
         if (it.periodo) L.push("Periodo: " + it.periodo + ".");
-        if (it.ultimoDato) L.push("Serie reciente: " + it.ultimoDato + ".");
+        if (it.ultimoDato) L.push("Dato destacado: " + it.ultimoDato + ".");
+        if (it.csvUrl) L.push("Descarga CSV directa: " + it.csvUrl);
       } else {
-        L.push("Fuente: " + it.fuentes.map((f) => FUENTES_INFO[f].nombre).join(" y ") + " (" + it.tipoRegistro.toLowerCase() + ").");
+        L.push("Fuente: " + it.fuentes.map((f) => FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f).join(" y ") + " (" + it.tipoRegistro.toLowerCase() + ").");
         if ((it.autores || []).length) L.push("Autorías: " + it.autores.join("; ") + ".");
         if (it.anio) L.push("Año: " + it.anio + ".");
         if (it.publicacion) L.push("Publicación: " + it.publicacion + ".");
@@ -2503,7 +3875,7 @@
       L.push("");
     });
 
-    L.push("3. Listado de referencias (borrador APA 7.ª edición)");
+    L.push("## 3. Listado de referencias (borrador APA 7.ª edición)");
     L.push("");
     items.forEach((it, idx) => L.push(String(idx + 1) + ". " + it.citaApa));
     L.push("");
@@ -2539,7 +3911,6 @@
         ? (nExp === 1 ? "1 registro seleccionado para exportar" : nExp + " registros seleccionados para exportar")
         : (nExp === 1 ? "1 registro cargado para exportar" : nExp + " registros cargados para exportar");
 
-    // Estimación ligera en UTF-8
     const bytesCsv = Math.round(generarCsvTexto(itemsExp, estado.tabActiva).length * 1.04);
     const bytesMd = Math.round(generarMarkdownTexto(itemsExp, estado.tabActiva, s.termino).length * 1.04);
     elPesoExportacion.textContent =
@@ -2547,8 +3918,8 @@
 
     if (estado.tabActiva === "arte") {
       elNotaExportacion.textContent = "El CSV incluye obra, museo y licencia; importa el .csv en Google Sheets o sube el .md a Gemini Notebook y Google Docs.";
-    } else if (estado.tabActiva === "estadistica") {
-      elNotaExportacion.textContent = "El CSV incluye organismo, código de tabla y periodo; importa el .csv en Google Sheets o sube el .md a Gemini Notebook y Google Docs.";
+    } else if (estado.tabActiva === "estadistica" || estado.tabActiva === "geopolitica") {
+      elNotaExportacion.textContent = "El CSV incluye organismo, código de tabla y enlace directo; importa el .csv en Google Sheets o sube el .md a Gemini Notebook y Google Docs.";
     } else if (estado.tabActiva === "rea") {
       elNotaExportacion.textContent = "El CSV incluye disciplina, etapa, eje transversal, tipo y licencia; sube el .md a Google Docs o Gemini Notebook para diseñar situaciones de aprendizaje.";
     } else {
@@ -2583,7 +3954,6 @@
     elListaResultados.innerHTML = "";
     const totalAcum = s.resultados.length;
 
-    // Pintado progresivo cuando se superan 40 tarjetas visibles
     const usarPaginacionPintado = filtrados.length > UMBRAL_PINTADO;
     const cantidadPintar = usarPaginacionPintado ? Math.min(s.limitePintado, filtrados.length) : filtrados.length;
     const aPintar = filtrados.slice(0, cantidadPintar);
@@ -2594,13 +3964,14 @@
     if (!filtrados.length) {
       elEstadoVacio.hidden = false;
       elTextoVacio.textContent = totalAcum === 0
-        ? "No se obtuvieron registros para esta consulta. Revisa el estado de cada fuente arriba."
+        ? "No se obtuvieron registros para esta consulta. Revisa el estado de cada fuente arriba o utiliza los portales asistidos."
         : "Ningún registro coincide con los filtros rápidos seleccionados.";
       elZonaPaginacion.hidden = true;
       return;
     }
 
     elEstadoVacio.hidden = true;
+    let primeraEstacionAemet = null;
     aPintar.forEach((it) => {
       const sel = s.seleccionados.has(it.id);
       const tieneMiniatura = (it.dominio === "arte" || it.dominio === "rea") && Boolean(it.miniatura);
@@ -2651,6 +4022,9 @@
       const tags = crearEl("div", "tarjeta-cabecera-tags");
       const fuentesTxt = it.fuentes.map((f) => (FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f)).join(" · ");
       tags.appendChild(crearEl("span", "etiqueta etiqueta-fuente", fuentesTxt));
+      if (it.viaPuente) {
+        tags.appendChild(crearEl("span", "etiqueta etiqueta-puente", "Vía Cloudflare"));
+      }
       if (it.tipoRegistro === "Base de datos estructurada" || it.tipoRegistro === "Obra de consulta general" || it.tipoRegistro === "Recurso colaborativo abierto") {
         tags.appendChild(crearEl("span", "etiqueta etiqueta-referencia", it.tipoRegistro));
       } else if (it.tipoRegistro) {
@@ -2680,7 +4054,7 @@
         if (it.autores && it.autores.length) meta.push(it.autores.join("; "));
         if (it.datacion) meta.push(it.datacion);
         if (it.museo) meta.push(it.museo);
-      } else if (it.dominio === "estadistica") {
+      } else if (it.dominio === "estadistica" || it.dominio === "geopolitica") {
         if (it.organismo) meta.push(it.organismo);
         if (it.codigoTabla) meta.push("Código: " + it.codigoTabla);
         if (it.periodo) meta.push(it.periodo);
@@ -2702,11 +4076,27 @@
       }
       if (meta.length) cuerpo.appendChild(crearEl("p", "tarjeta-metadatos", meta.join(" · ")));
 
-      if (it.dominio === "estadistica" && it.ultimoDato) {
+      if ((it.dominio === "estadistica" || it.dominio === "geopolitica") && it.ultimoDato) {
         cuerpo.appendChild(crearEl("p", "tarjeta-dato-destacado", it.ultimoDato));
       }
       if (it.resumen) {
         cuerpo.appendChild(crearEl("p", "tarjeta-resumen", it.resumen));
+      }
+
+      if (it.esEstacionAemet && it.idema) {
+        const aemetWrap = crearEl("div", "aemet-climograma-wrap");
+        const contTabla = crearEl("div", "aemet-tabla-contenedor");
+        const btnNorm = crearEl("button", "btn-secundario btn-aemet-normales", "Cargar valores normales (climograma)");
+        btnNorm.type = "button";
+        btnNorm.addEventListener("click", () => {
+          btnNorm.disabled = true;
+          cargarNormalesAemet(it.idema, contTabla).finally(() => {
+            btnNorm.disabled = false;
+          });
+        });
+        aemetWrap.append(btnNorm, contTabla);
+        cuerpo.appendChild(aemetWrap);
+        if (!primeraEstacionAemet) primeraEstacionAemet = { idema: it.idema, contTabla };
       }
 
       const apaBox = crearEl("div", "tarjeta-apa-box");
@@ -2717,13 +4107,22 @@
       cuerpo.appendChild(apaBox);
 
       const pie = crearEl("div", "tarjeta-pie");
+      const accExtra = crearEl("div", "tarjeta-extra-acciones");
       if (it.url) {
-        const link = crearEl("a", "tarjeta-enlace", it.dominio === "arte" ? "Ver ficha oficial" : (it.dominio === "estadistica" ? "Abrir tabla o serie" : "Abrir fuente"));
+        const link = crearEl("a", "tarjeta-enlace", it.dominio === "arte" ? "Ver ficha oficial" : ((it.dominio === "estadistica" || it.dominio === "geopolitica") ? "Abrir tabla o serie" : "Abrir fuente"));
         link.href = it.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        pie.appendChild(link);
+        accExtra.appendChild(link);
       }
+      if (it.csvUrl) {
+        const aCsv = crearEl("a", "tarjeta-enlace", "Descargar CSV");
+        aCsv.href = it.csvUrl;
+        aCsv.target = "_blank";
+        aCsv.rel = "noopener noreferrer";
+        accExtra.appendChild(aCsv);
+      }
+      pie.appendChild(accExtra);
       if (it.doiOId) {
         pie.appendChild(crearEl("span", "tarjeta-doi", it.doi ? "DOI: " + it.doi : it.doiOId));
       }
@@ -2733,7 +4132,10 @@
       elListaResultados.appendChild(li);
     });
 
-    // Actualizar zona de paginación (pintado por bloques y "Cargar más resultados")
+    if (primeraEstacionAemet && proxySalud.aemet) {
+      cargarNormalesAemet(primeraEstacionAemet.idema, primeraEstacionAemet.contTabla);
+    }
+
     const faltanPorPintar = filtrados.length - cantidadPintar;
     const fuentesConMas = Object.keys(s.paginacion).filter((fid) => s.paginacion[fid] && s.paginacion[fid].hasMore);
     const hayMasEnApi = fuentesConMas.length > 0;
@@ -2767,7 +4169,7 @@
     }
   }
 
-  function activarPestana(tabId) {
+  function activarPestana(tabId, mantenerCatalogo) {
     if (!TABS_CONFIG[tabId]) return;
     estado.tabActiva = tabId;
     const cfg = TABS_CONFIG[tabId];
@@ -2792,11 +4194,8 @@
     elGrupoAnioDesde.hidden = !cfg.mostrarAnios;
     elGrupoAnioHasta.hidden = !cfg.mostrarAnios;
     elGrupoIdioma.hidden = !cfg.mostrarIdioma;
-    elBandaIndicadores.hidden = !cfg.mostrarIndicadores;
     elControlesRea.hidden = !cfg.mostrarRea;
     elWrapSoloOA.hidden = !cfg.mostrarSoloOA;
-    elPanelOficiales.hidden = !cfg.mostrarOficiales;
-    elPanelReaAsistido.hidden = !cfg.mostrarRea;
 
     if (cfg.mostrarRea) {
       elReaDisciplina.value = s.disciplina;
@@ -2809,23 +4208,24 @@
       sincronizarConsultaRea(false);
     }
 
+    renderizarIndicadores();
     elNotaTab.textContent = cfg.nota;
     elNotaTab.hidden = false;
+    actualizarNotaPuente();
     elValidacion.hidden = true;
     elSoloOA.checked = s.soloOA;
     elOrden.value = s.orden;
 
-    elBtnsIndicador.forEach((b) => {
-      b.classList.toggle("activo", b.dataset.indicador === s.indicadorActivo);
-    });
-
     renderizarCasillasFuentes();
     actualizarAvisoTopeMuseo();
     renderizarFiltroFuentes();
+    if (!mantenerCatalogo) {
+      renderizarCatalogoCurado(s.haBuscado ? s.termino : "");
+    }
     renderizarEstados();
     renderizarResultados();
     actualizarBarraExportacion();
-    if (cfg.mostrarOficiales) renderizarPortalesOficiales();
+    renderizarPanelAsistido();
   }
 
   function escaparCsv(val) {
@@ -2957,13 +4357,23 @@
     elValidacion.hidden = true;
 
     const indicadorClave = indicadorClaveOpcional || null;
-    const termino = indicadorClave ? INDICADORES_CLAVE[indicadorClave].termino : elTermino.value.trim();
+    const infoInd = indicadorClave
+      ? (tab === "estadistica" ? INDICADORES_ESTADISTICA[indicadorClave] : (tab === "geopolitica" ? INDICADORES_GEOPOLITICA[indicadorClave] : null))
+      : null;
+
+    const termino = infoInd ? infoInd.termino : elTermino.value.trim();
     const anioDesde = elAnioDesde.value.trim();
     const anioHasta = elAnioHasta.value.trim();
     const idioma = elIdioma.value;
     const limVal = Number(elLimite.value);
     const limite = LIMITES_VALIDOS.includes(limVal) ? limVal : 25;
-    const activas = cfg.fuentes.map((f) => f.id).filter((id) => s.activas.has(id));
+
+    const disponibles = fuentesDisponiblesTab(tab);
+    let activas = disponibles.map((f) => f.id).filter((id) => s.activas.has(id));
+    if (infoInd && infoInd.soloAemet && proxySalud.aemet) {
+      activas = ["aemet"];
+      s.activas.add("aemet");
+    }
 
     if (!termino && !cfg.mostrarRea) {
       elValidacion.textContent = "Escribe un tema o palabra clave antes de iniciar la búsqueda.";
@@ -2983,7 +4393,7 @@
       return;
     }
 
-    s.termino = indicadorClave ? INDICADORES_CLAVE[indicadorClave].etiqueta : termino;
+    s.termino = infoInd ? infoInd.etiqueta : termino;
     s.anioDesde = anioDesde;
     s.anioHasta = anioHasta;
     s.idioma = idioma;
@@ -3000,8 +4410,8 @@
       s.estadosFuentes[f] = { estado: "consultando…", cantidad: 0, desdeCache: false };
     });
 
-    if (indicadorClave) elTermino.value = s.termino;
-    elBtnsIndicador.forEach((b) => b.classList.toggle("activo", b.dataset.indicador === indicadorClave));
+    if (infoInd) elTermino.value = s.termino;
+    renderizarIndicadores();
 
     const params = { termino, anioDesde, anioHasta, idioma, limite, indicadorClave };
     if (cfg.mostrarRea) {
@@ -3019,6 +4429,11 @@
     }
     s.ultimaConsultaParams = params;
 
+    // Mostrar coincidencias del catálogo curado en cuanto esté cargado
+    cargarCatalogoCurado().then(() => {
+      if (estado.tabActiva === tab) renderizarCatalogoCurado(termino);
+    });
+
     const miToken = ++estado.busquedaToken;
     estado.buscando = true;
     elBtnBuscar.disabled = true;
@@ -3030,7 +4445,7 @@
     actualizarAvisoTopeMuseo();
     renderizarEstados();
     actualizarBarraExportacion();
-    if (cfg.mostrarOficiales) renderizarPortalesOficiales();
+    renderizarPanelAsistido();
 
     await consultarFuentesTanda(tab, s, activas, params, false);
 
@@ -3085,20 +4500,14 @@
     btn.addEventListener("click", () => activarPestana(btn.dataset.tab));
   });
 
-  elBtnsIndicador.forEach((btn) => {
-    btn.addEventListener("click", () => ejecutarBusqueda(null, btn.dataset.indicador));
-  });
-
   elForm.addEventListener("submit", (e) => ejecutarBusqueda(e, null));
   elTermino.addEventListener("input", () => {
     st().termino = elTermino.value;
     st().indicadorActivo = null;
-    elBtnsIndicador.forEach((b) => b.classList.remove("activo"));
-    if (TABS_CONFIG[estado.tabActiva].mostrarOficiales) renderizarPortalesOficiales();
-    if (TABS_CONFIG[estado.tabActiva].mostrarRea) sincronizarConsultaRea(false);
+    renderizarIndicadores();
+    renderizarPanelAsistido();
   });
 
-  // Listeners específicos de la pestaña REA y transversalidad
   elReaDisciplina.addEventListener("change", () => {
     estado.porPestana.rea.disciplina = elReaDisciplina.value;
     sincronizarConsultaRea(false);
@@ -3136,22 +4545,20 @@
     const sRea = estado.porPestana.rea;
     sRea.consultaEditadaManual = true;
     sRea.consultaManualTexto = elReaConsultaConstruida.value;
-    elTextoConsultaRea.textContent = elReaConsultaConstruida.value.trim();
+    renderizarPanelAsistido();
   });
   elBtnRegenerarRea.addEventListener("click", () => {
     sincronizarConsultaRea(true);
     mostrarToast("Consulta regenerada a partir de los filtros.");
   });
-  elBtnCopiarConsultaRea.addEventListener("click", () => {
-    copiarAlPortapapeles(elReaConsultaConstruida.value.trim(), "Consulta preparada copiada al portapapeles.");
-  });
+
   elAnioDesde.addEventListener("input", () => {
     st().anioDesde = elAnioDesde.value;
-    if (TABS_CONFIG[estado.tabActiva].mostrarOficiales) renderizarPortalesOficiales();
+    renderizarPanelAsistido();
   });
   elAnioHasta.addEventListener("input", () => {
     st().anioHasta = elAnioHasta.value;
-    if (TABS_CONFIG[estado.tabActiva].mostrarOficiales) renderizarPortalesOficiales();
+    renderizarPanelAsistido();
   });
   elIdioma.addEventListener("change", () => {
     st().idioma = elIdioma.value;
@@ -3212,5 +4619,27 @@
     copiarAlPortapapeles(construirConsultaPreparada(), "Consulta preparada copiada al portapapeles.");
   });
 
-  activarPestana("bibliografia");
+  // ==================== INICIALIZACIÓN ====================
+
+  async function inicializar() {
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get("tab");
+    const qParam = params.get("q");
+    const tabInicial = tabParam && TABS_CONFIG[tabParam] ? tabParam : "bibliografia";
+
+    activarPestana(tabInicial);
+
+    // Cargar catálogo curado y comprobar puente en paralelo
+    await Promise.all([cargarCatalogoCurado(), comprobarSaludProxy()]);
+
+    if (qParam && qParam.trim()) {
+      const qLimpia = qParam.trim();
+      estado.porPestana[tabInicial].termino = qLimpia;
+      elTermino.value = qLimpia;
+      renderizarPanelAsistido();
+      await ejecutarBusqueda(null, null);
+    }
+  }
+
+  inicializar();
 })();

@@ -2,7 +2,7 @@
   "use strict";
 
   const CLAVE_VISTA = "recursos_cpr_vista_editorial_v1";
-  const VERSION_ASSETS = "20261223filtros";
+  const VERSION_ASSETS = "20261223u1";
   const RESPALDO_IMAGEN = "./assets/img/hero-cartografia.webp?v=" + VERSION_ASSETS;
 
   const ORDEN_DISCIPLINAS = [
@@ -71,6 +71,7 @@
 
   const elInputBuscar = document.getElementById("input-buscar");
   const elBtnLimpiarBusqueda = document.getElementById("btn-limpiar-busqueda");
+  const elEnlaceAmpliar = document.getElementById("enlace-ampliar-buscador");
   const elFiltrosDisciplinas = document.getElementById("filtros-disciplinas");
   const elFiltrosDesplegable = document.getElementById("filtros-desplegable");
   const elFiltrosDesplegableTexto = document.getElementById("filtros-desplegable-texto");
@@ -273,6 +274,12 @@
     }
   }
 
+  function actualizarEnlaceAmpliarBuscador() {
+    if (!elEnlaceAmpliar) return;
+    const q = estado.consulta.trim();
+    elEnlaceAmpliar.href = q ? "./buscador/?q=" + encodeURIComponent(q) : "./buscador/";
+  }
+
   function leerParametrosUrl() {
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
@@ -289,6 +296,7 @@
     if (cat) estado.filtroCategoria = cat;
     if (orden === "editorial" || orden === "az" || orden === "recientes") estado.orden = orden;
     if (vista === "lista" || vista === "cuadricula") estado.vista = vista;
+    actualizarEnlaceAmpliarBuscador();
   }
 
   function sincronizarUrl() {
@@ -507,6 +515,7 @@
 
     actualizarBotonesVista();
     sincronizarDesplegableFiltros(false);
+    actualizarEnlaceAmpliarBuscador();
     sincronizarUrl();
   }
 
@@ -1198,6 +1207,7 @@
   elInputBuscar.addEventListener("input", (e) => {
     estado.consulta = e.target.value;
     elBtnLimpiarBusqueda.hidden = estado.consulta.length === 0;
+    actualizarEnlaceAmpliarBuscador();
     renderizarFiltros();
     renderizarCatalogo();
   });
@@ -1206,6 +1216,7 @@
     estado.consulta = "";
     elInputBuscar.value = "";
     elBtnLimpiarBusqueda.hidden = true;
+    actualizarEnlaceAmpliarBuscador();
     renderizarFiltros();
     renderizarCatalogo();
     elInputBuscar.focus();
@@ -1243,6 +1254,7 @@
     estado.orden = "editorial";
     estado.consulta = "";
     elInputBuscar.value = "";
+    actualizarEnlaceAmpliarBuscador();
     renderizarTodo();
     sincronizarDesplegableFiltros(true);
   });
