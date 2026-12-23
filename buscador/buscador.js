@@ -9,8 +9,8 @@
   const PROXY_HEALTH_TIMEOUT_MS = 6000;
   const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutos por sesión
   const HEALTH_CACHE_TTL_MS = 5 * 60 * 1000;
-  const CACHE_PREFIX = "buscador_cpr_cache_v4:";
-  const HEALTH_CACHE_KEY = "buscador_cpr_proxy_health_v1";
+  const CACHE_PREFIX = "buscador_cpr_cache_v5:";
+  const HEALTH_CACHE_KEY = "buscador_cpr_proxy_health_v2";
   const MAX_TANDA_MUSEO_DOS_PASOS = 20;
   const CONCURRENCIA_DETALLE_MUSEO = 5;
   const UMBRAL_PINTADO = 40;
@@ -2630,8 +2630,14 @@
       filaP.appendChild(crearEl("td", "", "Precip. (mm)"));
       for (let m = 1; m <= 13; m += 1) {
         const obj = porMes.get(m) || {};
-        const tm = obj.tm_mes !== undefined && obj.tm_mes !== null && obj.tm_mes !== "" ? String(obj.tm_mes).replace(".", ",") : "—";
-        const pr = obj.p_mes !== undefined && obj.p_mes !== null && obj.p_mes !== "" ? String(obj.p_mes).replace(".", ",") : "—";
+        const tmRaw = obj.tm_mes_md !== undefined && obj.tm_mes_md !== null && obj.tm_mes_md !== ""
+          ? obj.tm_mes_md
+          : obj.tm_mes;
+        const prRaw = obj.p_mes_md !== undefined && obj.p_mes_md !== null && obj.p_mes_md !== ""
+          ? obj.p_mes_md
+          : obj.p_mes;
+        const tm = tmRaw !== undefined && tmRaw !== null && tmRaw !== "" ? String(tmRaw).replace(".", ",") : "—";
+        const pr = prRaw !== undefined && prRaw !== null && prRaw !== "" ? String(prRaw).replace(".", ",") : "—";
         filaT.appendChild(crearEl("td", "", tm));
         filaP.appendChild(crearEl("td", "", pr));
       }
