@@ -372,6 +372,17 @@ body.con-barra-exportacion {
   color: var(--texto-secundario);
 }
 
+.aviso-tope-museo {
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  background: var(--aviso-bg);
+  color: var(--aviso-fg);
+  border: 1px solid #E5D5B8;
+  border-radius: var(--radio);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
 .grupo-fuentes {
   margin: 0;
   padding: 0;
@@ -820,6 +831,33 @@ body.con-barra-exportacion {
   color: var(--texto-secundario);
 }
 
+/* Zona de paginación acumulativa y pintado por bloques */
+.zona-paginacion {
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  background: var(--bg-tarjeta);
+  border: 1px solid var(--borde-fino);
+  border-radius: var(--radio);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.info-paginacion {
+  margin: 0;
+  font-size: 0.84375rem;
+  color: var(--texto-secundario);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.zona-paginacion-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
 /* Archivos y portales oficiales (Pestaña 4) */
 .panel-oficiales {
   margin-top: 2.25rem;
@@ -981,6 +1019,13 @@ body.con-barra-exportacion {
   gap: 0.65rem 1rem;
 }
 
+.barra-exportacion-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
 .resumen-seleccion {
   margin: 0;
   font-size: 0.90625rem;
@@ -989,9 +1034,17 @@ body.con-barra-exportacion {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+.peso-exportacion {
+  margin: 0;
+  font-size: 0.78125rem;
+  color: var(--texto-secundario);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 .barra-exportacion-acciones {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -1191,6 +1244,18 @@ body.con-barra-exportacion .aviso-toast {
     width: 100%;
   }
 
+  .barra-exportacion-acciones #alcance-exportacion {
+    width: 100%;
+  }
+
+  .zona-paginacion-botones {
+    width: 100%;
+  }
+
+  .zona-paginacion-botones button {
+    flex: 1 1 160px;
+  }
+
   .barra-exportacion-acciones .btn-primario,
   .barra-exportacion-acciones .btn-secundario {
     flex: 1 1 auto;
@@ -1206,11 +1271,19 @@ body.con-barra-exportacion .aviso-toast {
   }
 
   body.con-barra-exportacion {
-    padding-bottom: 13.5rem;
+    padding-bottom: 0;
+  }
+
+  .barra-exportacion {
+    position: static;
+    margin: 1.5rem var(--pad-lateral) 0;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: var(--radio);
+    padding: 0.9rem 0;
   }
 
   body.con-barra-exportacion .aviso-toast {
-    bottom: 10.5rem;
+    bottom: 1rem;
   }
 }
 
@@ -1299,6 +1372,7 @@ body.con-barra-exportacion .aviso-toast {
   .barra-pestanas-wrap,
   .panel-formulario,
   .barra-resultados,
+  .zona-paginacion,
   .barra-exportacion,
   .tarjeta-check-wrap,
   .aviso-toast,

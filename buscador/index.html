@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./buscador.css?v=20261223tabs2">
+  <link rel="stylesheet" href="./buscador.css?v=20261223pag2">
 </head>
 <body>
   <a class="skip-link" href="#contenido-principal">Saltar al buscador</a>
@@ -130,13 +130,15 @@
           <div class="campo-grupo" id="grupo-limite">
             <label for="campo-limite" class="campo-etiqueta">Límite por fuente</label>
             <select id="campo-limite" class="campo-control" name="limite">
-              <option value="10" selected>10 resultados</option>
               <option value="15">15 resultados</option>
+              <option value="25" selected>25 resultados</option>
+              <option value="50">50 resultados</option>
             </select>
           </div>
         </div>
 
         <p id="nota-tab" class="nota-tab" hidden></p>
+        <p id="aviso-tope-museo" class="aviso-tope-museo" hidden></p>
 
         <fieldset class="grupo-fuentes">
           <legend id="leyenda-fuentes" class="campo-etiqueta">Fuentes activas en esta pestaña</legend>
@@ -188,6 +190,14 @@
         </div>
 
         <ol id="lista-resultados" class="lista-resultados"></ol>
+
+        <div id="zona-paginacion" class="zona-paginacion" hidden>
+          <p id="info-paginacion" class="info-paginacion"></p>
+          <div class="zona-paginacion-botones">
+            <button type="button" id="btn-mostrar-mas" class="btn-secundario" hidden>Mostrar 30 más</button>
+            <button type="button" id="btn-cargar-mas" class="btn-primario" hidden>Cargar más resultados</button>
+          </div>
+        </div>
       </section>
 
       <section id="panel-oficiales" class="panel-oficiales" aria-labelledby="titulo-oficiales" hidden>
@@ -215,11 +225,19 @@
     </div>
   </main>
 
-  <aside id="barra-exportacion" class="barra-exportacion" aria-label="Exportación de resultados seleccionados" hidden>
+  <aside id="barra-exportacion" class="barra-exportacion" aria-label="Exportación de resultados" hidden>
     <div class="barra-exportacion-inner">
       <div class="barra-exportacion-fila">
-        <p id="resumen-seleccion" class="resumen-seleccion" aria-live="polite">0 registros seleccionados</p>
+        <div class="barra-exportacion-info">
+          <p id="resumen-seleccion" class="resumen-seleccion" aria-live="polite">0 registros a exportar</p>
+          <p id="peso-exportacion" class="peso-exportacion"></p>
+        </div>
         <div class="barra-exportacion-acciones">
+          <label for="alcance-exportacion" class="sr-only">Alcance de la exportación</label>
+          <select id="alcance-exportacion" class="campo-control campo-compacto">
+            <option value="todos">Exportar todos los cargados</option>
+            <option value="seleccionados">Exportar seleccionados</option>
+          </select>
           <button type="button" id="btn-exportar-csv" class="btn-primario">Exportar CSV</button>
           <button type="button" id="btn-exportar-md" class="btn-primario">Exportar dosier Markdown</button>
           <button type="button" id="btn-copiar-apa" class="btn-secundario">Copiar citas APA</button>
@@ -272,6 +290,6 @@
 
   <div id="aviso-toast" class="aviso-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./buscador.js?v=20261223tabs2" defer></script>
+  <script src="./buscador.js?v=20261223pag2" defer></script>
 </body>
 </html>
