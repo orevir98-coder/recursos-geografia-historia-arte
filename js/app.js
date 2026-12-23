@@ -2,7 +2,7 @@
   "use strict";
 
   const CLAVE_VISTA = "recursos_cpr_vista_editorial_v1";
-  const VERSION_ASSETS = "20261223final";
+  const VERSION_ASSETS = "20261223filtros";
   const RESPALDO_IMAGEN = "./assets/img/hero-cartografia.webp?v=" + VERSION_ASSETS;
 
   const ORDEN_DISCIPLINAS = [
@@ -14,17 +14,6 @@
     "Creación y curación de contenido",
     "Utilidades digitales",
     "Inteligencia artificial"
-  ];
-
-  const ORDEN_NIVELES = [
-    "ESO",
-    "1.º de Bachillerato",
-    "2.º de Bachillerato (PAU)",
-    "Secundaria y Bachillerato",
-    "Universidad / UNED",
-    "Profesorado",
-    "Profesorado y alumnado",
-    "Todos los niveles"
   ];
 
   function leerVistaPreferida() {
@@ -53,8 +42,6 @@
     imagenSeleccionadaPortada: null,
     filtroDisciplina: "todas",
     filtroCategoria: "todas",
-    filtroNivel: "todos",
-    filtroTipo: "todos",
     orden: "editorial",
     vista: leerVistaPreferida(),
     consulta: ""
@@ -88,8 +75,6 @@
   const elFiltrosDesplegable = document.getElementById("filtros-desplegable");
   const elFiltrosDesplegableTexto = document.getElementById("filtros-desplegable-texto");
   const elSelectCategoria = document.getElementById("select-categoria");
-  const elSelectNivel = document.getElementById("select-nivel");
-  const elSelectTipo = document.getElementById("select-tipo");
   const elSelectOrden = document.getElementById("select-orden");
   const elBtnVistaCuadricula = document.getElementById("btn-vista-cuadricula");
   const elBtnVistaLista = document.getElementById("btn-vista-lista");
@@ -270,28 +255,9 @@
     return lista;
   }
 
-  function obtenerNiveles() {
-    const set = new Set();
-    (estado.datos.recursos || []).forEach((r) => {
-      if (r.nivel) set.add(r.nivel);
-    });
-    const lista = Array.from(set);
-    lista.sort((a, b) => {
-      const ia = ORDEN_NIVELES.indexOf(a);
-      const ib = ORDEN_NIVELES.indexOf(b);
-      if (ia === -1 && ib === -1) return a.localeCompare(b, "es");
-      if (ia === -1) return 1;
-      if (ib === -1) return -1;
-      return ia - ib;
-    });
-    return lista;
-  }
-
   function contarFiltrosSecundariosActivos() {
     let n = 0;
     if (estado.filtroCategoria !== "todas") n += 1;
-    if (estado.filtroNivel !== "todos") n += 1;
-    if (estado.filtroTipo !== "todos") n += 1;
     if (estado.orden !== "editorial") n += 1;
     return n;
   }
@@ -312,8 +278,6 @@
     const q = params.get("q");
     const disc = params.get("disciplina");
     const cat = params.get("categoria");
-    const nivel = params.get("nivel");
-    const tipo = params.get("tipo");
     const orden = params.get("orden");
     const vista = params.get("vista");
 
@@ -323,11 +287,6 @@
     }
     if (disc) estado.filtroDisciplina = disc;
     if (cat) estado.filtroCategoria = cat;
-    if (nivel) {
-      estado.filtroNivel =
-        nivel === "2.º de Bachillerato" ? "2.º de Bachillerato (PAU)" : nivel;
-    }
-    if (tipo) estado.filtroTipo = tipo;
     if (orden === "editorial" || orden === "az" || orden === "recientes") estado.orden = orden;
     if (vista === "lista" || vista === "cuadricula") estado.vista = vista;
   }
@@ -337,8 +296,6 @@
     if (estado.consulta.trim()) params.set("q", estado.consulta.trim());
     if (estado.filtroDisciplina !== "todas") params.set("disciplina", estado.filtroDisciplina);
     if (estado.filtroCategoria !== "todas") params.set("categoria", estado.filtroCategoria);
-    if (estado.filtroNivel !== "todos") params.set("nivel", estado.filtroNivel);
-    if (estado.filtroTipo !== "todos") params.set("tipo", estado.filtroTipo);
     if (estado.orden !== "editorial") params.set("orden", estado.orden);
     if (estado.vista !== "cuadricula") params.set("vista", estado.vista);
 
@@ -539,33 +496,11 @@
       elSelectCategoria.appendChild(opt);
     });
 
-    // Niveles educativos sincronizados con data/recursos.json
-    const niveles = obtenerNiveles();
-    if (estado.filtroNivel !== "todos" && !niveles.includes(estado.filtroNivel)) {
-      estado.filtroNivel = "todos";
-    }
-    elSelectNivel.innerHTML = "";
-    const optAllNiv = document.createElement("option");
-    optAllNiv.value = "todos";
-    optAllNiv.textContent = "Todos los niveles";
-    elSelectNivel.appendChild(optAllNiv);
-
-    niveles.forEach((niv) => {
-      const opt = document.createElement("option");
-      opt.value = niv;
-      opt.textContent = niv;
-      if (niv === estado.filtroNivel) opt.selected = true;
-      elSelectNivel.appendChild(opt);
-    });
-
-    elSelectTipo.value = estado.filtroTipo;
     elSelectOrden.value = estado.orden;
     elBtnLimpiarBusqueda.hidden = estado.consulta.length === 0;
     elBtnLimpiarFiltros.hidden = !(
       estado.filtroDisciplina !== "todas" ||
       estado.filtroCategoria !== "todas" ||
-      estado.filtroNivel !== "todos" ||
-      estado.filtroTipo !== "todos" ||
       estado.orden !== "editorial" ||
       estado.consulta.trim() !== ""
     );
@@ -578,13 +513,11 @@
   function recursoCoincide(r) {
     if (estado.filtroDisciplina !== "todas" && r.disciplina !== estado.filtroDisciplina) return false;
     if (estado.filtroCategoria !== "todas" && r.categoria !== estado.filtroCategoria) return false;
-    if (estado.filtroNivel !== "todos" && r.nivel !== estado.filtroNivel) return false;
-    if (estado.filtroTipo !== "todos" && r.tipo !== estado.filtroTipo) return false;
     if (estado.consulta.trim()) {
       const q = normalizarTexto(estado.consulta.trim());
       const etiquetasTxt = Array.isArray(r.etiquetas) ? r.etiquetas.join(" ") : "";
       const pajar = normalizarTexto(
-        [r.titulo, r.descripcion, etiquetasTxt, r.disciplina, r.categoria, r.nivel, r.tipo, r.url].join(" ")
+        [r.titulo, r.descripcion, etiquetasTxt, r.disciplina, r.categoria, r.url].join(" ")
       );
       if (!pajar.includes(q)) return false;
     }
@@ -1284,18 +1217,6 @@
     renderizarCatalogo();
   });
 
-  elSelectNivel.addEventListener("change", (e) => {
-    estado.filtroNivel = e.target.value;
-    renderizarFiltros();
-    renderizarCatalogo();
-  });
-
-  elSelectTipo.addEventListener("change", (e) => {
-    estado.filtroTipo = e.target.value;
-    renderizarFiltros();
-    renderizarCatalogo();
-  });
-
   elSelectOrden.addEventListener("change", (e) => {
     estado.orden = e.target.value;
     renderizarFiltros();
@@ -1319,8 +1240,6 @@
   elBtnLimpiarFiltros.addEventListener("click", () => {
     estado.filtroDisciplina = "todas";
     estado.filtroCategoria = "todas";
-    estado.filtroNivel = "todos";
-    estado.filtroTipo = "todos";
     estado.orden = "editorial";
     estado.consulta = "";
     elInputBuscar.value = "";
@@ -1371,8 +1290,6 @@
         estado.datos = parsed;
         estado.filtroDisciplina = "todas";
         estado.filtroCategoria = "todas";
-        estado.filtroNivel = "todos";
-        estado.filtroTipo = "todos";
         marcarCambioLocal();
         renderizarTodo();
         mostrarToast("Copia JSON importada. Pulsa «Publicar cambios en GitHub» para guardar.");
