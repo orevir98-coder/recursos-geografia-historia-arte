@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Buscador exhaustivo en fuentes abiertas · Recursos de Geografía, Historia e Historia del Arte</title>
-  <meta name="description" content="Buscador federado en seis pestañas temáticas: bibliografía científica, archivos y territorio, estadística, economía y clima, geopolítica y conflictos, arte, fotografía y cine, y REA y transversalidad.">
+  <title>Buscador · Recursos de Geografía, Historia e Historia del Arte</title>
+  <meta name="description" content="Buscador en fuentes abiertas para docencia de Geografía, Historia e Historia del Arte: Historia, Geografía, economía y clima, Arte, fotografía y cine, Geopolítica y conflictos, Bibliografía, REA y Temas transversales.">
   <meta name="theme-color" content="#1B365D">
   <link rel="canonical" href="https://orevir98-coder.github.io/recursos-geografia-historia-arte/buscador/">
   <link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231B365D'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23FAF9F6' stroke-width='1.8'/%3E%3Cpath d='M7 16h18M16 7a13 13 0 0 1 0 18M16 7a13 13 0 0 0 0 18' fill='none' stroke='%23FAF9F6' stroke-width='1.5'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
-  <meta property="og:title" content="Buscador exhaustivo en fuentes abiertas · Recursos de Geografía, Historia e Historia del Arte">
-  <meta property="og:description" content="Consulta en vivo por seis pestañas temáticas con citas APA 7.ª edición y exportación a CSV y Markdown.">
+  <meta property="og:title" content="Buscador · Recursos de Geografía, Historia e Historia del Arte">
+  <meta property="og:description" content="Búsqueda en fuentes abiertas de Historia, Geografía, Historia del Arte, bibliografía, REA y temas transversales, con citas APA 7.ª edición y exportación a CSV y Markdown.">
   <meta property="og:url" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/buscador/">
   <meta property="og:image" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/assets/img/hero-cartografia.webp">
   <meta property="og:image:width" content="1600">
   <meta property="og:image:height" content="1090">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Buscador exhaustivo en fuentes abiertas · Recursos de Geografía, Historia e Historia del Arte">
-  <meta name="twitter:description" content="Consulta federada en seis pestañas temáticas para Geografía, Historia e Historia del Arte.">
+  <meta name="twitter:title" content="Buscador · Recursos de Geografía, Historia e Historia del Arte">
+  <meta name="twitter:description" content="Buscador de fuentes abiertas para Geografía, Historia e Historia del Arte.">
   <meta name="twitter:image" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/assets/img/hero-cartografia.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./buscador.css?v=20261223u6">
+  <link rel="stylesheet" href="./buscador.css?v=20261223u7">
 </head>
 <body>
   <a class="skip-link" href="#contenido-principal">Saltar al buscador</a>
@@ -45,19 +45,20 @@
 
   <main class="contenedor-principal" id="contenido-principal" tabindex="-1">
     <section class="intro-modulo" aria-labelledby="titulo-buscador">
-      <h1 id="titulo-buscador" class="titulo-modulo">Buscador exhaustivo en fuentes abiertas</h1>
-      <p class="subtitulo-modulo">Consulta federada en seis pestañas temáticas para no saturar la red del aula: cada búsqueda revisa primero el catálogo curado del portal y consulta únicamente las APIs de la pestaña activa, con caché de sesión, citas APA 7.ª edición y exportación a CSV y Markdown.</p>
+      <h1 id="titulo-buscador" class="titulo-modulo">Buscador</h1>
+      <p class="subtitulo-modulo">Busca en el catálogo del curso y en fuentes abiertas de Historia, Geografía, Historia del Arte, bibliografía científica, REA y temas transversales, con citas en formato APA 7.ª edición y exportación a CSV y Markdown.</p>
       <p class="nota-privacidad">Este portal no pide ni almacena contraseñas ni datos personales. En los portales externos con registro gratuito o suscripción institucional, cada docente accede directamente con sus propias credenciales.</p>
     </section>
 
     <div class="barra-pestanas-wrap">
       <div class="barra-pestanas" role="tablist" aria-label="Ámbitos de búsqueda">
-        <button type="button" class="btn-pestana" role="tab" id="tab-bibliografia" data-tab="bibliografia" aria-selected="true" aria-controls="panel-resultados-general">Bibliografía</button>
-        <button type="button" class="btn-pestana" role="tab" id="tab-archivos" data-tab="archivos" aria-selected="false" aria-controls="panel-resultados-general">Archivos y territorio</button>
-        <button type="button" class="btn-pestana" role="tab" id="tab-estadistica" data-tab="estadistica" aria-selected="false" aria-controls="panel-resultados-general">Estadística, economía y clima</button>
-        <button type="button" class="btn-pestana" role="tab" id="tab-geopolitica" data-tab="geopolitica" aria-selected="false" aria-controls="panel-resultados-general">Geopolítica y conflictos</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-historia" data-tab="historia" aria-selected="true" aria-controls="panel-resultados-general">Historia</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-estadistica" data-tab="estadistica" aria-selected="false" aria-controls="panel-resultados-general">Geografía, economía y clima</button>
         <button type="button" class="btn-pestana" role="tab" id="tab-arte" data-tab="arte" aria-selected="false" aria-controls="panel-resultados-general">Arte, fotografía y cine</button>
-        <button type="button" class="btn-pestana" role="tab" id="tab-rea" data-tab="rea" aria-selected="false" aria-controls="panel-resultados-general">REA y transversalidad</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-geopolitica" data-tab="geopolitica" aria-selected="false" aria-controls="panel-resultados-general">Geopolítica y conflictos</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-bibliografia" data-tab="bibliografia" aria-selected="false" aria-controls="panel-resultados-general">Bibliografía</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-rea" data-tab="rea" aria-selected="false" aria-controls="panel-resultados-general">REA</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-transversales" data-tab="transversales" aria-selected="false" aria-controls="panel-resultados-general">Temas transversales</button>
       </div>
     </div>
 
@@ -71,7 +72,7 @@
               id="campo-termino"
               class="campo-control campo-termino"
               name="termino"
-              placeholder="Ej.: Cantón de Cartagena, reforma agraria, Barroco murciano…"
+              placeholder="Ej.: Cantón de Cartagena, Guerra Civil, Alfonso X, Ilustración…"
               autocomplete="off"
               required
             >
@@ -81,7 +82,7 @@
               <circle cx="11" cy="11" r="7"/>
               <path d="m20 20-3.5-3.5"/>
             </svg>
-            <span id="texto-btn-buscar">Buscar bibliografía</span>
+            <span id="texto-btn-buscar">Buscar en Historia</span>
           </button>
         </div>
 
@@ -143,7 +144,6 @@
                 <option value="Historia">Historia</option>
                 <option value="Historia del Arte">Historia del Arte</option>
                 <option value="Geografía e Historia (ESO)" selected>Geografía e Historia (ESO)</option>
-                <option value="Transversal / interdisciplinar">Transversal / interdisciplinar</option>
               </select>
             </div>
             <div class="campo-grupo">
@@ -176,11 +176,26 @@
             </div>
           </div>
 
+          <label class="casilla-rapida rea-check-licencia" for="rea-priorizar-licencia">
+            <input type="checkbox" id="rea-priorizar-licencia" checked>
+            <span>Priorizar licencias abiertas explícitas</span>
+          </label>
+
+          <div class="rea-consulta-box">
+            <div class="rea-consulta-cabecera">
+              <label for="rea-consulta-construida" class="campo-etiqueta">Consulta preparada (editable)</label>
+              <button type="button" id="btn-regenerar-consulta-rea" class="btn-enlace-texto">Regenerar consulta</button>
+            </div>
+            <textarea id="rea-consulta-construida" class="campo-control rea-consulta-textarea" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div id="controles-transversales" class="controles-rea" hidden>
           <div class="rea-transversal-wrap">
             <div class="campo-grupo">
-              <label for="rea-transversal" class="campo-etiqueta">Tema transversal</label>
-              <select id="rea-transversal" class="campo-control">
-                <option value="Ninguno en concreto">Ninguno en concreto</option>
+              <label for="trans-eje" class="campo-etiqueta">Eje transversal</label>
+              <select id="trans-eje" class="campo-control">
+                <option value="Todos los ejes">Todos los ejes</option>
                 <option value="Sostenibilidad, clima y ODS">Sostenibilidad, clima y ODS</option>
                 <option value="Igualdad de género y coeducación">Igualdad de género y coeducación</option>
                 <option value="Derechos humanos, paz y convivencia">Derechos humanos, paz y convivencia</option>
@@ -190,7 +205,7 @@
                 <option value="Patrimonio cultural y territorio">Patrimonio cultural y territorio</option>
               </select>
             </div>
-            <div class="rea-chips-transversales" id="rea-chips-transversales" role="group" aria-label="Accesos rápidos de tema transversal">
+            <div class="rea-chips-transversales" id="trans-chips" role="group" aria-label="Accesos rápidos de eje transversal">
               <button type="button" class="btn-indicador" data-transversal="Sostenibilidad, clima y ODS">Sostenibilidad y ODS</button>
               <button type="button" class="btn-indicador" data-transversal="Igualdad de género y coeducación">Igualdad y coeducación</button>
               <button type="button" class="btn-indicador" data-transversal="Derechos humanos, paz y convivencia">Derechos humanos y paz</button>
@@ -201,17 +216,47 @@
             </div>
           </div>
 
-          <label class="casilla-rapida rea-check-licencia" for="rea-priorizar-licencia">
-            <input type="checkbox" id="rea-priorizar-licencia" checked>
+          <div class="trans-grid">
+            <div class="campo-grupo">
+              <label for="trans-etapa" class="campo-etiqueta">Etapa educativa</label>
+              <select id="trans-etapa" class="campo-control">
+                <option value="Todas las etapas">Todas las etapas</option>
+                <option value="1.º y 2.º de ESO">1.º y 2.º de ESO</option>
+                <option value="3.º y 4.º de ESO">3.º y 4.º de ESO</option>
+                <option value="1.º de Bachillerato">1.º de Bachillerato</option>
+                <option value="2.º de Bachillerato (PAU)">2.º de Bachillerato (PAU)</option>
+              </select>
+            </div>
+            <div class="campo-grupo">
+              <label for="trans-tipo" class="campo-etiqueta">Tipo de material</label>
+              <select id="trans-tipo" class="campo-control">
+                <option value="Todos">Todos</option>
+                <option value="Situación de aprendizaje">Situación de aprendizaje</option>
+                <option value="Unidad o guía didáctica">Unidad o guía didáctica</option>
+                <option value="Actividad interactiva">Actividad interactiva</option>
+                <option value="Fuente comentada / dosier">Fuente comentada / dosier</option>
+              </select>
+            </div>
+            <div class="campo-grupo">
+              <label for="trans-idioma" class="campo-etiqueta">Idioma</label>
+              <select id="trans-idioma" class="campo-control">
+                <option value="es" selected>Español</option>
+                <option value="es_en">Español e inglés</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="casilla-rapida rea-check-licencia" for="trans-priorizar-licencia">
+            <input type="checkbox" id="trans-priorizar-licencia" checked>
             <span>Priorizar licencias abiertas explícitas</span>
           </label>
 
           <div class="rea-consulta-box">
             <div class="rea-consulta-cabecera">
-              <label for="rea-consulta-construida" class="campo-etiqueta">Consulta booleana o semántica generada (editable)</label>
-              <button type="button" id="btn-regenerar-consulta-rea" class="btn-enlace-texto">Regenerar consulta</button>
+              <label for="trans-consulta-construida" class="campo-etiqueta">Consulta preparada (editable)</label>
+              <button type="button" id="btn-regenerar-consulta-trans" class="btn-enlace-texto">Regenerar consulta</button>
             </div>
-            <textarea id="rea-consulta-construida" class="campo-control rea-consulta-textarea" rows="2"></textarea>
+            <textarea id="trans-consulta-construida" class="campo-control rea-consulta-textarea" rows="2"></textarea>
           </div>
         </div>
 
@@ -227,7 +272,7 @@
       <p id="mensaje-validacion" class="mensaje-validacion" role="alert" hidden></p>
     </section>
 
-    <div id="panel-resultados-general" role="tabpanel" aria-labelledby="tab-bibliografia">
+    <div id="panel-resultados-general" role="tabpanel" aria-labelledby="tab-historia">
       <section id="seccion-catalogo-curado" class="panel-catalogo-curado" aria-labelledby="titulo-catalogo-curado" hidden>
         <div class="catalogo-curado-cabecera">
           <div>
@@ -346,7 +391,7 @@
           </a>
           <div class="pie-textos">
             <p class="pie-titulo">Recursos de Geografía, Historia e Historia del Arte</p>
-            <p class="pie-nota">Módulo de consulta en fuentes abiertas para el curso del Centro de Profesores y Recursos de la Región de Murcia. Los resultados proceden en vivo de APIs públicas y, cuando está activo, del puente gratuito de solo lectura sin almacenamiento de datos personales.</p>
+            <p class="pie-nota">Buscador en fuentes abiertas para el curso del Centro de Profesores y Recursos de la Región de Murcia. Los resultados se consultan en directo en repositorios públicos sin almacenar datos personales.</p>
             <div class="pie-licencia">
               <a class="pie-licencia-iconos" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" aria-label="Licencia Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)">
                 <svg class="pie-licencia-icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -380,6 +425,6 @@
 
   <div id="aviso-toast" class="aviso-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./buscador.js?v=20261223u6" defer></script>
+  <script src="./buscador.js?v=20261223u7" defer></script>
 </body>
 </html>

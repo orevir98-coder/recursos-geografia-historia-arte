@@ -9,7 +9,7 @@
   const PROXY_HEALTH_TIMEOUT_MS = 6000;
   const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutos por sesión
   const HEALTH_CACHE_TTL_MS = 5 * 60 * 1000;
-  const CACHE_PREFIX = "buscador_cpr_cache_v6:";
+  const CACHE_PREFIX = "buscador_cpr_cache_v7:";
   const HEALTH_CACHE_KEY = "buscador_cpr_proxy_health_v3";
   const MAX_TANDA_MUSEO_DOS_PASOS = 20;
   const CONCURRENCIA_DETALLE_MUSEO = 5;
@@ -28,47 +28,32 @@
 
   let catalogoCurado = null;
 
-  // ==================== CONFIGURACIÓN DE LAS SEIS PESTAÑAS ====================
+  // ==================== CONFIGURACIÓN DE LAS SIETE PESTAÑAS ====================
+
+  const TAB_ALIASES = {
+    archivos: "historia",
+    geografia: "estadistica"
+  };
 
   const TABS_CONFIG = {
-    bibliografia: {
-      id: "bibliografia",
-      nombre: "Bibliografía",
-      boton: "Buscar bibliografía",
-      placeholder: "Ej.: Cantón de Cartagena, Guerra Civil española, reforma agraria…",
+    historia: {
+      id: "historia",
+      nombre: "Historia",
+      boton: "Buscar en Historia",
+      placeholder: "Ej.: Cantón de Cartagena, Guerra Civil, Alfonso X, Ilustración…",
       mostrarAnios: true,
-      mostrarIdioma: true,
-      mostrarSoloOA: true,
-      mostrarIndicadores: false,
-      mostrarRea: false,
-      tituloAsistido: "Otras bases bibliográficas e institucionales (búsqueda asistida)",
-      descripcionAsistido: "Bases sin API pública abierta por CORS o con acceso institucional. Copia la consulta preparada o abre directamente cada buscador con tus propias credenciales.",
-      nota: "Consulta en paralelo en repositorios académicos abiertos con paginación acumulativa y deduplicación por DOI y título.",
-      fuentes: [
-        { id: "openalex", nombre: "OpenAlex", tipo: "Bibliografía académica" },
-        { id: "crossref", nombre: "Crossref", tipo: "Bibliografía académica" },
-        { id: "doaj", nombre: "DOAJ", tipo: "Artículo en acceso abierto" },
-        { id: "openaire", nombre: "OpenAIRE", tipo: "Producción científica europea" },
-        { id: "hal", nombre: "HAL-SHS", tipo: "Archivo abierto SHS" },
-        { id: "zenodo", nombre: "Zenodo", tipo: "Repositorio de investigación" },
-        { id: "openlibrary", nombre: "Open Library", tipo: "Catálogo bibliográfico" },
-        { id: "core", nombre: "CORE", tipo: "Acceso abierto (puente)", requiereProxy: "core" }
-      ]
-    },
-    archivos: {
-      id: "archivos",
-      nombre: "Archivos y territorio",
-      boton: "Buscar archivos y entidades",
-      placeholder: "Ej.: Cartagena, Murcia, Alfonso X, minería…",
-      mostrarAnios: false,
       mostrarIdioma: true,
       mostrarSoloOA: false,
       mostrarIndicadores: false,
       mostrarRea: false,
-      tituloAsistido: "Archivos históricos, hemerotecas y cartografía oficial",
-      descripcionAsistido: "Portales institucionales sin endpoint CORS abierto en navegador. datos.bne.es no envía cabecera CORS pública, por lo que permanece en la escala estatal asistida junto con PARES, BNE, BVPH, Hispana, CER.ES, IGN/CNIG, BOE y Defensa.",
-      nota: "En vivo se consultan datos.gob.es (catálogo nacional de datos abiertos), Wikidata (base de datos estructurada) y Wikipedia en español (obra de consulta general).",
+      mostrarTransversales: false,
+      tituloAsistido: "Archivos históricos, hemerotecas y fuentes primarias",
+      descripcionAsistido: "Portales institucionales de consulta directa o manual. Copia la consulta preparada en un clic o abre directamente cada archivo, hemeroteca o base documental.",
+      nota: "Fuentes primarias, archivos históricos, prensa digitalizada, patrimonio documental y obras de referencia.",
       fuentes: [
+        { id: "europeana_hist", nombre: "Europeana (archivos y prensa)", tipo: "Patrimonio europeo (puente)", requiereProxy: "europeana" },
+        { id: "archive_hist", nombre: "Internet Archive (archivo histórico)", tipo: "Archivo histórico abierto" },
+        { id: "commons_hist", nombre: "Wikimedia Commons (mapas y archivos)", tipo: "Archivo histórico / multimedia" },
         { id: "datosgob_arch", nombre: "datos.gob.es", tipo: "Datos abiertos de España" },
         { id: "wikidata", nombre: "Wikidata", tipo: "Base de datos estructurada" },
         { id: "wikipedia", nombre: "Wikipedia en español", tipo: "Obra de consulta general" }
@@ -76,17 +61,18 @@
     },
     estadistica: {
       id: "estadistica",
-      nombre: "Estadística, economía y clima",
-      boton: "Buscar series e indicadores",
+      nombre: "Geografía, economía y clima",
+      boton: "Buscar datos y clima",
       placeholder: "Ej.: población, desempleo, PIB, clima, Murcia, Cartagena…",
       mostrarAnios: true,
       mostrarIdioma: false,
       mostrarSoloOA: false,
       mostrarIndicadores: true,
       mostrarRea: false,
-      tituloAsistido: "Organismos estadísticos, económicos y climáticos (búsqueda asistida)",
-      descripcionAsistido: "Portales oficiales sin API CORS abierta o que exigen registro para descarga masiva. Copia la consulta preparada o abre cada catálogo en una pestaña nueva.",
-      nota: "Combina catálogos oficiales europeos, españoles e internacionales con series reales de Eurostat, Banco Mundial, ONU SDG, Our World in Data e INE.",
+      mostrarTransversales: false,
+      tituloAsistido: "Organismos estadísticos, climáticos y cartografía oficial",
+      descripcionAsistido: "Portales oficiales sin API abierta directa o que exigen registro para descarga masiva. Copia la consulta preparada o abre cada catálogo en una pestaña nueva.",
+      nota: "Estadística oficial europea, española e internacional, indicadores territoriales y climatología AEMET.",
       fuentes: [
         { id: "eurostat", nombre: "Eurostat", tipo: "Estadística europea" },
         { id: "worldbank", nombre: "Banco Mundial", tipo: "Indicador internacional" },
@@ -94,24 +80,6 @@
         { id: "owid_est", nombre: "Our World in Data", tipo: "Serie interactiva y CSV" },
         { id: "ine", nombre: "INE (servicios.ine.es)", tipo: "Estadística oficial española" },
         { id: "aemet", nombre: "AEMET (estaciones y climogramas)", tipo: "Climatología oficial (puente)", requiereProxy: "aemet" }
-      ]
-    },
-    geopolitica: {
-      id: "geopolitica",
-      nombre: "Geopolítica y conflictos",
-      boton: "Buscar series y conflictos",
-      placeholder: "Ej.: conflictos, democracia, gasto militar, derechos humanos…",
-      mostrarAnios: true,
-      mostrarIdioma: true,
-      mostrarSoloOA: false,
-      mostrarIndicadores: true,
-      mostrarRea: false,
-      tituloAsistido: "Índices geopolíticos y bases de conflictos (búsqueda asistida)",
-      descripcionAsistido: "La API directa de UCDP responde HTTP 401 (requiere token de acceso); sus series agregadas sí pueden consultarse en vivo mediante Our World in Data. El resto requiere descarga web o registro académico gratuito.",
-      nota: "En vivo se consultan Our World in Data (incluyendo series de Freedom House, V-Dem, UCDP y SIPRI) y Wikidata (entidades geopolíticas y conflictos).",
-      fuentes: [
-        { id: "owid_geo", nombre: "Our World in Data", tipo: "Serie geopolítica y CSV" },
-        { id: "wikidata_geo", nombre: "Wikidata", tipo: "Base de datos estructurada" }
       ]
     },
     arte: {
@@ -124,9 +92,10 @@
       mostrarSoloOA: true,
       mostrarIndicadores: false,
       mostrarRea: false,
+      mostrarTransversales: false,
       tituloAsistido: "Museos, fototecas y filmotecas (búsqueda asistida)",
-      descripcionAsistido: "Colecciones patrimoniales, fotografía histórica y archivos cinematográficos sin API CORS abierta sin clave. Usa la pasarela Wikidata en vivo para Prado, Louvre y UNESCO, o abre cada portal oficial.",
-      nota: "Museos abiertos con miniatura verificada, pasarela SPARQL acotada de Wikidata (Museo del Prado, Museo del Louvre y UNESCO), archivo visual de Internet Archive y Wikimedia Commons.",
+      descripcionAsistido: "Colecciones patrimoniales, fotografía histórica y archivos cinematográficos sin API abierta directa en navegador. Usa la pasarela de Wikidata en directo para Prado, Louvre y UNESCO, o abre cada portal oficial.",
+      nota: "Museos abiertos con miniatura verificada, fichas de Wikidata (Museo del Prado, Museo del Louvre y UNESCO), archivo visual de Internet Archive y Wikimedia Commons.",
       fuentes: [
         { id: "met", nombre: "Met Museum", tipo: "Colección de museo" },
         { id: "aic", nombre: "Art Institute of Chicago", tipo: "Colección de museo" },
@@ -138,25 +107,92 @@
         { id: "europeana", nombre: "Europeana", tipo: "Patrimonio europeo (puente)", requiereProxy: "europeana" }
       ]
     },
+    geopolitica: {
+      id: "geopolitica",
+      nombre: "Geopolítica y conflictos",
+      boton: "Buscar series y conflictos",
+      placeholder: "Ej.: conflictos, democracia, gasto militar, derechos humanos…",
+      mostrarAnios: true,
+      mostrarIdioma: true,
+      mostrarSoloOA: false,
+      mostrarIndicadores: true,
+      mostrarRea: false,
+      mostrarTransversales: false,
+      tituloAsistido: "Índices geopolíticos y bases de conflictos (búsqueda asistida)",
+      descripcionAsistido: "La API directa de UCDP requiere token de acceso; sus series agregadas sí pueden consultarse aquí mediante Our World in Data. El resto requiere descarga web o registro académico gratuito.",
+      nota: "Series comparadas de Our World in Data (incluyendo Freedom House, V-Dem, UCDP y SIPRI) y entidades geopolíticas de Wikidata.",
+      fuentes: [
+        { id: "owid_geo", nombre: "Our World in Data", tipo: "Serie geopolítica y CSV" },
+        { id: "wikidata_geo", nombre: "Wikidata", tipo: "Base de datos estructurada" }
+      ]
+    },
+    bibliografia: {
+      id: "bibliografia",
+      nombre: "Bibliografía",
+      boton: "Buscar bibliografía",
+      placeholder: "Ej.: Cantón de Cartagena, Guerra Civil española, reforma agraria…",
+      mostrarAnios: true,
+      mostrarIdioma: true,
+      mostrarSoloOA: true,
+      mostrarIndicadores: false,
+      mostrarRea: false,
+      mostrarTransversales: false,
+      tituloAsistido: "Otras bases bibliográficas e institucionales (búsqueda asistida)",
+      descripcionAsistido: "Bases sin API pública abierta o con acceso institucional. Copia la consulta preparada o abre directamente cada buscador con tus propias credenciales.",
+      nota: "Repositorios académicos y editoriales en acceso abierto con deduplicación automática por DOI y título.",
+      fuentes: [
+        { id: "openalex", nombre: "OpenAlex", tipo: "Bibliografía académica" },
+        { id: "crossref", nombre: "Crossref", tipo: "Bibliografía académica" },
+        { id: "doaj", nombre: "DOAJ", tipo: "Artículo en acceso abierto" },
+        { id: "openaire", nombre: "OpenAIRE", tipo: "Producción científica europea" },
+        { id: "hal", nombre: "HAL-SHS", tipo: "Archivo abierto SHS" },
+        { id: "zenodo", nombre: "Zenodo", tipo: "Repositorio de investigación" },
+        { id: "openlibrary", nombre: "Open Library", tipo: "Catálogo bibliográfico" },
+        { id: "core", nombre: "CORE", tipo: "Acceso abierto (puente)", requiereProxy: "core" }
+      ]
+    },
     rea: {
       id: "rea",
-      nombre: "REA y transversalidad",
-      boton: "Buscar REA y recursos",
-      placeholder: "Ej.: Revolución Industrial, cambio climático, Barroco… (opcional)",
+      nombre: "REA",
+      boton: "Buscar REA",
+      placeholder: "Ej.: Revolución Industrial, Barroco, paisaje mediterráneo… (opcional)",
       mostrarAnios: false,
       mostrarIdioma: false,
       mostrarSoloOA: true,
       mostrarIndicadores: false,
       mostrarRea: true,
-      tituloAsistido: "Repositorios REA y portales de temas transversales",
-      descripcionAsistido: "Búsqueda asistida en repositorios educativos oficiales españoles y europeos verificados (Procomún no dispone de endpoint SPARQL CORS público). Copia la consulta preparada en un clic o abre directamente los portales que admiten búsqueda por URL.",
-      nota: "Capa en vivo con APIs abiertas sin clave. Wikilibros, Wikiversidad y Wikimedia Commons se etiquetan como recursos colaborativos abiertos.",
+      mostrarTransversales: false,
+      tituloAsistido: "Repositorios REA de Geografía, Historia e Historia del Arte",
+      descripcionAsistido: "Acceso a los principales bancos públicos de recursos educativos abiertos (Procomún, EDIA/CeDeC, REARM, Educarm REA y proyectos autonómicos). Copia la consulta preparada o abre cada portal.",
+      nota: "Recursos educativos abiertos de Geografía, Historia e Historia del Arte en repositorios públicos y colaborativos.",
       fuentes: [
         { id: "openalex_rea", nombre: "OpenAlex (REA y didáctica)", tipo: "Bibliografía y acceso abierto" },
         { id: "zenodo_rea", nombre: "Zenodo (abierto / docente)", tipo: "Repositorio abierto" },
         { id: "wikibooks_rea", nombre: "Wikilibros", tipo: "Recurso colaborativo abierto" },
         { id: "wikiversity_rea", nombre: "Wikiversidad", tipo: "Recurso colaborativo abierto" },
         { id: "commons_rea", nombre: "Wikimedia Commons", tipo: "Recurso colaborativo abierto" }
+      ]
+    },
+    transversales: {
+      id: "transversales",
+      nombre: "Temas transversales",
+      boton: "Buscar temas transversales",
+      placeholder: "Ej.: emergencia climática, coeducación, refugio, desinformación… (opcional)",
+      mostrarAnios: false,
+      mostrarIdioma: false,
+      mostrarSoloOA: true,
+      mostrarIndicadores: false,
+      mostrarRea: false,
+      mostrarTransversales: true,
+      tituloAsistido: "Portales institucionales para temas transversales",
+      descripcionAsistido: "Guías didácticas, campañas y materiales educativos oficiales sobre ODS, igualdad, derechos humanos, verificación de información, migraciones y ciudadanía europea.",
+      nota: "Materiales abiertos sobre sostenibilidad y ODS, igualdad, derechos humanos, memoria democrática, alfabetización mediática, migraciones y patrimonio.",
+      fuentes: [
+        { id: "openalex_trans", nombre: "OpenAlex (educación y ejes)", tipo: "Bibliografía y acceso abierto" },
+        { id: "zenodo_trans", nombre: "Zenodo (abierto / docente)", tipo: "Repositorio abierto" },
+        { id: "wikibooks_trans", nombre: "Wikilibros", tipo: "Recurso colaborativo abierto" },
+        { id: "wikiversity_trans", nombre: "Wikiversidad", tipo: "Recurso colaborativo abierto" },
+        { id: "commons_trans", nombre: "Wikimedia Commons", tipo: "Recurso colaborativo abierto" }
       ]
     }
   };
@@ -437,9 +473,9 @@
     }
   ];
 
-  const ASISTIDOS_ARCHIVOS = [
+  const ASISTIDOS_HISTORIA = [
     {
-      titulo: "1. Escala estatal",
+      titulo: "1. Archivos, hemerotecas y fuentes primarias (escala estatal)",
       items: [
         {
           id: "pares",
@@ -468,12 +504,12 @@
           urlBusqueda: (q) => "https://hemerotecadigital.bne.es/hd/es/results?o=&w=" + encodeURIComponent(q) + "&f=text"
         },
         {
-          id: "datos-bne",
-          nombre: "datos.bne.es (BNE semántica)",
-          acceso: "Acceso abierto · sin CORS",
-          descripcion: "Catálogo de datos enlazados de la Biblioteca Nacional de España. Sin cabecera CORS para navegador.",
+          id: "rah-historia-hispanica",
+          nombre: "Historia Hispánica (Real Academia de la Historia)",
+          acceso: "Acceso abierto",
+          descripcion: "Biografías, acontecimientos históricos y cartografía interactiva de referencia elaborada por la Real Academia de la Historia.",
           directo: false,
-          urlBase: "https://datos.bne.es/"
+          urlBase: "https://historia-hispanica.rah.es/"
         },
         {
           id: "bvph",
@@ -494,22 +530,6 @@
           urlBusqueda: (q) => "https://hispana.mcu.es/es/consulta/resultados_busqueda.do?busq_texto=" + encodeURIComponent(q).replace(/%20/g, "+")
         },
         {
-          id: "ceres-arch",
-          nombre: "CER.ES (Museos de España)",
-          acceso: "Acceso abierto",
-          descripcion: "Catálogo colectivo de colecciones de museos españoles con fichas técnicas e imágenes.",
-          directo: false,
-          urlBase: "https://ceres.mcu.es/"
-        },
-        {
-          id: "ign-cnig",
-          nombre: "IGN / CNIG (Centro de Descargas y Fototeca)",
-          acceso: "Acceso abierto",
-          descripcion: "Cartografía MTN50, ortofotos PNOA, vuelo americano 1956-1957 y datos GIS oficiales.",
-          directo: false,
-          urlBase: "https://centrodedescargas.cnig.es/CentroDescargas/"
-        },
-        {
           id: "boe",
           nombre: "BOE y Gazeta histórica",
           acceso: "Acceso abierto",
@@ -525,6 +545,22 @@
           descripcion: "Cartografía militar, planos de fortificaciones y documentación histórica naval y terrestre.",
           directo: false,
           urlBase: "https://bibliotecavirtual.defensa.gob.es/"
+        },
+        {
+          id: "datos-bne",
+          nombre: "datos.bne.es (BNE semántica)",
+          acceso: "Acceso abierto · web",
+          descripcion: "Catálogo de datos enlazados de la Biblioteca Nacional de España para consulta de autoridades y obras.",
+          directo: false,
+          urlBase: "https://datos.bne.es/"
+        },
+        {
+          id: "ceres-arch",
+          nombre: "CER.ES (Museos de España)",
+          acceso: "Acceso abierto",
+          descripcion: "Catálogo colectivo de colecciones de museos españoles con fichas técnicas e imágenes.",
+          directo: false,
+          urlBase: "https://ceres.mcu.es/"
         }
       ]
     },
@@ -585,7 +621,7 @@
 
   const ASISTIDOS_ESTADISTICA = [
     {
-      titulo: "",
+      titulo: "1. Organismos estadísticos, económicos y climáticos",
       items: [
         {
           id: "aemet-web",
@@ -668,6 +704,35 @@
           descripcion: "Escenarios y datos climáticos de referencia empleados en los informes de evaluación del IPCC.",
           directo: false,
           urlBase: "https://www.ipcc.ch/data/"
+        }
+      ]
+    },
+    {
+      titulo: "2. Cartografía oficial y territorio",
+      items: [
+        {
+          id: "ign-cnig-geo",
+          nombre: "IGN / CNIG (Centro de Descargas y Fototeca)",
+          acceso: "Acceso abierto",
+          descripcion: "Cartografía MTN50, ortofotos PNOA, vuelo americano 1956-1957 y datos GIS oficiales.",
+          directo: false,
+          urlBase: "https://centrodedescargas.cnig.es/CentroDescargas/"
+        },
+        {
+          id: "iderm-geo",
+          nombre: "IDERM (Infraestructura de Datos Espaciales)",
+          acceso: "Acceso abierto",
+          descripcion: "Ortofotos históricas y servicios cartográficos territoriales de la Región de Murcia.",
+          directo: false,
+          urlBase: "https://iderm.imida.es/"
+        },
+        {
+          id: "crem-geo",
+          nombre: "CREM (Centro Regional de Estadística)",
+          acceso: "Acceso abierto",
+          descripcion: "Series estadísticas municipales y regionales de la Región de Murcia y Cartagena.",
+          directo: false,
+          urlBase: "https://econet.carm.es/"
         }
       ]
     }
@@ -832,13 +897,13 @@
 
   const ASISTIDOS_REA = [
     {
-      titulo: "1. Repositorios REA de Geografía, Historia e Historia del Arte",
+      titulo: "",
       items: [
         {
           id: "procomun",
           nombre: "Procomún (INTEF)",
           acceso: "Acceso abierto",
-          descripcion: "Red de recursos educativos abiertos del Ministerio. Sin endpoint SPARQL/CORS público; pega la consulta en su buscador.",
+          descripcion: "Red de recursos educativos abiertos del Ministerio. Pega la consulta preparada en su buscador oficial.",
           directo: false,
           urlBase: "https://procomun.intef.es/"
         },
@@ -917,9 +982,12 @@
           urlBase: "https://www.museodelprado.es/aprende/prado-educacion"
         }
       ]
-    },
+    }
+  ];
+
+  const ASISTIDOS_TRANSVERSALES = [
     {
-      titulo: "2. Portales para temas transversales",
+      titulo: "",
       items: [
         {
           id: "ceneam",
@@ -946,6 +1014,14 @@
           urlBase: "https://www.un.org/sustainabledevelopment/es/"
         },
         {
+          id: "ine-agenda2030",
+          nombre: "Indicadores de la Agenda 2030 (INE)",
+          acceso: "Acceso abierto",
+          descripcion: "Panel oficial del Instituto Nacional de Estadística con los indicadores de seguimiento de los ODS en España.",
+          directo: false,
+          urlBase: "https://ine.es/dyngs/ODS/es/index.htm"
+        },
+        {
           id: "acnur",
           nombre: "ACNUR Educación",
           acceso: "Acceso abierto",
@@ -960,18 +1036,35 @@
           descripcion: "Materiales educativos de seguridad digital, desinformación y pensamiento crítico en red.",
           directo: false,
           urlBase: "https://www.incibe.es/menores"
+        },
+        {
+          id: "efe-verifica",
+          nombre: "EFE Verifica",
+          acceso: "Acceso abierto",
+          descripcion: "Servicio de verificación de hechos de la Agencia EFE útil para trabajar alfabetización mediática en el aula.",
+          directo: false,
+          urlBase: "https://verifica.efe.com/"
+        },
+        {
+          id: "ue-zona-aprendizaje",
+          nombre: "Zona de aprendizaje de la Unión Europea",
+          acceso: "Acceso abierto",
+          descripcion: "Juegos, mapas y unidades didácticas oficiales sobre ciudadanía europea, democracia y valores comunes.",
+          directo: false,
+          urlBase: "https://learning-corner.learning.europa.eu/index_es"
         }
       ]
     }
   ];
 
   const ASISTIDOS_POR_TAB = {
-    bibliografia: ASISTIDOS_BIBLIOGRAFIA,
-    archivos: ASISTIDOS_ARCHIVOS,
+    historia: ASISTIDOS_HISTORIA,
     estadistica: ASISTIDOS_ESTADISTICA,
-    geopolitica: ASISTIDOS_GEOPOLITICA,
     arte: ASISTIDOS_ARTE,
-    rea: ASISTIDOS_REA
+    geopolitica: ASISTIDOS_GEOPOLITICA,
+    bibliografia: ASISTIDOS_BIBLIOGRAFIA,
+    rea: ASISTIDOS_REA,
+    transversales: ASISTIDOS_TRANSVERSALES
   };
 
   // ==================== CACHÉS Y ESTADO ====================
@@ -1016,7 +1109,7 @@
       haBuscado: false,
       disciplina: "Geografía e Historia (ESO)",
       etapa: "Todas las etapas",
-      transversal: "Ninguno en concreto",
+      transversal: "Todos los ejes",
       tipoMaterial: "Todos",
       idiomaRea: "es",
       priorizarLicencia: true,
@@ -1026,17 +1119,18 @@
   }
 
   const estado = {
-    tabActiva: "bibliografia",
+    tabActiva: "historia",
     buscando: false,
     cargandoMas: false,
     busquedaToken: 0,
     porPestana: {
-      bibliografia: crearEstadoPestana("bibliografia"),
-      archivos: crearEstadoPestana("archivos"),
+      historia: crearEstadoPestana("historia"),
       estadistica: crearEstadoPestana("estadistica"),
-      geopolitica: crearEstadoPestana("geopolitica"),
       arte: crearEstadoPestana("arte"),
-      rea: crearEstadoPestana("rea")
+      geopolitica: crearEstadoPestana("geopolitica"),
+      bibliografia: crearEstadoPestana("bibliografia"),
+      rea: crearEstadoPestana("rea"),
+      transversales: crearEstadoPestana("transversales")
     }
   };
 
@@ -1059,11 +1153,19 @@
   const elReaEtapa = document.getElementById("rea-etapa");
   const elReaTipo = document.getElementById("rea-tipo");
   const elReaIdioma = document.getElementById("rea-idioma");
-  const elReaTransversal = document.getElementById("rea-transversal");
-  const elReaChips = Array.from(document.querySelectorAll("#rea-chips-transversales .btn-indicador"));
   const elReaPriorizarLicencia = document.getElementById("rea-priorizar-licencia");
   const elReaConsultaConstruida = document.getElementById("rea-consulta-construida");
   const elBtnRegenerarRea = document.getElementById("btn-regenerar-consulta-rea");
+
+  const elControlesTrans = document.getElementById("controles-transversales");
+  const elTransEje = document.getElementById("trans-eje");
+  const elTransChips = Array.from(document.querySelectorAll("#trans-chips .btn-indicador"));
+  const elTransEtapa = document.getElementById("trans-etapa");
+  const elTransTipo = document.getElementById("trans-tipo");
+  const elTransIdioma = document.getElementById("trans-idioma");
+  const elTransPriorizarLicencia = document.getElementById("trans-priorizar-licencia");
+  const elTransConsultaConstruida = document.getElementById("trans-consulta-construida");
+  const elBtnRegenerarTrans = document.getElementById("btn-regenerar-consulta-trans");
 
   const elGrupoAnioDesde = document.getElementById("grupo-anio-desde");
   const elGrupoAnioHasta = document.getElementById("grupo-anio-hasta");
@@ -1300,7 +1402,7 @@
     if (proxySalud.aemet) activos.push("AEMET");
     if (proxySalud.ine) activos.push("respaldo INE");
     if (activos.length) {
-      elEstadoPuente.textContent = "Puente Cloudflare activo en solo lectura: " + activos.join(", ") + ".";
+      elEstadoPuente.textContent = "Fuentes adicionales activas: " + activos.join(", ") + ".";
       elEstadoPuente.hidden = false;
     } else {
       elEstadoPuente.hidden = true;
@@ -1509,7 +1611,7 @@
       const cod = item.codigoTabla ? " (" + item.codigoTabla + ")" : "";
       return (org + ". (" + per + "). " + item.titulo + cod + "." + (enlace ? " " + enlace : "")).replace(/\s+/g, " ").trim();
     }
-    if (item.dominio === "rea") {
+    if (item.dominio === "rea" || item.dominio === "transversales") {
       const autor = item.autoriaOInstitucion || (item.autores && item.autores.join("; ")) || "Autoría sin especificar";
       const anioRea = item.anio ? String(item.anio) : "s. f.";
       const tipoTxt = item.tipoMaterial && item.tipoMaterial !== "Todos" ? " [" + item.tipoMaterial + "]" : "";
@@ -2004,7 +2106,7 @@
       const cod = String(it.identifier || urlFinal.split("/").pop() || "").slice(0, 48);
       return {
         id: "dg-arch-" + page + "-" + idx + "-" + urlFinal,
-        dominio: "archivos",
+        dominio: "historia",
         fuentes: ["datosgob_arch"],
         tipoRegistro: "Datos abiertos de España",
         titulo,
@@ -2094,7 +2196,7 @@
       const anioMod = art.timestamp ? Number(String(art.timestamp).slice(0, 4)) : null;
       return {
         id: "wp-" + art.pageid,
-        dominio: "archivos",
+        dominio: "historia",
         fuentes: ["wikipedia"],
         tipoRegistro: "Obra de consulta general",
         titulo,
@@ -3070,7 +3172,80 @@
     return { items, totalEstimado: null, nextCursor: nextOff, hasMore: nextOff !== null, bloqueUnico: false };
   }
 
-  async function consultarEuropeanaProxy(p, cursor) {
+  async function consultarInternetArchiveHistoria(p, cursor) {
+    const page = cursor ? Number(cursor) : 1;
+    const rows = Math.min(p.limite, 25);
+    let q = "(" + p.termino + ") AND mediatype:(texts OR image)";
+    if (p.anioDesde || p.anioHasta) {
+      q += " AND year:[" + (p.anioDesde || "*") + " TO " + (p.anioHasta || "*") + "]";
+    }
+    const qs = new URLSearchParams({
+      q,
+      rows: String(rows),
+      page: String(page),
+      output: "json"
+    });
+    ["identifier", "title", "creator", "date", "mediatype", "description", "licenseurl"].forEach((fl) => qs.append("fl[]", fl));
+    const resp = await fetchConTimeout("https://archive.org/advancedsearch.php?" + qs.toString(), TIMEOUT_MS);
+    if (!resp.ok) {
+      const e = new Error("Internet Archive HTTP " + resp.status);
+      e.codigoEstado = resp.status;
+      throw e;
+    }
+    const data = await resp.json();
+    const rObj = data && data.response ? data.response : {};
+    const docs = Array.isArray(rObj.docs) ? rObj.docs : [];
+    const total = typeof rObj.numFound === "number" ? rObj.numFound : null;
+    const baseOrd = (page - 1) * rows;
+    const items = docs.map((d, idx) => {
+      const id = String(d.identifier || "");
+      const fecha = String(Array.isArray(d.date) ? d.date[0] : (d.date || ""));
+      const anioM = fecha.match(/\d{4}/);
+      const creador = Array.isArray(d.creator) ? d.creator[0] : (d.creator || "Internet Archive");
+      const tipo = d.mediatype === "image" ? "Imagen / documento gráfico" : "Documento histórico / texto";
+      const descRaw = Array.isArray(d.description) ? d.description.join(" ") : (d.description || "");
+      const lic = String(d.licenseurl || "Revisar licencia en Internet Archive");
+      const esLibre = /creativecommons\.org|publicdomain/i.test(lic);
+      return {
+        id: "iah-" + id,
+        dominio: "historia",
+        fuentes: ["archive_hist"],
+        tipoRegistro: tipo,
+        titulo: limpiarHtml(Array.isArray(d.title) ? d.title[0] : (d.title || id || "Documento sin título")),
+        autores: [limpiarHtml(creador)],
+        datacion: anioM ? anioM[0] : "",
+        anio: anioM ? Number(anioM[0]) : null,
+        publicacion: "Internet Archive",
+        licencia: esLibre ? "Acceso abierto / CC" : "Consultar derechos",
+        accesoAbierto: esLibre,
+        accesoAbiertoTexto: esLibre ? "Acceso abierto" : "Consultar en origen",
+        miniatura: id ? "https://archive.org/services/img/" + encodeURIComponent(id) : "",
+        url: id ? "https://archive.org/details/" + encodeURIComponent(id) : "https://archive.org/",
+        doi: "",
+        doiOId: id,
+        resumen: recortarTexto(limpiarHtml(descRaw), 260),
+        ordenOriginal: baseOrd + idx + 0.15
+      };
+    });
+    const hasMore = docs.length > 0 && (total === null ? docs.length === rows : page * rows < total);
+    return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
+  }
+
+  async function consultarCommonsHistoria(p, cursor) {
+    const res = await consultarCommons({ termino: p.termino, limite: p.limite }, cursor);
+    res.items = res.items.map((it) => Object.assign({}, it, {
+      id: "cmh-" + it.id,
+      dominio: "historia",
+      fuentes: ["commons_hist"],
+      tipoRegistro: "Archivo histórico / multimedia",
+      publicacion: "Wikimedia Commons"
+    }));
+    return res;
+  }
+
+  async function consultarEuropeanaProxy(p, cursor, fuenteIdOpcional, dominioOpcional) {
+    const fuenteId = fuenteIdOpcional || "europeana";
+    const dominio = dominioOpcional || "arte";
     if (!proxySalud.urlBase || !proxySalud.europeana) {
       const e = new Error("Europeana requiere puente activo");
       e.codigoEstado = 503;
@@ -3097,9 +3272,9 @@
       const esLibre = /creativecommons\.org|publicdomain/i.test(lic);
       const anioM = String(it.year || "").match(/\d{4}/);
       return {
-        id: "eur-" + (it.id || start + idx),
-        dominio: "arte",
-        fuentes: ["europeana"],
+        id: (dominio === "historia" ? "eurh-" : "eur-") + (it.id || start + idx),
+        dominio,
+        fuentes: [fuenteId],
         viaPuente: true,
         tipoRegistro: it.type || "Patrimonio europeo",
         titulo: limpiarHtml(it.title || "Sin título"),
@@ -3107,7 +3282,7 @@
         datacion: anioM ? anioM[0] : "",
         anio: anioM ? Number(anioM[0]) : null,
         museo: it.dataProvider || "Europeana",
-        publicacion: it.type || "Europeana",
+        publicacion: it.dataProvider || it.type || "Europeana",
         licencia: esLibre ? "Abierto / Creative Commons" : "Consultar derechos",
         accesoAbierto: esLibre,
         accesoAbiertoTexto: esLibre ? "Abierto / CC" : "Consultar en origen",
@@ -3116,7 +3291,7 @@
         doi: "",
         doiOId: String(it.id || ""),
         resumen: recortarTexto(limpiarHtml(it.description || ""), 220),
-        ordenOriginal: start + idx + 0.72
+        ordenOriginal: start + idx + (dominio === "historia" ? 0.05 : 0.72)
       };
     });
     const nextStart = start + rawItems.length;
@@ -3124,7 +3299,7 @@
     return { items, totalEstimado: total, nextCursor: hasMore ? nextStart : null, hasMore, bloqueUnico: false };
   }
 
-  // ==================== CONECTORES PESTAÑA 6: REA Y TRANSVERSALIDAD ====================
+  // ==================== CONECTORES PESTAÑAS 6 Y 7: REA Y TEMAS TRANSVERSALES ====================
 
   const TRANSVERSAL_KW = {
     "Sostenibilidad, clima y ODS": "sostenibilidad clima ODS",
@@ -3152,14 +3327,10 @@
       partesBool.push('"' + libre + '"');
       partesSimple.push(libre);
     }
-    if (s.disciplina && s.disciplina !== "Transversal / interdisciplinar") {
+    if (s.disciplina) {
       const discLimpia = s.disciplina.replace(/\s*\(ESO\)/i, "").trim();
       partesBool.push('"' + s.disciplina + '"');
       partesSimple.push(discLimpia);
-    }
-    if (s.transversal && s.transversal !== "Ninguno en concreto") {
-      partesBool.push('"' + s.transversal + '"');
-      partesSimple.push(TRANSVERSAL_KW[s.transversal] || s.transversal);
     }
     if (s.etapa && s.etapa !== "Todas las etapas") {
       partesBool.push('"' + s.etapa + '"');
@@ -3178,16 +3349,47 @@
     return { booleana, simple };
   }
 
+  function construirConsultaTransversales(s) {
+    const partesBool = [];
+    const partesSimple = [];
+    const libre = (s.termino || "").trim();
+    if (libre) {
+      partesBool.push('"' + libre + '"');
+      partesSimple.push(libre);
+    }
+    if (s.transversal && s.transversal !== "Todos los ejes" && s.transversal !== "Ninguno en concreto") {
+      partesBool.push('"' + s.transversal + '"');
+      partesSimple.push(TRANSVERSAL_KW[s.transversal] || s.transversal);
+    }
+    if (s.etapa && s.etapa !== "Todas las etapas") {
+      partesBool.push('"' + s.etapa + '"');
+      partesSimple.push(/ESO/i.test(s.etapa) ? "educación secundaria" : "bachillerato");
+    }
+    if (s.tipoMaterial && s.tipoMaterial !== "Todos") {
+      if (s.tipoMaterial === "Unidad o guía didáctica") {
+        partesBool.push('("unidad didáctica" OR "guía didáctica")');
+      } else {
+        partesBool.push('"' + s.tipoMaterial + '"');
+      }
+      partesSimple.push(TIPO_MATERIAL_KW[s.tipoMaterial] || s.tipoMaterial);
+    }
+    const booleana = partesBool.join(" AND ") || "educación en valores sostenibilidad igualdad derechos humanos";
+    const simple = partesSimple.join(" ").replace(/\s+/g, " ").trim() || "sostenibilidad igualdad derechos humanos educación";
+    return { booleana, simple };
+  }
+
   function obtenerMetaPedagogica(p) {
     return {
-      disciplinaAmbito: p.disciplina || "Geografía e Historia (ESO)",
+      disciplinaAmbito: p.dominioOrigen === "transversales" ? "Temas transversales" : (p.disciplina || "Geografía e Historia (ESO)"),
       etapa: p.etapa || "Todas las etapas",
-      temaTransversal: p.transversal || "Ninguno en concreto",
+      temaTransversal: p.transversal || "Todos los ejes",
       tipoMaterial: p.tipoMaterial || "Todos"
     };
   }
 
-  async function consultarOpenAlexRea(p, cursor) {
+  async function consultarOpenAlexRea(p, cursor, fuenteIdOpcional, dominioOpcional) {
+    const fuenteId = fuenteIdOpcional || "openalex_rea";
+    const dominio = dominioOpcional || "rea";
     const page = cursor ? Number(cursor) : 1;
     const ped = obtenerMetaPedagogica(p);
     const filtros = [];
@@ -3200,9 +3402,9 @@
 
     let resp = await fetchConTimeout("https://api.openalex.org/works?" + qs.toString(), TIMEOUT_MS);
     if (resp.status === 429) {
-      const baseFb = p.disciplina && p.disciplina !== "Transversal / interdisciplinar"
-        ? p.disciplina.replace(/\s*\(ESO\)/i, "")
-        : "educación";
+      const baseFb = dominio === "transversales"
+        ? (p.transversal && p.transversal !== "Todos los ejes" ? (TRANSVERSAL_KW[p.transversal] || "educación").split(" ")[0] : "educación")
+        : (p.disciplina ? p.disciplina.replace(/\s*\(ESO\)/i, "") : "educación");
       const qsFb = new URLSearchParams({
         filter: ["title.search:" + baseFb].concat(filtros).join(","),
         "per-page": String(p.limite),
@@ -3231,9 +3433,9 @@
       const esOA = Boolean(oa.is_oa);
       const lic = loc.license || (esOA ? "Acceso abierto (" + (oa.oa_status || "OA") + ")" : "Consultar licencia");
       return {
-        id: "oa-rea-" + (w.id ? w.id.split("/").pop() : baseOrd + idx),
-        dominio: "rea",
-        fuentes: ["openalex_rea"],
+        id: (dominio === "transversales" ? "oa-tr-" : "oa-rea-") + (w.id ? w.id.split("/").pop() : baseOrd + idx),
+        dominio,
+        fuentes: [fuenteId],
         tipoRegistro: "Bibliografía y acceso abierto",
         titulo: (w.display_name || w.title || "Sin título").trim(),
         autores,
@@ -3258,7 +3460,9 @@
     return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
   }
 
-  async function consultarZenodoRea(p, cursor) {
+  async function consultarZenodoRea(p, cursor, fuenteIdOpcional, dominioOpcional) {
+    const fuenteId = fuenteIdOpcional || "zenodo_rea";
+    const dominio = dominioOpcional || "rea";
     const page = cursor ? Number(cursor) : 1;
     const size = Math.min(p.limite, 25);
     const ped = obtenerMetaPedagogica(p);
@@ -3298,9 +3502,9 @@
       const licId = (m.license && m.license.id) ? String(m.license.id).toUpperCase() : (m.access_right === "open" ? "Acceso abierto" : "Consultar");
       const rType = (m.resource_type && m.resource_type.title) || "Recurso educativo";
       return {
-        id: "zen-rea-" + (h.id || baseOrd + idx),
-        dominio: "rea",
-        fuentes: ["zenodo_rea"],
+        id: (dominio === "transversales" ? "zen-tr-" : "zen-rea-") + (h.id || baseOrd + idx),
+        dominio,
+        fuentes: [fuenteId],
         tipoRegistro: "Repositorio abierto",
         titulo: limpiarHtml(m.title || "Sin título"),
         autores,
@@ -3325,13 +3529,14 @@
     return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
   }
 
-  async function consultarMediaWikiRea(p, cursor, host, fuenteId, prefijoId, nombreInst) {
+  async function consultarMediaWikiRea(p, cursor, host, fuenteId, prefijoId, nombreInst, dominioOpcional) {
+    const dominio = dominioOpcional || "rea";
     const offset = cursor ? Number(cursor) : 0;
     const ped = obtenerMetaPedagogica(p);
     const termCorto = (p.termino && p.termino.trim())
       ? p.termino.trim()
-      : (p.transversal !== "Ninguno en concreto"
-        ? (TRANSVERSAL_KW[p.transversal] || p.transversal)
+      : (dominio === "transversales"
+        ? (p.transversal && p.transversal !== "Todos los ejes" ? (TRANSVERSAL_KW[p.transversal] || p.transversal) : "sostenibilidad derechos humanos")
         : (p.disciplina || "Historia").replace(/\s*\(ESO\)/i, ""));
     const qs = new URLSearchParams({
       action: "query",
@@ -3357,7 +3562,7 @@
       const titulo = (art.title || "Sin título").trim();
       return {
         id: prefijoId + "-" + art.pageid,
-        dominio: "rea",
+        dominio,
         fuentes: [fuenteId],
         tipoRegistro: "Recurso colaborativo abierto",
         titulo,
@@ -3383,18 +3588,20 @@
     return { items, totalEstimado: total, nextCursor: nextOff, hasMore: nextOff !== null && lista.length > 0, bloqueUnico: false };
   }
 
-  async function consultarCommonsRea(p, cursor) {
+  async function consultarCommonsRea(p, cursor, fuenteIdOpcional, dominioOpcional) {
+    const fuenteId = fuenteIdOpcional || "commons_rea";
+    const dominio = dominioOpcional || "rea";
     const ped = obtenerMetaPedagogica(p);
     const termGraf = (p.termino && p.termino.trim())
       ? p.termino.trim()
-      : (p.transversal !== "Ninguno en concreto"
-        ? (TRANSVERSAL_KW[p.transversal] || p.transversal)
+      : (dominio === "transversales"
+        ? (p.transversal && p.transversal !== "Todos los ejes" ? (TRANSVERSAL_KW[p.transversal] || p.transversal) : "sostenibilidad ODS")
         : (p.disciplina || "Historia").replace(/\s*\(ESO\)/i, ""));
     const res = await consultarCommons({ termino: termGraf, limite: p.limite }, cursor);
     res.items = res.items.map((it) => Object.assign({}, it, {
-      id: "cmr-" + it.id,
-      dominio: "rea",
-      fuentes: ["commons_rea"],
+      id: (dominio === "transversales" ? "cmt-" : "cmr-") + it.id,
+      dominio,
+      fuentes: [fuenteId],
       tipoRegistro: "Recurso colaborativo abierto",
       autoriaOInstitucion: (it.autores && it.autores[0]) || "Wikimedia Commons",
       disciplinaAmbito: ped.disciplinaAmbito,
@@ -3414,8 +3621,11 @@
     zenodo: consultarZenodo,
     openlibrary: consultarOpenLibrary,
     core: consultarCoreProxy,
+    europeana_hist: (p, c) => consultarEuropeanaProxy(p, c, "europeana_hist", "historia"),
+    archive_hist: consultarInternetArchiveHistoria,
+    commons_hist: consultarCommonsHistoria,
     datosgob_arch: consultarDatosGobArch,
-    wikidata: (p, c) => consultarWikidata(p, c, "wikidata", "archivos"),
+    wikidata: (p, c) => consultarWikidata(p, c, "wikidata", "historia"),
     wikipedia: consultarWikipedia,
     eurostat: consultarEurostat,
     worldbank: consultarBancoMundial,
@@ -3432,12 +3642,17 @@
     wikidata_arte: consultarWikidataArte,
     archive_arte: consultarInternetArchiveArte,
     commons: consultarCommons,
-    europeana: consultarEuropeanaProxy,
-    openalex_rea: consultarOpenAlexRea,
-    zenodo_rea: consultarZenodoRea,
-    wikibooks_rea: (p, c) => consultarMediaWikiRea(p, c, "es.wikibooks.org", "wikibooks_rea", "wbk", "Wikilibros en español"),
-    wikiversity_rea: (p, c) => consultarMediaWikiRea(p, c, "es.wikiversity.org", "wikiversity_rea", "wvr", "Wikiversidad en español"),
-    commons_rea: consultarCommonsRea
+    europeana: (p, c) => consultarEuropeanaProxy(p, c, "europeana", "arte"),
+    openalex_rea: (p, c) => consultarOpenAlexRea(p, c, "openalex_rea", "rea"),
+    zenodo_rea: (p, c) => consultarZenodoRea(p, c, "zenodo_rea", "rea"),
+    wikibooks_rea: (p, c) => consultarMediaWikiRea(p, c, "es.wikibooks.org", "wikibooks_rea", "wbk", "Wikilibros en español", "rea"),
+    wikiversity_rea: (p, c) => consultarMediaWikiRea(p, c, "es.wikiversity.org", "wikiversity_rea", "wvr", "Wikiversidad en español", "rea"),
+    commons_rea: (p, c) => consultarCommonsRea(p, c, "commons_rea", "rea"),
+    openalex_trans: (p, c) => consultarOpenAlexRea(p, c, "openalex_trans", "transversales"),
+    zenodo_trans: (p, c) => consultarZenodoRea(p, c, "zenodo_trans", "transversales"),
+    wikibooks_trans: (p, c) => consultarMediaWikiRea(p, c, "es.wikibooks.org", "wikibooks_trans", "wbkt", "Wikilibros en español", "transversales"),
+    wikiversity_trans: (p, c) => consultarMediaWikiRea(p, c, "es.wikiversity.org", "wikiversity_trans", "wvrt", "Wikiversidad en español", "transversales"),
+    commons_trans: (p, c) => consultarCommonsRea(p, c, "commons_trans", "transversales")
   };
 
   // ==================== DEDUPLICACIÓN ACUMULATIVA ====================
@@ -3479,7 +3694,7 @@
         return;
       }
       const doiNorm = normalizarDoi(item.doi);
-      if (tabId === "bibliografia" || tabId === "rea") {
+      if (tabId === "bibliografia" || tabId === "rea" || tabId === "transversales") {
         if (doiNorm && porDoi.has(doiNorm)) {
           fusionarRegistros(porDoi.get(doiNorm), item);
           return;
@@ -3528,6 +3743,9 @@
   function construirConsultaPreparada() {
     if (estado.tabActiva === "rea") {
       return elReaConsultaConstruida.value.trim() || construirConsultaRea(estado.porPestana.rea).booleana;
+    }
+    if (estado.tabActiva === "transversales") {
+      return elTransConsultaConstruida.value.trim() || construirConsultaTransversales(estado.porPestana.transversales).booleana;
     }
     const term = elTermino.value.trim();
     const desde = elAnioDesde.value.trim();
@@ -3581,7 +3799,9 @@
 
     const termSimple = tab === "rea"
       ? construirConsultaRea(estado.porPestana.rea).simple
-      : elTermino.value.trim();
+      : (tab === "transversales"
+        ? construirConsultaTransversales(estado.porPestana.transversales).simple
+        : elTermino.value.trim());
     const preparada = construirConsultaPreparada();
 
     elConsultaPreparada.textContent = preparada || "Introduce un tema arriba para preparar la consulta";
@@ -3649,6 +3869,19 @@
       elReaConsultaConstruida.value = booleana;
     }
     if (estado.tabActiva === "rea") {
+      renderizarPanelAsistido();
+    }
+  }
+
+  function sincronizarConsultaTransversales(forzarRegeneracion) {
+    const s = estado.porPestana.transversales;
+    const { booleana } = construirConsultaTransversales(s);
+    if (forzarRegeneracion || !s.consultaEditadaManual) {
+      s.consultaEditadaManual = false;
+      s.consultaManualTexto = booleana;
+      elTransConsultaConstruida.value = booleana;
+    }
+    if (estado.tabActiva === "transversales") {
       renderizarPanelAsistido();
     }
   }
@@ -3772,7 +4005,7 @@
           it.url
         ].map(escaparCsv).join(","));
       });
-    } else if (tab === "rea") {
+    } else if (tab === "rea" || tab === "transversales") {
       filas.push(["id", "fuente", "titulo", "autoria_o_institucion", "anio", "disciplina_o_ambito", "etapa", "tema_transversal", "tipo_material", "licencia", "resumen", "url"].join(","));
       items.forEach((it) => {
         filas.push([
@@ -3816,16 +4049,48 @@
     const L = [];
     if (tab === "rea") {
       const sRea = estado.porPestana.rea;
-      L.push("# Dosier de REA y transversalidad: " + (termino || sRea.disciplina));
+      L.push("# Dosier de REA: " + (termino || sRea.disciplina));
       L.push("");
       L.push("## 1. Encuadre pedagógico");
       L.push("");
       L.push("1.1. Disciplina o ámbito: " + sRea.disciplina + ".");
       L.push("1.2. Etapa educativa: " + sRea.etapa + ".");
-      L.push("1.3. Tema transversal: " + sRea.transversal + ".");
-      L.push("1.4. Tipo de material: " + sRea.tipoMaterial + ".");
-      L.push("1.5. Fecha de exportación: " + fecha + ".");
-      L.push("1.6. Recursos incluidos: " + items.length + ".");
+      L.push("1.3. Tipo de material: " + sRea.tipoMaterial + ".");
+      L.push("1.4. Fecha de exportación: " + fecha + ".");
+      L.push("1.5. Recursos incluidos: " + items.length + ".");
+      L.push("");
+      L.push("## 2. Recursos abiertos seleccionados");
+      L.push("");
+      items.forEach((it, idx) => {
+        L.push("### 2." + (idx + 1) + ". " + it.titulo);
+        L.push("");
+        L.push("Fuente: " + it.fuentes.map((f) => FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f).join(" y ") + " (" + it.tipoRegistro.toLowerCase() + ").");
+        if (it.autoriaOInstitucion) L.push("Autoría o institución: " + it.autoriaOInstitucion + ".");
+        if (it.anio) L.push("Año: " + it.anio + ".");
+        if (it.tipoMaterial) L.push("Tipo de material: " + it.tipoMaterial + ".");
+        if (it.licencia) L.push("Licencia: " + it.licencia + ".");
+        if (it.url) L.push("Enlace oficial: " + it.url);
+        if (it.resumen) L.push("Resumen: " + it.resumen);
+        L.push("Borrador APA 7.ª edición (revisar manualmente): " + it.citaApa);
+        L.push("");
+      });
+      L.push("## 3. Referencias orientativas (borrador APA 7.ª edición)");
+      L.push("");
+      items.forEach((it, idx) => L.push(String(idx + 1) + ". " + it.citaApa));
+      L.push("");
+      return L.join("\n");
+    }
+    if (tab === "transversales") {
+      const sTr = estado.porPestana.transversales;
+      L.push("# Dosier de temas transversales: " + (termino || sTr.transversal));
+      L.push("");
+      L.push("## 1. Encuadre pedagógico");
+      L.push("");
+      L.push("1.1. Eje transversal: " + sTr.transversal + ".");
+      L.push("1.2. Etapa educativa: " + sTr.etapa + ".");
+      L.push("1.3. Tipo de material: " + sTr.tipoMaterial + ".");
+      L.push("1.4. Fecha de exportación: " + fecha + ".");
+      L.push("1.5. Recursos incluidos: " + items.length + ".");
       L.push("");
       L.push("## 2. Recursos abiertos seleccionados");
       L.push("");
@@ -3935,7 +4200,9 @@
     } else if (estado.tabActiva === "estadistica" || estado.tabActiva === "geopolitica") {
       elNotaExportacion.textContent = "El CSV incluye organismo, código de tabla y enlace directo; importa el .csv en Google Sheets o sube el .md a Gemini Notebook y Google Docs.";
     } else if (estado.tabActiva === "rea") {
-      elNotaExportacion.textContent = "El CSV incluye disciplina, etapa, eje transversal, tipo y licencia; sube el .md a Google Docs o Gemini Notebook para diseñar situaciones de aprendizaje.";
+      elNotaExportacion.textContent = "El CSV incluye disciplina, etapa, tipo y licencia; sube el .md a Google Docs o Gemini Notebook para diseñar situaciones de aprendizaje.";
+    } else if (estado.tabActiva === "transversales") {
+      elNotaExportacion.textContent = "El CSV incluye eje transversal, etapa, tipo y licencia; sube el .md a Google Docs o Gemini Notebook para preparar sesiones transversales.";
     } else {
       elNotaExportacion.textContent = "Importa el archivo .csv en Google Sheets mediante Archivo > Importar, o sube el archivo .md como fuente directa en Gemini Notebook y Google Docs.";
     }
@@ -3988,7 +4255,7 @@
     let primeraEstacionAemet = null;
     aPintar.forEach((it) => {
       const sel = s.seleccionados.has(it.id);
-      const tieneMiniatura = (it.dominio === "arte" || it.dominio === "rea") && Boolean(it.miniatura);
+      const tieneMiniatura = (it.dominio === "arte" || it.dominio === "historia" || it.dominio === "rea" || it.dominio === "transversales") && Boolean(it.miniatura);
       const li = crearEl(
         "li",
         "tarjeta-resultado" + (tieneMiniatura ? " con-miniatura" : "") + (sel ? " seleccionada" : "")
@@ -4044,7 +4311,7 @@
       } else if (it.tipoRegistro) {
         tags.appendChild(crearEl("span", "etiqueta", it.tipoRegistro));
       }
-      if ((it.dominio === "arte" || it.dominio === "rea") && it.licencia) {
+      if ((it.dominio === "arte" || it.dominio === "rea" || it.dominio === "transversales") && it.licencia) {
         tags.appendChild(crearEl("span", "etiqueta " + (it.accesoAbierto ? "etiqueta-oa" : ""), it.licencia));
       } else if (it.accesoAbierto) {
         tags.appendChild(crearEl("span", "etiqueta etiqueta-oa", it.accesoAbiertoTexto));
@@ -4072,9 +4339,10 @@
         if (it.organismo) meta.push(it.organismo);
         if (it.codigoTabla) meta.push("Código: " + it.codigoTabla);
         if (it.periodo) meta.push(it.periodo);
-      } else if (it.dominio === "rea") {
+      } else if (it.dominio === "rea" || it.dominio === "transversales") {
         if (it.autoriaOInstitucion) meta.push(it.autoriaOInstitucion);
         if (it.anio) meta.push(String(it.anio));
+        if (it.dominio === "transversales" && it.temaTransversal && it.temaTransversal !== "Todos los ejes") meta.push(it.temaTransversal);
         if (it.etapa && it.etapa !== "Todas las etapas") meta.push(it.etapa);
         if (it.tipoMaterial && it.tipoMaterial !== "Todos") meta.push(it.tipoMaterial);
       } else {
@@ -4197,8 +4465,10 @@
     elTermino.placeholder = cfg.placeholder;
     elTermino.value = s.termino;
     elLabelTermino.textContent = cfg.mostrarRea
-      ? "Tema o palabra clave (opcional si eliges disciplina o tema transversal)"
-      : "Tema o palabra clave";
+      ? "Tema o palabra clave (opcional si eliges disciplina)"
+      : (cfg.mostrarTransversales
+        ? "Tema o palabra clave (opcional si eliges eje transversal)"
+        : "Tema o palabra clave");
     elAnioDesde.value = s.anioDesde;
     elAnioHasta.value = s.anioHasta;
     elIdioma.value = s.idioma;
@@ -4209,6 +4479,7 @@
     elGrupoAnioHasta.hidden = !cfg.mostrarAnios;
     elGrupoIdioma.hidden = !cfg.mostrarIdioma;
     elControlesRea.hidden = !cfg.mostrarRea;
+    elControlesTrans.hidden = !cfg.mostrarTransversales;
     elWrapSoloOA.hidden = !cfg.mostrarSoloOA;
 
     if (cfg.mostrarRea) {
@@ -4216,10 +4487,17 @@
       elReaEtapa.value = s.etapa;
       elReaTipo.value = s.tipoMaterial;
       elReaIdioma.value = s.idiomaRea;
-      elReaTransversal.value = s.transversal;
       elReaPriorizarLicencia.checked = s.priorizarLicencia;
-      elReaChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === s.transversal));
       sincronizarConsultaRea(false);
+    }
+    if (cfg.mostrarTransversales) {
+      elTransEje.value = s.transversal;
+      elTransEtapa.value = s.etapa;
+      elTransTipo.value = s.tipoMaterial;
+      elTransIdioma.value = s.idiomaRea;
+      elTransPriorizarLicencia.checked = s.priorizarLicencia;
+      elTransChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === s.transversal));
+      sincronizarConsultaTransversales(false);
     }
 
     renderizarIndicadores();
@@ -4389,7 +4667,7 @@
       s.activas.add("aemet");
     }
 
-    if (!termino && !cfg.mostrarRea) {
+    if (!termino && !cfg.mostrarRea && !cfg.mostrarTransversales) {
       elValidacion.textContent = "Escribe un tema o palabra clave antes de iniciar la búsqueda.";
       elValidacion.hidden = false;
       elTermino.focus();
@@ -4427,12 +4705,11 @@
     if (infoInd) elTermino.value = s.termino;
     renderizarIndicadores();
 
-    const params = { termino, anioDesde, anioHasta, idioma, limite, indicadorClave };
+    const params = { termino, anioDesde, anioHasta, idioma, limite, indicadorClave, dominioOrigen: tab };
     if (cfg.mostrarRea) {
       const built = construirConsultaRea(s);
       params.disciplina = s.disciplina;
       params.etapa = s.etapa;
-      params.transversal = s.transversal;
       params.tipoMaterial = s.tipoMaterial;
       params.idiomaRea = s.idiomaRea;
       params.priorizarLicencia = s.priorizarLicencia;
@@ -4440,6 +4717,17 @@
         ? elReaConsultaConstruida.value.replace(/\b(AND|OR|NOT)\b/g, " ").replace(/["()]/g, " ").replace(/\s+/g, " ").trim()
         : built.simple;
       sincronizarConsultaRea(false);
+    } else if (cfg.mostrarTransversales) {
+      const built = construirConsultaTransversales(s);
+      params.transversal = s.transversal;
+      params.etapa = s.etapa;
+      params.tipoMaterial = s.tipoMaterial;
+      params.idiomaRea = s.idiomaRea;
+      params.priorizarLicencia = s.priorizarLicencia;
+      params.querySimple = s.consultaEditadaManual && elTransConsultaConstruida.value.trim()
+        ? elTransConsultaConstruida.value.replace(/\b(AND|OR|NOT)\b/g, " ").replace(/["()]/g, " ").replace(/\s+/g, " ").trim()
+        : built.simple;
+      sincronizarConsultaTransversales(false);
     }
     s.ultimaConsultaParams = params;
 
@@ -4537,21 +4825,6 @@
   elReaIdioma.addEventListener("change", () => {
     estado.porPestana.rea.idiomaRea = elReaIdioma.value;
   });
-  elReaTransversal.addEventListener("change", () => {
-    estado.porPestana.rea.transversal = elReaTransversal.value;
-    elReaChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === elReaTransversal.value));
-    sincronizarConsultaRea(false);
-  });
-  elReaChips.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const val = btn.dataset.transversal;
-      const sRea = estado.porPestana.rea;
-      sRea.transversal = sRea.transversal === val ? "Ninguno en concreto" : val;
-      elReaTransversal.value = sRea.transversal;
-      elReaChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === sRea.transversal));
-      sincronizarConsultaRea(false);
-    });
-  });
   elReaPriorizarLicencia.addEventListener("change", () => {
     estado.porPestana.rea.priorizarLicencia = elReaPriorizarLicencia.checked;
   });
@@ -4563,6 +4836,46 @@
   });
   elBtnRegenerarRea.addEventListener("click", () => {
     sincronizarConsultaRea(true);
+    mostrarToast("Consulta regenerada a partir de los filtros.");
+  });
+
+  elTransEje.addEventListener("change", () => {
+    estado.porPestana.transversales.transversal = elTransEje.value;
+    elTransChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === elTransEje.value));
+    sincronizarConsultaTransversales(false);
+  });
+  elTransChips.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = btn.dataset.transversal;
+      const sTr = estado.porPestana.transversales;
+      sTr.transversal = sTr.transversal === val ? "Todos los ejes" : val;
+      elTransEje.value = sTr.transversal;
+      elTransChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === sTr.transversal));
+      sincronizarConsultaTransversales(false);
+    });
+  });
+  elTransEtapa.addEventListener("change", () => {
+    estado.porPestana.transversales.etapa = elTransEtapa.value;
+    sincronizarConsultaTransversales(false);
+  });
+  elTransTipo.addEventListener("change", () => {
+    estado.porPestana.transversales.tipoMaterial = elTransTipo.value;
+    sincronizarConsultaTransversales(false);
+  });
+  elTransIdioma.addEventListener("change", () => {
+    estado.porPestana.transversales.idiomaRea = elTransIdioma.value;
+  });
+  elTransPriorizarLicencia.addEventListener("change", () => {
+    estado.porPestana.transversales.priorizarLicencia = elTransPriorizarLicencia.checked;
+  });
+  elTransConsultaConstruida.addEventListener("input", () => {
+    const sTr = estado.porPestana.transversales;
+    sTr.consultaEditadaManual = true;
+    sTr.consultaManualTexto = elTransConsultaConstruida.value;
+    renderizarPanelAsistido();
+  });
+  elBtnRegenerarTrans.addEventListener("click", () => {
+    sincronizarConsultaTransversales(true);
     mostrarToast("Consulta regenerada a partir de los filtros.");
   });
 
@@ -4637,9 +4950,10 @@
 
   async function inicializar() {
     const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get("tab");
+    const tabParamRaw = params.get("tab");
+    const tabParam = tabParamRaw && TAB_ALIASES[tabParamRaw] ? TAB_ALIASES[tabParamRaw] : tabParamRaw;
     const qParam = params.get("q");
-    const tabInicial = tabParam && TABS_CONFIG[tabParam] ? tabParam : "bibliografia";
+    const tabInicial = tabParam && TABS_CONFIG[tabParam] ? tabParam : "historia";
 
     activarPestana(tabInicial);
 
