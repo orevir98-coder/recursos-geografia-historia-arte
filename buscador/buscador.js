@@ -878,11 +878,11 @@
         },
         {
           id: "educarm",
-          nombre: "Recursos Educativos (Educarm)",
+          nombre: "Recursos Educativos REA (Educarm)",
           acceso: "Acceso abierto",
-          descripcion: "Sección pública de recursos educativos de la Consejería de Educación de la Región de Murcia.",
+          descripcion: "Sección pública de recursos educativos abiertos (REA) de la Consejería de Educación de la Región de Murcia.",
           directo: false,
-          urlBase: "https://recursoseducativos.carm.es/"
+          urlBase: "https://recursoseducativos.carm.es/recursos-rea"
         },
         {
           id: "historiana",
