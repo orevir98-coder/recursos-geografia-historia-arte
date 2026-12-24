@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "titulo": "Herramientas para el aula",
+    "subtitulo": "Selección de herramientas visuales y gratuitas para crear líneas del tiempo, mapas narrativos, comparativas visuales, gráficos y materiales interactivos en clase.",
+    "actualizado": "2026-12-24"
+  },
+  "bloques": [
+    "Líneas del tiempo y comparativas visuales",
+    "Mapas narrativos y cartografía interactiva",
+    "Gráficos y datos para el aula",
+    "Creación de materiales y REA"
+  ],
+  "herramientas": [
+    {
+      "id": "timelinejs",
+      "bloque": "Líneas del tiempo y comparativas visuales",
+      "titulo": "TimelineJS",
+      "etiqueta_acceso": "Sin programación",
+      "uso_aula": "Ejes cronológicos interactivos a partir de una hoja de cálculo de Google Sheets, sin programar y con soporte para imágenes y mapas.",
+      "etapa": "ESO y Bachillerato",
+      "url_herramienta": "https://timeline.knightlab.com/"
+    },
+    {
+      "id": "juxtaposejs",
+      "bloque": "Líneas del tiempo y comparativas visuales",
+      "titulo": "JuxtaposeJS",
+      "etiqueta_acceso": "Gratuita · en navegador",
+      "uso_aula": "Comparador deslizante de antes y después para cambios urbanos, paisajes y restauraciones artísticas.",
+      "etapa": "ESO y Bachillerato",
+      "url_herramienta": "https://juxtapose.knightlab.com/"
+    },
+    {
+      "id": "storymapjs",
+      "bloque": "Mapas narrativos y cartografía interactiva",
+      "titulo": "StoryMapJS",
+      "etiqueta_acceso": "Sin programación",
+      "uso_aula": "Relatos geográficos por etapas y recorridos de detalle sobre cuadros y planos históricos.",
+      "etapa": "ESO y Bachillerato",
+      "url_herramienta": "https://storymap.knightlab.com/"
+    },
+    {
+      "id": "umap",
+      "bloque": "Mapas narrativos y cartografía interactiva",
+      "titulo": "uMap",
+      "etiqueta_acceso": "Gratuita · en navegador",
+      "uso_aula": "Creación en español de mapas temáticos por capas incrustables en Moodle o Classroom.",
+      "etapa": "ESO, Bachillerato y FPB",
+      "url_herramienta": "https://umap.openstreetmap.fr/es/"
+    },
+    {
+      "id": "openhistoricalmap",
+      "bloque": "Mapas narrativos y cartografía interactiva",
+      "titulo": "OpenHistoricalMap",
+      "etiqueta_acceso": "Fuente oficial abierta",
+      "uso_aula": "Mapa histórico mundial con deslizador temporal en dominio público.",
+      "etapa": "ESO y Bachillerato",
+      "url_herramienta": "https://www.openhistoricalmap.org/"
+    },
+    {
+      "id": "chronas",
+      "bloque": "Mapas narrativos y cartografía interactiva",
+      "titulo": "Chronas",
+      "etiqueta_acceso": "Gratuita · en navegador",
+      "uso_aula": "Atlas histórico mundial interactivo para contextualizar fronteras, estados y acontecimientos.",
+      "etapa": "ESO y Bachillerato",
+      "url_herramienta": "https://chronas.org/"
+    },
+    {
+      "id": "ign-iberpix",
+      "bloque": "Mapas narrativos y cartografía interactiva",
+      "titulo": "Iberpix y Atlas Nacional de España (IGN)",
+      "etiqueta_acceso": "Fuente oficial abierta",
+      "uso_aula": "Visor oficial español con cartografía temática, perfiles topográficos y comparador de fotografías aéreas históricas.",
+      "etapa": "ESO y Bachillerato",
+      "url_herramienta": "https://www.ign.es/iberpix/visor/"
+    },
+    {
+      "id": "rawgraphs",
+      "bloque": "Gráficos y datos para el aula",
+      "titulo": "RAWGraphs",
+      "etiqueta_acceso": "Gratuita · en navegador",
+      "uso_aula": "Generación visual de gráficos vectoriales (SVG y PNG) pegando tablas CSV del INE o Eurostat, sin registro y en local.",
+      "etapa": "Bachillerato y profesorado",
+      "url_herramienta": "https://rawgraphs.io/"
+    },
+    {
+      "id": "exelearning",
+      "bloque": "Creación de materiales y REA",
+      "titulo": "eXeLearning",
+      "etiqueta_acceso": "Fuente oficial abierta",
+      "uso_aula": "Herramienta oficial libre para diseñar situaciones de aprendizaje y REA exportables a Moodle y web.",
+      "etapa": "Profesorado (ESO, Bachillerato y FPB)",
+      "url_herramienta": "https://exelearning.net/"
+    }
+  ]
+}

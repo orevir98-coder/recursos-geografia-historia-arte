@@ -11,7 +11,7 @@
     "Historia del Arte",
     "Mundo actual",
     "Repositorios de recursos",
-    "Creación y curación de contenido",
+    "Creación y organización de contenidos",
     "Utilidades digitales",
     "Inteligencia artificial"
   ];
@@ -951,6 +951,8 @@
     document.getElementById("rec-descripcion").value = rec ? rec.descripcion || "" : "";
     document.getElementById("rec-etiquetas").value =
       rec && Array.isArray(rec.etiquetas) ? rec.etiquetas.join(", ") : "";
+    const chkDestacado = document.getElementById("rec-destacado-curso");
+    if (chkDestacado) chkDestacado.checked = Boolean(rec && rec.destacado_curso);
     elRecImagenUrl.value = rec ? rec.imagen || "" : "";
     elRecEncuadre.value = encuadreValido(rec && rec.encuadre_imagen);
     elRecCredito.value = rec ? rec.credito_imagen || "" : "";
@@ -1479,6 +1481,8 @@
     const imagenRuta = elRecImagenUrl.value.trim() || RESPALDO_IMAGEN;
     const encuadre = encuadreValido(elRecEncuadre.value);
     const creditoImagen = elRecCredito.value.trim();
+    const chkDestacado = document.getElementById("rec-destacado-curso");
+    const destacadoCurso = Boolean(chkDestacado && chkDestacado.checked);
 
     if (!titulo || !url || !disciplina || !categoria) return;
 
@@ -1519,6 +1523,7 @@
       credito_imagen: creditoImagen,
       es_local: /^\.\/archivos\//.test(url),
       aviso_origen: previo ? previo.aviso_origen || "" : "",
+      destacado_curso: destacadoCurso,
       fecha_alta: previo && previo.fecha_alta ? previo.fecha_alta : new Date().toISOString().slice(0, 10)
     };
 

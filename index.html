@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="./assets/img/hero-cartografia.webp?v=20261223final">
-  <link rel="stylesheet" href="./css/estilos.css?v=20261223u1">
+  <link rel="stylesheet" href="./css/estilos.css?v=20261224u4">
   <noscript><style>#estado-carga{display:none}</style></noscript>
 </head>
 <body>
@@ -64,8 +64,10 @@
       <span class="cabecera-separador" aria-hidden="true"></span>
       <nav class="cabecera-nav" aria-label="Navegación principal">
         <a href="https://www.murciaeduca.es/cprregiondemurcia/sitio/" class="nav-enlace" target="_blank" rel="noopener noreferrer">CPR Región de Murcia</a>
-        <a href="#catalogo" class="nav-enlace" id="nav-catalogo">Catálogo</a>
+        <a href="#catalogo" class="nav-enlace nav-enlace-activo" id="nav-catalogo" aria-current="page">Catálogo</a>
+        <a href="./curso/" class="nav-enlace">Herramientas</a>
         <a href="./buscador/" class="nav-enlace">Buscador</a>
+        <a href="./licencias/" class="nav-enlace">Licencias</a>
       </nav>
     </div>
   </header>
@@ -219,9 +221,9 @@
                   <path d="M5.4 10.5 7.4 12.6 9.5 10.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </a>
-              <p class="pie-licencia-texto">Selección y textos propios bajo licencia <a class="pie-licencia-enlace" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>, salvo el logotipo institucional, las imágenes con crédito propio y los recursos externos enlazados.</p>
+              <p class="pie-licencia-texto">Selección y textos propios bajo licencia <a class="pie-licencia-enlace" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>, salvo el logotipo institucional, las imágenes con crédito propio y los recursos externos enlazados · <a class="pie-licencia-enlace" href="./licencias/">Guía de licencias del portal</a></p>
             </div>
-            <p class="pie-actualizacion" id="pie-actualizacion">Última actualización: 2026-12-22</p>
+            <p class="pie-actualizacion" id="pie-actualizacion">Última actualización: 2026-12-24</p>
           </div>
         </div>
       </div>
@@ -434,6 +436,13 @@
           <input type="text" id="rec-etiquetas" placeholder="cartografía, datos oficiales, patrimonio">
         </div>
 
+        <div class="campo-form campo-checkbox-wrap">
+          <label class="campo-checkbox" for="rec-destacado-curso">
+            <input type="checkbox" id="rec-destacado-curso">
+            <span>Destacar en la pestaña Herramientas</span>
+          </label>
+        </div>
+
         <fieldset class="grupo-imagen-form">
           <legend>Fotografía del recurso</legend>
           <div class="campo-form">
@@ -540,7 +549,7 @@
 
   <div class="aviso-toast" id="aviso-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./js/github-api.js?v=20261223u1" defer></script>
-  <script src="./js/app.js?v=20261224u1" defer></script>
+  <script src="./js/github-api.js?v=20261224u3" defer></script>
+  <script src="./js/app.js?v=20261224u3" defer></script>
 </body>
 </html>

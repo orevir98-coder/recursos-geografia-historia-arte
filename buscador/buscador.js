@@ -28,11 +28,14 @@
 
   let catalogoCurado = null;
 
-  // ==================== CONFIGURACIÓN DE LAS SIETE PESTAÑAS ====================
+  // ==================== CONFIGURACIÓN DE LAS CINCO PESTAÑAS ====================
 
   const TAB_ALIASES = {
     archivos: "historia",
-    geografia: "estadistica"
+    estadistica: "datos",
+    geografia: "datos",
+    geopolitica: "datos",
+    transversales: "rea"
   };
 
   const TABS_CONFIG = {
@@ -40,106 +43,37 @@
       id: "historia",
       nombre: "Historia",
       boton: "Buscar en Historia",
-      placeholder: "Ej.: Cantón de Cartagena, Guerra Civil, Alfonso X, Ilustración…",
+      placeholder: "Ej.: Cantón de Cartagena, Guerra Civil española, Alfonso X, Ilustración…",
       mostrarAnios: true,
       mostrarIdioma: true,
       mostrarSoloOA: false,
-      mostrarIndicadores: false,
       mostrarRea: false,
-      mostrarTransversales: false,
+      mostrarComparador: false,
       tituloAsistido: "Archivos históricos, hemerotecas y fuentes primarias",
-      descripcionAsistido: "Portales institucionales de consulta directa o manual. Copia la consulta preparada en un clic o abre directamente cada archivo, hemeroteca o base documental.",
-      nota: "Fuentes primarias, archivos históricos, prensa digitalizada, patrimonio documental y obras de referencia.",
+      descripcionAsistido: "Portales institucionales, archivos y hemerotecas de consulta directa o manual. Copia la consulta preparada en un clic o abre directamente cada repositorio.",
+      nota: "Fuentes primarias, archivos históricos, prensa digitalizada, patrimonio documental y obras de referencia histórica.",
       fuentes: [
         { id: "europeana_hist", nombre: "Europeana (archivos y prensa)", tipo: "Patrimonio europeo (puente)", requiereProxy: "europeana" },
-        { id: "archive_hist", nombre: "Internet Archive (archivo histórico)", tipo: "Archivo histórico abierto" },
+        { id: "archive_hist", nombre: "Internet Archive", tipo: "Archivo histórico abierto" },
         { id: "commons_hist", nombre: "Wikimedia Commons (mapas y archivos)", tipo: "Archivo histórico / multimedia" },
         { id: "datosgob_arch", nombre: "datos.gob.es", tipo: "Datos abiertos de España" },
         { id: "wikidata", nombre: "Wikidata", tipo: "Base de datos estructurada" },
         { id: "wikipedia", nombre: "Wikipedia en español", tipo: "Obra de consulta general" }
       ]
     },
-    estadistica: {
-      id: "estadistica",
-      nombre: "Geografía, economía y clima",
-      boton: "Buscar datos y clima",
-      placeholder: "Ej.: población, desempleo, PIB, clima, Murcia, Cartagena…",
-      mostrarAnios: true,
-      mostrarIdioma: false,
-      mostrarSoloOA: false,
-      mostrarIndicadores: true,
-      mostrarRea: false,
-      mostrarTransversales: false,
-      tituloAsistido: "Organismos estadísticos, climáticos y cartografía oficial",
-      descripcionAsistido: "Portales oficiales sin API abierta directa o que exigen registro para descarga masiva. Copia la consulta preparada o abre cada catálogo en una pestaña nueva.",
-      nota: "Estadística oficial europea, española e internacional, indicadores territoriales y climatología AEMET.",
-      fuentes: [
-        { id: "eurostat", nombre: "Eurostat", tipo: "Estadística europea" },
-        { id: "worldbank", nombre: "Banco Mundial", tipo: "Indicador internacional" },
-        { id: "unsd", nombre: "ONU (UNSD SDG)", tipo: "Indicador ODS" },
-        { id: "owid_est", nombre: "Our World in Data", tipo: "Serie interactiva y CSV" },
-        { id: "ine", nombre: "INE (servicios.ine.es)", tipo: "Estadística oficial española" },
-        { id: "aemet", nombre: "AEMET (estaciones y climogramas)", tipo: "Climatología oficial (puente)", requiereProxy: "aemet" }
-      ]
-    },
-    arte: {
-      id: "arte",
-      nombre: "Arte, fotografía y cine",
-      boton: "Buscar obras, fotos y archivo",
-      placeholder: "Ej.: Velázquez, Goya, Alhambra, Mona Lisa, Cartagena…",
-      mostrarAnios: false,
-      mostrarIdioma: false,
-      mostrarSoloOA: true,
-      mostrarIndicadores: false,
-      mostrarRea: false,
-      mostrarTransversales: false,
-      tituloAsistido: "Museos, fototecas y filmotecas (búsqueda asistida)",
-      descripcionAsistido: "Colecciones patrimoniales, fotografía histórica y archivos cinematográficos sin API abierta directa en navegador. Usa la pasarela de Wikidata en directo para Prado, Louvre y UNESCO, o abre cada portal oficial.",
-      nota: "Museos abiertos con miniatura verificada, fichas de Wikidata (Museo del Prado, Museo del Louvre y UNESCO), archivo visual de Internet Archive y Wikimedia Commons.",
-      fuentes: [
-        { id: "met", nombre: "Met Museum", tipo: "Colección de museo" },
-        { id: "aic", nombre: "Art Institute of Chicago", tipo: "Colección de museo" },
-        { id: "cleveland", nombre: "Cleveland Museum of Art", tipo: "Colección de museo" },
-        { id: "vam", nombre: "Victoria and Albert Museum", tipo: "Colección de museo" },
-        { id: "wikidata_arte", nombre: "Wikidata (Prado, Louvre, UNESCO)", tipo: "Pasarela patrimonial" },
-        { id: "archive_arte", nombre: "Internet Archive (imagen y cine)", tipo: "Archivo histórico abierto" },
-        { id: "commons", nombre: "Wikimedia Commons", tipo: "Archivo multimedia libre" },
-        { id: "europeana", nombre: "Europeana", tipo: "Patrimonio europeo (puente)", requiereProxy: "europeana" }
-      ]
-    },
-    geopolitica: {
-      id: "geopolitica",
-      nombre: "Geopolítica y conflictos",
-      boton: "Buscar series y conflictos",
-      placeholder: "Ej.: conflictos, democracia, gasto militar, derechos humanos…",
-      mostrarAnios: true,
-      mostrarIdioma: true,
-      mostrarSoloOA: false,
-      mostrarIndicadores: true,
-      mostrarRea: false,
-      mostrarTransversales: false,
-      tituloAsistido: "Índices geopolíticos y bases de conflictos (búsqueda asistida)",
-      descripcionAsistido: "La API directa de UCDP requiere token de acceso; sus series agregadas sí pueden consultarse aquí mediante Our World in Data. El resto requiere descarga web o registro académico gratuito.",
-      nota: "Series comparadas de Our World in Data (incluyendo Freedom House, V-Dem, UCDP y SIPRI) y entidades geopolíticas de Wikidata.",
-      fuentes: [
-        { id: "owid_geo", nombre: "Our World in Data", tipo: "Serie geopolítica y CSV" },
-        { id: "wikidata_geo", nombre: "Wikidata", tipo: "Base de datos estructurada" }
-      ]
-    },
     bibliografia: {
       id: "bibliografia",
       nombre: "Bibliografía",
       boton: "Buscar bibliografía",
-      placeholder: "Ej.: Cantón de Cartagena, Guerra Civil española, reforma agraria…",
+      placeholder: "Ej.: reforma agraria Segunda República, Cantón de Cartagena, despoblación…",
       mostrarAnios: true,
       mostrarIdioma: true,
       mostrarSoloOA: true,
-      mostrarIndicadores: false,
       mostrarRea: false,
-      mostrarTransversales: false,
-      tituloAsistido: "Otras bases bibliográficas e institucionales (búsqueda asistida)",
-      descripcionAsistido: "Bases sin API pública abierta o con acceso institucional. Copia la consulta preparada o abre directamente cada buscador con tus propias credenciales.",
-      nota: "Repositorios académicos y editoriales en acceso abierto con deduplicación automática por DOI y título.",
+      mostrarComparador: false,
+      tituloAsistido: "Otras bases bibliográficas e institucionales",
+      descripcionAsistido: "Bases académicas sin API pública abierta o con suscripción institucional. Copia la consulta preparada o abre cada buscador con tus propias credenciales.",
+      nota: "Literatura científica y repositorios académicos en acceso abierto con deduplicación automática por DOI y título.",
       fuentes: [
         { id: "openalex", nombre: "OpenAlex", tipo: "Bibliografía académica" },
         { id: "crossref", nombre: "Crossref", tipo: "Bibliografía académica" },
@@ -151,50 +85,106 @@
         { id: "core", nombre: "CORE", tipo: "Acceso abierto (puente)", requiereProxy: "core" }
       ]
     },
-    rea: {
-      id: "rea",
-      nombre: "REA",
-      boton: "Buscar REA",
-      placeholder: "Ej.: Revolución Industrial, Barroco, paisaje mediterráneo… (opcional)",
+    arte: {
+      id: "arte",
+      nombre: "Arte, patrimonio e imagen",
+      boton: "Buscar obras y archivos",
+      placeholder: "Ej.: Velázquez, Goya, Alhambra, arquitectura romana, Cartagena…",
       mostrarAnios: false,
       mostrarIdioma: false,
       mostrarSoloOA: true,
-      mostrarIndicadores: false,
-      mostrarRea: true,
-      mostrarTransversales: false,
-      tituloAsistido: "Repositorios REA de Geografía, Historia e Historia del Arte",
-      descripcionAsistido: "Acceso a los principales bancos públicos de recursos educativos abiertos (Procomún, EDIA/CeDeC, REARM, Educarm REA y proyectos autonómicos). Copia la consulta preparada o abre cada portal.",
-      nota: "Recursos educativos abiertos de Geografía, Historia e Historia del Arte en repositorios públicos y colaborativos.",
+      mostrarRea: false,
+      mostrarComparador: false,
+      tituloAsistido: "Museos, fototecas y filmotecas oficiales",
+      descripcionAsistido: "Colecciones patrimoniales, fotografía histórica y archivos cinematográficos sin API abierta directa en navegador. Pulsa cualquier obra de la galería para abrir la vista ampliada.",
+      nota: "Galería museográfica con miniaturas verificadas, fichas de Wikidata (Museo del Prado, Museo del Louvre y UNESCO), Internet Archive y Wikimedia Commons.",
       fuentes: [
-        { id: "openalex_rea", nombre: "OpenAlex (REA y didáctica)", tipo: "Bibliografía y acceso abierto" },
+        { id: "met", nombre: "Met Museum", tipo: "Colección de museo" },
+        { id: "aic", nombre: "Art Institute of Chicago", tipo: "Colección de museo" },
+        { id: "cleveland", nombre: "Cleveland Museum of Art", tipo: "Colección de museo" },
+        { id: "vam", nombre: "Victoria and Albert Museum", tipo: "Colección de museo" },
+        { id: "wikidata_arte", nombre: "Wikidata (Prado, Louvre, UNESCO)", tipo: "Pasarela patrimonial" },
+        { id: "archive_arte", nombre: "Internet Archive (imagen y cine)", tipo: "Archivo histórico abierto" },
+        { id: "commons", nombre: "Wikimedia Commons", tipo: "Archivo multimedia libre" },
+        { id: "europeana", nombre: "Europeana", tipo: "Patrimonio europeo (puente)", requiereProxy: "europeana" }
+      ]
+    },
+    datos: {
+      id: "datos",
+      nombre: "Datos, mapas y comparativas",
+      boton: "Buscar tablas y estaciones",
+      placeholder: "Ej.: población, desempleo, PIB, Cartagena, Murcia…",
+      mostrarAnios: true,
+      mostrarIdioma: false,
+      mostrarSoloOA: false,
+      mostrarRea: false,
+      mostrarComparador: true,
+      tituloAsistido: "Fuentes primarias de estadística, cartografía y geopolítica",
+      descripcionAsistido: "Acceso directo a los organismos oficiales productores de datos, mapas y series geopolíticas. Las síntesis divulgativas se ofrecen solo como enlace secundario opcional.",
+      nota: "Usa el comparador superior para graficar 14 indicadores oficiales, o busca aquí tablas en vivo de Eurostat, Banco Mundial, ONU, INE y estaciones AEMET.",
+      fuentes: [
+        { id: "eurostat", nombre: "Eurostat", tipo: "Estadística europea" },
+        { id: "worldbank", nombre: "Banco Mundial", tipo: "Indicador internacional" },
+        { id: "unsd", nombre: "ONU (UNSD SDG)", tipo: "Indicador ODS" },
+        { id: "ine", nombre: "INE (servicios.ine.es)", tipo: "Estadística oficial española" },
+        { id: "aemet", nombre: "AEMET (estaciones y climogramas)", tipo: "Climatología oficial (puente)", requiereProxy: "aemet" },
+        { id: "wikidata_geo", nombre: "Wikidata", tipo: "Base de datos estructurada" }
+      ]
+    },
+    rea: {
+      id: "rea",
+      nombre: "REA y temas transversales",
+      boton: "Buscar REA y guías",
+      placeholder: "Ej.: Revolución Industrial, emergencia climática, coeducación… (opcional)",
+      mostrarAnios: false,
+      mostrarIdioma: false,
+      mostrarSoloOA: true,
+      mostrarRea: true,
+      mostrarComparador: false,
+      tituloAsistido: "Repositorios públicos de REA y portales transversales",
+      descripcionAsistido: "Bancos oficiales de recursos educativos abiertos (Procomún, EDIA/CeDeC, REARM, Educarm REA) y organismos para sostenibilidad, igualdad, derechos humanos y alfabetización mediática.",
+      nota: "Panel unificado para buscar materiales didácticos y guías sobre disciplinas curriculares y ejes transversales con prioridad en licencias abiertas.",
+      fuentes: [
+        { id: "openalex_rea", nombre: "OpenAlex (REA y educación)", tipo: "Bibliografía y acceso abierto" },
         { id: "zenodo_rea", nombre: "Zenodo (abierto / docente)", tipo: "Repositorio abierto" },
         { id: "wikibooks_rea", nombre: "Wikilibros", tipo: "Recurso colaborativo abierto" },
         { id: "wikiversity_rea", nombre: "Wikiversidad", tipo: "Recurso colaborativo abierto" },
         { id: "commons_rea", nombre: "Wikimedia Commons", tipo: "Recurso colaborativo abierto" }
       ]
-    },
-    transversales: {
-      id: "transversales",
-      nombre: "Temas transversales",
-      boton: "Buscar temas transversales",
-      placeholder: "Ej.: emergencia climática, coeducación, refugio, desinformación… (opcional)",
-      mostrarAnios: false,
-      mostrarIdioma: false,
-      mostrarSoloOA: true,
-      mostrarIndicadores: false,
-      mostrarRea: false,
-      mostrarTransversales: true,
-      tituloAsistido: "Portales institucionales para temas transversales",
-      descripcionAsistido: "Guías didácticas, campañas y materiales educativos oficiales sobre ODS, igualdad, derechos humanos, verificación de información, migraciones y ciudadanía europea.",
-      nota: "Materiales abiertos sobre sostenibilidad y ODS, igualdad, derechos humanos, memoria democrática, alfabetización mediática, migraciones y patrimonio.",
-      fuentes: [
-        { id: "openalex_trans", nombre: "OpenAlex (educación y ejes)", tipo: "Bibliografía y acceso abierto" },
-        { id: "zenodo_trans", nombre: "Zenodo (abierto / docente)", tipo: "Repositorio abierto" },
-        { id: "wikibooks_trans", nombre: "Wikilibros", tipo: "Recurso colaborativo abierto" },
-        { id: "wikiversity_trans", nombre: "Wikiversidad", tipo: "Recurso colaborativo abierto" },
-        { id: "commons_trans", nombre: "Wikimedia Commons", tipo: "Recurso colaborativo abierto" }
-      ]
     }
+  };
+
+  const EJEMPLOS_POR_TAB = {
+    historia: [
+      { etiqueta: "Cantón de Cartagena", termino: "Cantón de Cartagena" },
+      { etiqueta: "Guerra Civil española", termino: "Guerra Civil española" },
+      { etiqueta: "Alfonso X el Sabio", termino: "Alfonso X" },
+      { etiqueta: "Ilustración en España", termino: "Ilustración España" }
+    ],
+    bibliografia: [
+      { etiqueta: "Reforma agraria Segunda República", termino: "reforma agraria Segunda República" },
+      { etiqueta: "Cantón de Cartagena", termino: "Cantón de Cartagena" },
+      { etiqueta: "Despoblación rural España", termino: "despoblación rural España" },
+      { etiqueta: "Didáctica de la Historia", termino: "didáctica de la Historia" }
+    ],
+    arte: [
+      { etiqueta: "Velázquez", termino: "Velázquez" },
+      { etiqueta: "Goya", termino: "Goya" },
+      { etiqueta: "Alhambra", termino: "Alhambra" },
+      { etiqueta: "Arquitectura romana", termino: "roman architecture" }
+    ],
+    datos: [
+      { etiqueta: "Clima Murcia (AEMET)", termino: "Murcia", soloAemet: true },
+      { etiqueta: "Clima Cartagena (AEMET)", termino: "Cartagena", soloAemet: true },
+      { etiqueta: "Desempleo", termino: "desempleo" },
+      { etiqueta: "Población activa", termino: "población activa" }
+    ],
+    rea: [
+      { etiqueta: "Revolución Industrial", termino: "Revolución Industrial", ambito: "disc:Historia" },
+      { etiqueta: "Paisaje mediterráneo", termino: "paisaje mediterráneo", ambito: "disc:Geografía" },
+      { etiqueta: "Emergencia climática", termino: "emergencia climática", ambito: "eje:Sostenibilidad, clima y ODS" },
+      { etiqueta: "Coeducación", termino: "coeducación", ambito: "eje:Igualdad de género y coeducación" }
+    ]
   };
 
   const FUENTES_INFO = {};
@@ -204,120 +194,141 @@
     });
   });
 
-  // ==================== INDICADORES Y ACCESOS RÁPIDOS ====================
+  // ==================== COMPARADOR: 14 INDICADORES Y PAÍSES VERIFICADOS ====================
 
-  const INDICADORES_ESTADISTICA = {
-    poblacion: {
-      etiqueta: "Población total",
-      termino: "población",
-      eurostat: "tps00001",
-      eurostatNombre: "Población a 1 de enero (España)",
-      eurostatUnidad: "habitantes",
-      wb: "SP.POP.TOTL",
-      wbNombre: "Población total (España)",
-      wbUnidad: "habitantes",
-      ineTerm: "población",
-      sdgTerm: "population",
-      owidTerm: "population"
-    },
-    desempleo: {
-      etiqueta: "Tasa de desempleo",
-      termino: "desempleo",
-      eurostat: "une_rt_a",
-      eurostatNombre: "Tasa de desempleo anual (España)",
-      eurostatUnidad: "%",
-      wb: "SL.UEM.TOTL.ZS",
-      wbNombre: "Desempleo total (% población activa, España)",
-      wbUnidad: "%",
-      ineTerm: "población activa",
-      sdgTerm: "unemployment",
-      owidTerm: "unemployment"
-    },
-    pib: {
-      etiqueta: "PIB per cápita",
-      termino: "PIB",
-      eurostat: "sdg_08_10",
-      eurostatNombre: "PIB real per cápita (España)",
-      eurostatUnidad: "€ por habitante",
-      wb: "NY.GDP.PCAP.CD",
-      wbNombre: "PIB per cápita a precios actuales (España)",
-      wbUnidad: "USD",
-      ineTerm: "contabilidad",
-      sdgTerm: "gdp",
-      owidTerm: "gdp per capita"
-    },
-    esperanza_vida: {
-      etiqueta: "Esperanza de vida",
-      termino: "esperanza de vida",
-      eurostat: "demo_mlexpec",
-      eurostatNombre: "Esperanza de vida al nacer (España)",
-      eurostatUnidad: "años",
-      wb: "SP.DYN.LE00.IN",
-      wbNombre: "Esperanza de vida al nacer (España)",
-      wbUnidad: "años",
-      ineTerm: "mortalidad",
-      sdgTerm: "mortality",
-      owidTerm: "life expectancy"
-    },
-    fecundidad: {
-      etiqueta: "Tasa de fecundidad",
-      termino: "fecundidad",
-      eurostat: "demo_frate",
-      eurostatNombre: "Tasa de fecundidad (España)",
-      eurostatUnidad: "hijos por mujer",
-      wb: "SP.DYN.TFRT.IN",
-      wbNombre: "Tasa de fertilidad total (España)",
-      wbUnidad: "hijos por mujer",
-      ineTerm: "movimiento natural",
-      sdgTerm: "fertility",
-      owidTerm: "fertility rate"
-    },
-    aemet_murcia: {
-      etiqueta: "Clima AEMET: Murcia",
-      termino: "Murcia",
-      soloAemet: true,
-      requiereProxy: "aemet"
-    },
-    aemet_cartagena: {
-      etiqueta: "Clima AEMET: Cartagena",
-      termino: "Cartagena",
-      soloAemet: true,
-      requiereProxy: "aemet"
-    }
-  };
+  const PAISES_COMPARADOR = [
+    { iso3: "ESP", eu: "ES", nombre: "España", porDefecto: true },
+    { iso3: "FRA", eu: "FR", nombre: "Francia", porDefecto: true },
+    { iso3: "DEU", eu: "DE", nombre: "Alemania", porDefecto: true },
+    { iso3: "ITA", eu: "IT", nombre: "Italia", porDefecto: true },
+    { iso3: "EUU", eu: "EU27_2020", nombre: "Unión Europea", porDefecto: true },
+    { iso3: "PRT", eu: "PT", nombre: "Portugal", porDefecto: false },
+    { iso3: "POL", eu: "PL", nombre: "Polonia", porDefecto: false },
+    { iso3: "GBR", eu: null, nombre: "Reino Unido", porDefecto: false },
+    { iso3: "USA", eu: null, nombre: "Estados Unidos", porDefecto: false },
+    { iso3: "CHN", eu: null, nombre: "China", porDefecto: false }
+  ];
 
-  const INDICADORES_GEOPOLITICA = {
-    freedom_house: {
-      etiqueta: "Freedom House (libertad y democracia)",
-      termino: "Freedom House democracy",
-      owidTerm: "freedom house",
-      wdTerm: "Freedom House"
+  const PALETA_COMPARADOR = ["#1B365D", "#9E4731", "#2D6A4F", "#B07D2B", "#5C4B7D"];
+
+  const INDICADORES_COMPARADOR = [
+    {
+      id: "pib_pc",
+      grupo: "Economía y sociedad",
+      nombre: "PIB per cápita",
+      fuentePreferida: "worldbank",
+      wb: { code: "NY.GDP.PCAP.CD", unidad: "USD", decimales: 0 },
+      eurostat: { code: "sdg_08_10", params: "unit=CLV20_EUR_HAB&na_item=B1GQ", unidad: "€ constantes 2020/hab.", decimales: 0 },
+      ineUrl: "https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736165950&menu=ultiDatos&idp=1254735576581"
     },
-    vdem: {
-      etiqueta: "V-Dem (variedades de democracia)",
-      termino: "V-Dem democracy index",
-      owidTerm: "v-dem",
-      wdTerm: "V-Dem"
+    {
+      id: "desempleo",
+      grupo: "Economía y sociedad",
+      nombre: "Tasa de desempleo",
+      fuentePreferida: "worldbank",
+      wb: { code: "SL.UEM.TOTL.ZS", unidad: "%", decimales: 1 },
+      eurostat: { code: "une_rt_a", params: "sex=T&age=Y15-74&unit=PC_ACT", unidad: "% población activa", decimales: 1 },
+      ineUrl: "https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736176918&menu=ultiDatos&idp=1254735976595"
     },
-    ucdp_conflictos: {
-      etiqueta: "Conflictos armados (UCDP en OWID)",
-      termino: "conflictos armados UCDP",
-      owidTerm: "armed conflict UCDP",
-      wdTerm: "conflicto armado"
+    {
+      id: "inflacion",
+      grupo: "Economía y sociedad",
+      nombre: "Inflación anual",
+      fuentePreferida: "worldbank",
+      wb: { code: "FP.CPI.TOTL.ZG", unidad: "% anual", decimales: 2 },
+      eurostat: { code: "tec00118", params: "", unidad: "% variación anual IPCA", decimales: 1 },
+      ineUrl: "https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736176802&menu=ultiDatos&idp=1254735976607"
     },
-    sipri_militar: {
-      etiqueta: "Gasto militar (SIPRI en OWID)",
-      termino: "gasto militar SIPRI",
-      owidTerm: "military expenditure",
-      wdTerm: "SIPRI"
+    {
+      id: "balanza_comercial",
+      grupo: "Economía y sociedad",
+      nombre: "Balanza comercial",
+      fuentePreferida: "worldbank",
+      wb: { code: "NE.RSB.GNFS.ZS", unidad: "% del PIB", decimales: 1 }
     },
-    terrorismo: {
-      etiqueta: "Terrorismo y violencia política",
-      termino: "terrorism deaths",
-      owidTerm: "terrorism",
-      wdTerm: "terrorismo"
+    {
+      id: "educacion_pib",
+      grupo: "Economía y sociedad",
+      nombre: "Gasto público en educación",
+      fuentePreferida: "eurostat",
+      wb: { code: "SE.XPD.TOTL.GD.ZS", unidad: "% del PIB", decimales: 2 },
+      eurostat: { code: "gov_10a_exp", params: "cofog99=GF09&na_item=TE&sector=S13&unit=PC_GDP", unidad: "% del PIB", decimales: 1 }
+    },
+    {
+      id: "internet",
+      grupo: "Economía y sociedad",
+      nombre: "Acceso a internet",
+      fuentePreferida: "worldbank",
+      wb: { code: "IT.NET.USER.ZS", unidad: "% de la población", decimales: 1 },
+      eurostat: { code: "tin00028", params: "ind_type=IND_TOTAL&indic_is=I_IU3&unit=PC_IND", unidad: "% de personas", decimales: 1 }
+    },
+    {
+      id: "poblacion",
+      grupo: "Demografía y territorio",
+      nombre: "Población total",
+      fuentePreferida: "worldbank",
+      wb: { code: "SP.POP.TOTL", unidad: "habitantes", decimales: 0 },
+      eurostat: { code: "tps00001", params: "", unidad: "habitantes", decimales: 0 },
+      ineUrl: "https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736177095&menu=ultiDatos&idp=1254735572981"
+    },
+    {
+      id: "esperanza_vida",
+      grupo: "Demografía y territorio",
+      nombre: "Esperanza de vida",
+      fuentePreferida: "worldbank",
+      wb: { code: "SP.DYN.LE00.IN", unidad: "años", decimales: 1 },
+      eurostat: { code: "demo_mlexpec", params: "sex=T&age=Y_LT1", unidad: "años", decimales: 1 }
+    },
+    {
+      id: "fecundidad",
+      grupo: "Demografía y territorio",
+      nombre: "Tasa de fecundidad",
+      fuentePreferida: "worldbank",
+      wb: { code: "SP.DYN.TFRT.IN", unidad: "hijos por mujer", decimales: 2 },
+      eurostat: { code: "demo_frate", params: "age=TOTAL", unidad: "hijos por mujer", decimales: 2 }
+    },
+    {
+      id: "mayores_65",
+      grupo: "Demografía y territorio",
+      nombre: "Población mayor de 65 años",
+      fuentePreferida: "worldbank",
+      wb: { code: "SP.POP.65UP.TO.ZS", unidad: "% de la población", decimales: 1 },
+      eurostat: { code: "tps00028", params: "", unidad: "% de la población", decimales: 1 }
+    },
+    {
+      id: "urbana",
+      grupo: "Demografía y territorio",
+      nombre: "Población urbana",
+      fuentePreferida: "worldbank",
+      wb: { code: "SP.URB.TOTL.IN.ZS", unidad: "% de la población", decimales: 1 }
+    },
+    {
+      id: "co2_pc",
+      grupo: "Clima, energía y geopolítica",
+      nombre: "Emisiones de CO₂ per cápita",
+      fuentePreferida: "worldbank",
+      wb: { code: "EN.GHG.CO2.PC.CE.AR5", unidad: "t CO₂ eq/hab.", decimales: 2 },
+      eurostat: { code: "sdg_13_10", params: "src_crf=TOTXMEMO&unit=T_HAB", unidad: "t CO₂ eq/hab.", decimales: 2 },
+      owidUrl: "https://ourworldindata.org/co2-emissions"
+    },
+    {
+      id: "renovables",
+      grupo: "Clima, energía y geopolítica",
+      nombre: "Consumo de energías renovables",
+      fuentePreferida: "eurostat",
+      wb: { code: "EG.FEC.RNEW.ZS", unidad: "% consumo final", decimales: 1 },
+      eurostat: { code: "sdg_07_40", params: "nrg_bal=REN", unidad: "% consumo bruto final", decimales: 1 }
+    },
+    {
+      id: "militar_pib",
+      grupo: "Clima, energía y geopolítica",
+      nombre: "Gasto militar sobre el PIB",
+      fuentePreferida: "worldbank",
+      wb: { code: "MS.MIL.XPND.GD.ZS", unidad: "% del PIB", decimales: 2 },
+      primariaExtra: { nombre: "SIPRI Databases", url: "https://www.sipri.org/databases" },
+      owidUrl: "https://ourworldindata.org/military-spending"
     }
-  };
+  ];
 
   const ES_EN_ESTADISTICA = {
     poblacion: "population",
@@ -619,10 +630,50 @@
     }
   ];
 
-  const ASISTIDOS_ESTADISTICA = [
+  const ASISTIDOS_DATOS = [
     {
-      titulo: "1. Organismos estadísticos, económicos y climáticos",
+      titulo: "1. Estadística oficial y cartografía",
       items: [
+        {
+          id: "eurostat-browser",
+          nombre: "Eurostat Data Browser",
+          acceso: "Acceso abierto",
+          descripcion: "Visor y descarga oficial de series estadísticas europeas y comparativas de la Unión Europea.",
+          directo: false,
+          urlBase: "https://ec.europa.eu/eurostat/databrowser/"
+        },
+        {
+          id: "inebase",
+          nombre: "INEbase (Instituto Nacional de Estadística)",
+          acceso: "Acceso abierto",
+          descripcion: "Catálogo oficial de operaciones demográficas, económicas y sociales de España.",
+          directo: false,
+          urlBase: "https://www.ine.es/dyngs/INEbase/"
+        },
+        {
+          id: "bancomundial-web",
+          nombre: "Banco Mundial (datos abiertos)",
+          acceso: "Acceso abierto (CC BY 4.0)",
+          descripcion: "Indicadores de desarrollo mundial comparables entre países y series históricas desde 1960.",
+          directo: false,
+          urlBase: "https://data.worldbank.org/"
+        },
+        {
+          id: "ign-iberpix",
+          nombre: "IGN Iberpix",
+          acceso: "Acceso abierto",
+          descripcion: "Visor cartográfico oficial del Instituto Geográfico Nacional con mapas MTN, ortofotos PNOA y vuelo americano.",
+          directo: false,
+          urlBase: "https://www.ign.es/iberpix/visor/"
+        },
+        {
+          id: "atlas-nacional-ign",
+          nombre: "Atlas Nacional de España (IGN)",
+          acceso: "Acceso abierto",
+          descripcion: "Mapas temáticos, gráficos y textos científicos actualizados de geografía física, humana y económica.",
+          directo: false,
+          urlBase: "https://atlasnacional.ign.es/"
+        },
         {
           id: "aemet-web",
           nombre: "AEMET (valores climatológicos)",
@@ -631,6 +682,22 @@
           directo: false,
           ocultarSiProxyActivo: "aemet",
           urlBase: "https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/valoresclimatologicos"
+        },
+        {
+          id: "iderm-geo",
+          nombre: "IDERM (Infraestructura de Datos Espaciales)",
+          acceso: "Acceso abierto",
+          descripcion: "Ortofotos históricas y servicios cartográficos territoriales de la Región de Murcia.",
+          directo: false,
+          urlBase: "https://iderm.imida.es/"
+        },
+        {
+          id: "crem-geo",
+          nombre: "CREM (Centro Regional de Estadística)",
+          acceso: "Acceso abierto",
+          descripcion: "Series estadísticas municipales y regionales de la Región de Murcia y Cartagena.",
+          directo: false,
+          urlBase: "https://econet.carm.es/"
         },
         {
           id: "cis",
@@ -666,20 +733,28 @@
           urlBusqueda: (q) => "https://www.eea.europa.eu/en/datahub?search=" + encodeURIComponent(q)
         },
         {
-          id: "eurobarometro",
-          nombre: "Eurobarómetro",
-          acceso: "Acceso abierto",
-          descripcion: "Encuestas periódicas de la Comisión Europea sobre actitudes y valores en los Estados miembros.",
-          directo: false,
-          urlBase: "https://europa.eu/eurobarometer/screen/home"
-        },
-        {
           id: "copernicus",
           nombre: "Copernicus Climate Change Service",
           acceso: "Registro gratuito para descargas",
           descripcion: "Reanálisis climático europeo, anomalías térmicas y series para enseñanza del cambio climático.",
           directo: false,
           urlBase: "https://climate.copernicus.eu/"
+        },
+        {
+          id: "ipcc",
+          nombre: "IPCC (Data Distribution Centre)",
+          acceso: "Acceso abierto",
+          descripcion: "Escenarios y datos climáticos de referencia empleados en los informes de evaluación del IPCC.",
+          directo: false,
+          urlBase: "https://www.ipcc.ch/data/"
+        },
+        {
+          id: "eurobarometro",
+          nombre: "Eurobarómetro",
+          acceso: "Acceso abierto",
+          descripcion: "Encuestas periódicas de la Comisión Europea sobre actitudes y valores en los Estados miembros.",
+          directo: false,
+          urlBase: "https://europa.eu/eurobarometer/screen/home"
         },
         {
           id: "fmi",
@@ -696,99 +771,62 @@
           descripcion: "Series comparativas de economía, educación, desigualdad y demografía de los países de la OCDE.",
           directo: false,
           urlBase: "https://data-explorer.oecd.org/"
-        },
-        {
-          id: "ipcc",
-          nombre: "IPCC (Data Distribution Centre)",
-          acceso: "Acceso abierto",
-          descripcion: "Escenarios y datos climáticos de referencia empleados en los informes de evaluación del IPCC.",
-          directo: false,
-          urlBase: "https://www.ipcc.ch/data/"
         }
       ]
     },
     {
-      titulo: "2. Cartografía oficial y territorio",
+      titulo: "2. Geopolítica, conflictos y democracia (fuentes primarias)",
       items: [
         {
-          id: "ign-cnig-geo",
-          nombre: "IGN / CNIG (Centro de Descargas y Fototeca)",
-          acceso: "Acceso abierto",
-          descripcion: "Cartografía MTN50, ortofotos PNOA, vuelo americano 1956-1957 y datos GIS oficiales.",
+          id: "ucdp",
+          nombre: "Uppsala Conflict Data Program (UCDP)",
+          acceso: "Acceso abierto · fuente primaria",
+          descripcion: "Referencia científica sobre conflictos armados estatales, no estatales y violencia unilateral contra civiles.",
           directo: false,
-          urlBase: "https://centrodedescargas.cnig.es/CentroDescargas/"
-        },
-        {
-          id: "iderm-geo",
-          nombre: "IDERM (Infraestructura de Datos Espaciales)",
-          acceso: "Acceso abierto",
-          descripcion: "Ortofotos históricas y servicios cartográficos territoriales de la Región de Murcia.",
-          directo: false,
-          urlBase: "https://iderm.imida.es/"
-        },
-        {
-          id: "crem-geo",
-          nombre: "CREM (Centro Regional de Estadística)",
-          acceso: "Acceso abierto",
-          descripcion: "Series estadísticas municipales y regionales de la Región de Murcia y Cartagena.",
-          directo: false,
-          urlBase: "https://econet.carm.es/"
-        }
-      ]
-    }
-  ];
-
-  const ASISTIDOS_GEOPOLITICA = [
-    {
-      titulo: "",
-      items: [
-        {
-          id: "freedom-house",
-          nombre: "Freedom House (Freedom in the World)",
-          acceso: "Acceso abierto",
-          descripcion: "Informes anuales y tablas comparativas sobre derechos políticos y libertades civiles desde 1972.",
-          directo: false,
-          urlBase: "https://freedomhouse.org/report/freedom-world"
+          urlBase: "https://ucdp.uu.se/",
+          owidUrl: "https://ourworldindata.org/war-and-peace"
         },
         {
           id: "vdem",
-          nombre: "V-Dem (Varieties of Democracy)",
-          acceso: "Acceso abierto",
-          descripcion: "Conjuntos de datos longitudinales sobre regímenes políticos y calidad democrática mundial.",
+          nombre: "Varieties of Democracy (V-Dem)",
+          acceso: "Acceso abierto · fuente primaria",
+          descripcion: "Visor gráfico longitudinal de regímenes políticos y calidad democrática a escala mundial.",
           directo: false,
-          urlBase: "https://www.v-dem.net/data/the-v-dem-dataset/"
+          urlBase: "https://www.v-dem.net/data_analysis/VariableGraph/",
+          owidUrl: "https://ourworldindata.org/democracy"
         },
         {
-          id: "ucdp",
-          nombre: "UCDP (Uppsala Conflict Data Program)",
-          acceso: "Acceso abierto · API con token",
-          descripcion: "Enciclopedia de conflictos armados, violencia no estatal y unilateral. Descargas directas en su portal.",
+          id: "gtd",
+          nombre: "Global Terrorism Database (GTD)",
+          acceso: "Registro académico gratuito para descargas",
+          descripcion: "Base de incidentes terroristas globales de la Universidad de Maryland. Las descargas completas exigen registro académico gratuito.",
           directo: false,
-          urlBase: "https://ucdp.uu.se/"
+          urlBase: "https://www.start.umd.edu/gtd/"
         },
         {
           id: "sipri",
-          nombre: "SIPRI (gasto militar y armamento)",
-          acceso: "Acceso abierto",
-          descripcion: "Bases de gasto militar, transferencias de armas y control de armamento internacional.",
+          nombre: "SIPRI Databases",
+          acceso: "Acceso abierto · fuente primaria",
+          descripcion: "Bases de datos de gasto militar, comercio internacional de armas y control de armamento.",
           directo: false,
-          urlBase: "https://www.sipri.org/databases"
+          urlBase: "https://www.sipri.org/databases",
+          owidUrl: "https://ourworldindata.org/military-spending"
+        },
+        {
+          id: "freedom-house",
+          nombre: "Freedom House",
+          acceso: "Acceso abierto · fuente primaria",
+          descripcion: "Mapa interactivo y tablas anuales sobre derechos políticos y libertades civiles desde 1972.",
+          directo: false,
+          urlBase: "https://freedomhouse.org/explore-the-map"
         },
         {
           id: "acled",
           nombre: "ACLED",
           acceso: "Registro gratuito",
-          descripcion: "Datos desagregados de conflictos políticos y protestas con actualización periódica (requiere cuenta).",
+          descripcion: "Datos desagregados de conflictos políticos y protestas con actualización periódica.",
           directo: false,
           urlBase: "https://acleddata.com/"
-        },
-        {
-          id: "gtd",
-          nombre: "Global Terrorism Database (GTD)",
-          acceso: "Registro académico gratuito",
-          descripcion: "Base de incidentes terroristas globales elaborada por la Universidad de Maryland.",
-          directo: false,
-          urlBase: "https://www.start.umd.edu/data-tools/GTD"
         },
         {
           id: "gti",
@@ -1059,12 +1097,13 @@
 
   const ASISTIDOS_POR_TAB = {
     historia: ASISTIDOS_HISTORIA,
-    estadistica: ASISTIDOS_ESTADISTICA,
-    arte: ASISTIDOS_ARTE,
-    geopolitica: ASISTIDOS_GEOPOLITICA,
     bibliografia: ASISTIDOS_BIBLIOGRAFIA,
-    rea: ASISTIDOS_REA,
-    transversales: ASISTIDOS_TRANSVERSALES
+    arte: ASISTIDOS_ARTE,
+    datos: ASISTIDOS_DATOS,
+    rea: [
+      { titulo: "1. Bancos públicos de REA (Geografía, Historia e Historia del Arte)", items: ASISTIDOS_REA[0].items },
+      { titulo: "2. Portales institucionales para temas transversales", items: ASISTIDOS_TRANSVERSALES[0].items }
+    ]
   };
 
   // ==================== CACHÉS Y ESTADO ====================
@@ -1110,6 +1149,7 @@
       disciplina: "Geografía e Historia (ESO)",
       etapa: "Todas las etapas",
       transversal: "Todos los ejes",
+      ambito: "disc:Geografía e Historia (ESO)",
       tipoMaterial: "Todos",
       idiomaRea: "es",
       priorizarLicencia: true,
@@ -1125,12 +1165,10 @@
     busquedaToken: 0,
     porPestana: {
       historia: crearEstadoPestana("historia"),
-      estadistica: crearEstadoPestana("estadistica"),
-      arte: crearEstadoPestana("arte"),
-      geopolitica: crearEstadoPestana("geopolitica"),
       bibliografia: crearEstadoPestana("bibliografia"),
-      rea: crearEstadoPestana("rea"),
-      transversales: crearEstadoPestana("transversales")
+      arte: crearEstadoPestana("arte"),
+      datos: crearEstadoPestana("datos"),
+      rea: crearEstadoPestana("rea")
     }
   };
 
@@ -1144,28 +1182,18 @@
   const elBtnBuscar = document.getElementById("btn-buscar");
   const elTextoBtnBuscar = document.getElementById("texto-btn-buscar");
 
-  const elBandaIndicadores = document.getElementById("banda-indicadores");
-  const elTituloBandaIndicadores = document.getElementById("titulo-banda-indicadores");
-  const elIndicadoresLista = document.getElementById("indicadores-lista");
+  const elEjemplosLista = document.getElementById("ejemplos-busqueda");
+  const elDesplegableFiltros = document.getElementById("filtros-fuentes-desplegable");
+  const elDesplegableTexto = document.getElementById("filtros-fuentes-texto");
 
   const elControlesRea = document.getElementById("controles-rea");
-  const elReaDisciplina = document.getElementById("rea-disciplina");
+  const elReaAmbito = document.getElementById("rea-ambito");
   const elReaEtapa = document.getElementById("rea-etapa");
   const elReaTipo = document.getElementById("rea-tipo");
   const elReaIdioma = document.getElementById("rea-idioma");
   const elReaPriorizarLicencia = document.getElementById("rea-priorizar-licencia");
   const elReaConsultaConstruida = document.getElementById("rea-consulta-construida");
   const elBtnRegenerarRea = document.getElementById("btn-regenerar-consulta-rea");
-
-  const elControlesTrans = document.getElementById("controles-transversales");
-  const elTransEje = document.getElementById("trans-eje");
-  const elTransChips = Array.from(document.querySelectorAll("#trans-chips .btn-indicador"));
-  const elTransEtapa = document.getElementById("trans-etapa");
-  const elTransTipo = document.getElementById("trans-tipo");
-  const elTransIdioma = document.getElementById("trans-idioma");
-  const elTransPriorizarLicencia = document.getElementById("trans-priorizar-licencia");
-  const elTransConsultaConstruida = document.getElementById("trans-consulta-construida");
-  const elBtnRegenerarTrans = document.getElementById("btn-regenerar-consulta-trans");
 
   const elGrupoAnioDesde = document.getElementById("grupo-anio-desde");
   const elGrupoAnioHasta = document.getElementById("grupo-anio-hasta");
@@ -1180,14 +1208,47 @@
   const elFuentesCasillas = document.getElementById("fuentes-casillas");
   const elValidacion = document.getElementById("mensaje-validacion");
 
-  const elSeccionCatalogoCurado = document.getElementById("seccion-catalogo-curado");
-  const elContadorCatalogoCurado = document.getElementById("contador-catalogo-curado");
+  const elAvisoCatalogoCurado = document.getElementById("aviso-catalogo-curado");
+  const elTextoCatalogoCurado = document.getElementById("texto-catalogo-curado");
   const elEnlaceVerEnCatalogo = document.getElementById("enlace-ver-en-catalogo");
-  const elListaCatalogoCurado = document.getElementById("lista-catalogo-curado");
+
+  const elPanelComparador = document.getElementById("panel-comparador");
+  const elCompIndicador = document.getElementById("comp-indicador");
+  const elCompFuente = document.getElementById("comp-fuente");
+  const elCompAnioDesde = document.getElementById("comp-anio-desde");
+  const elCompAnioHasta = document.getElementById("comp-anio-hasta");
+  const elCompPaises = document.getElementById("comp-paises");
+  const elCompEstado = document.getElementById("comp-estado");
+  const elCompLienzoWrap = document.getElementById("comp-lienzo-wrap");
+  const elCompGrafico = document.getElementById("comp-grafico");
+  const elCompTablaWrap = document.getElementById("comp-tabla-wrap");
+  const elCompTablaScroll = document.getElementById("comp-tabla-scroll");
+  const elBtnCompLineas = document.getElementById("btn-comp-lineas");
+  const elBtnCompBarras = document.getElementById("btn-comp-barras");
+  const elBtnCompPng = document.getElementById("btn-comp-png");
+  const elBtnCompCsv = document.getElementById("btn-comp-csv");
+  const elBtnCompTabla = document.getElementById("btn-comp-tabla");
+  const elBtnCompApa = document.getElementById("btn-comp-apa");
+  const elCompAtribucion = document.getElementById("comp-atribucion");
 
   const elPanelEstados = document.getElementById("panel-estados");
   const elListaEstados = document.getElementById("lista-estados");
+  const elSkeletonResultados = document.getElementById("skeleton-resultados");
   const elSeccionResultados = document.getElementById("seccion-resultados");
+
+  const modalObra = document.getElementById("modal-obra");
+  const elObraTitulo = document.getElementById("obra-titulo");
+  const elObraImagen = document.getElementById("obra-imagen");
+  const elObraBadges = document.getElementById("obra-badges");
+  const elObraMeta = document.getElementById("obra-meta");
+  const elObraResumen = document.getElementById("obra-resumen");
+  const elObraApa = document.getElementById("obra-apa");
+  const elObraEnlace = document.getElementById("obra-enlace");
+  const elBtnObraCopiarApa = document.getElementById("btn-obra-copiar-apa");
+  const elBtnCerrarObra = document.getElementById("btn-cerrar-obra");
+  const elBtnCerrarObraPie = document.getElementById("btn-cerrar-obra-pie");
+  let obraModalApaActual = "";
+  let obraModalOrigenFoco = null;
   const elFiltroFuente = document.getElementById("filtro-fuente-rapido");
   const elWrapSoloOA = document.getElementById("wrap-solo-oa");
   const elSoloOA = document.getElementById("filtro-solo-oa");
@@ -1503,42 +1564,20 @@
   function renderizarCatalogoCurado(termino) {
     const limpio = String(termino || "").trim();
     if (!limpio) {
-      elSeccionCatalogoCurado.hidden = true;
+      elAvisoCatalogoCurado.hidden = true;
       return;
     }
     const coincidencias = buscarEnCatalogoCurado(limpio);
     if (!coincidencias.length) {
-      elSeccionCatalogoCurado.hidden = true;
+      elAvisoCatalogoCurado.hidden = true;
       return;
     }
-    elSeccionCatalogoCurado.hidden = false;
-    elContadorCatalogoCurado.textContent =
+    elAvisoCatalogoCurado.hidden = false;
+    elTextoCatalogoCurado.textContent =
       coincidencias.length === 1
-        ? "1 recurso seleccionado en el catálogo del curso coincide con «" + limpio + "»."
-        : coincidencias.length + " recursos seleccionados en el catálogo del curso coinciden con «" + limpio + "».";
+        ? "También hay 1 recurso en el catálogo del portal relacionado con «" + limpio + "»."
+        : "También hay " + coincidencias.length + " recursos en el catálogo del portal relacionados con «" + limpio + "».";
     elEnlaceVerEnCatalogo.href = "../?q=" + encodeURIComponent(limpio);
-
-    elListaCatalogoCurado.innerHTML = "";
-    coincidencias.slice(0, 12).forEach((rec) => {
-      const li = crearEl("li", "tarjeta-curada");
-      const tags = crearEl("div", "tarjeta-curada-tags");
-      if (rec.disciplina) tags.appendChild(crearEl("span", "etiqueta etiqueta-fuente", rec.disciplina));
-      if (rec.categoria && rec.categoria !== rec.disciplina) tags.appendChild(crearEl("span", "etiqueta", rec.categoria));
-      li.appendChild(tags);
-
-      const h3 = crearEl("h3", "tarjeta-curada-titulo");
-      const a = crearEl("a", "", rec.titulo || "Recurso del catálogo");
-      a.href = resolverUrlCatalogo(rec.url);
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      h3.appendChild(a);
-      li.appendChild(h3);
-
-      if (rec.descripcion) {
-        li.appendChild(crearEl("p", "tarjeta-curada-desc", recortarTexto(rec.descripcion, 165)));
-      }
-      elListaCatalogoCurado.appendChild(li);
-    });
   }
 
   // ==================== UTILIDADES DE CITACIÓN APA 7 ====================
@@ -2294,10 +2333,6 @@
   }
 
   async function consultarEurostat(p, cursor) {
-    if (p.indicadorClave && INDICADORES_ESTADISTICA[p.indicadorClave] && INDICADORES_ESTADISTICA[p.indicadorClave].eurostat) {
-      const ind = INDICADORES_ESTADISTICA[p.indicadorClave];
-      return consultarEurostatSerie(ind.eurostat, ind.eurostatNombre, ind.eurostatUnidad);
-    }
     const offset = cursor ? Number(cursor) : 0;
     if (!memCache.eurostatCatalog) {
       const resp = await fetchConTimeout(
@@ -2399,10 +2434,6 @@
   }
 
   async function consultarBancoMundial(p, cursor) {
-    if (p.indicadorClave && INDICADORES_ESTADISTICA[p.indicadorClave] && INDICADORES_ESTADISTICA[p.indicadorClave].wb) {
-      const ind = INDICADORES_ESTADISTICA[p.indicadorClave];
-      return consultarBancoMundialSerie(ind.wb, ind.wbNombre, ind.wbUnidad, p.anioDesde, p.anioHasta);
-    }
     const offset = cursor ? Number(cursor) : 0;
     if (!memCache.wbCatalog) {
       const resp = await fetchConTimeout("https://api.worldbank.org/v2/es/indicator?format=json&per_page=400", TIMEOUT_MS);
@@ -2454,9 +2485,7 @@
       const d = await resp.json();
       memCache.unsdIndicators = Array.isArray(d) ? d : [];
     }
-    const baseTerm = p.indicadorClave && INDICADORES_ESTADISTICA[p.indicadorClave] && INDICADORES_ESTADISTICA[p.indicadorClave].sdgTerm
-      ? INDICADORES_ESTADISTICA[p.indicadorClave].sdgTerm
-      : p.termino;
+    const baseTerm = p.termino;
     const qEn = traducirTermino(baseTerm, ES_EN_ESTADISTICA);
     const qEs = normalizarTexto(baseTerm);
     const matches = memCache.unsdIndicators.filter((it) => {
@@ -2513,63 +2542,6 @@
     return { items, totalEstimado: matches.length, nextCursor: nextOff < matches.length ? nextOff : null, hasMore: nextOff < matches.length, bloqueUnico: false };
   }
 
-  async function consultarOwid(p, cursor, fuenteId, dominio, diccionario) {
-    const page = cursor ? Number(cursor) : 0;
-    let qBase = p.termino;
-    if (p.indicadorClave) {
-      const ind = INDICADORES_ESTADISTICA[p.indicadorClave] || INDICADORES_GEOPOLITICA[p.indicadorClave];
-      if (ind && ind.owidTerm) qBase = ind.owidTerm;
-    }
-    const qEn = traducirTermino(qBase, diccionario);
-    const qs = new URLSearchParams({
-      q: qEn,
-      type: "charts",
-      hitsPerPage: String(Math.min(p.limite, 25)),
-      page: String(page)
-    });
-    const resp = await fetchConTimeout("https://ourworldindata.org/api/search?" + qs.toString(), TIMEOUT_MS);
-    if (!resp.ok) {
-      const e = new Error("OWID HTTP " + resp.status);
-      e.codigoEstado = resp.status;
-      throw e;
-    }
-    const data = await resp.json();
-    const results = Array.isArray(data.results) ? data.results : [];
-    const total = typeof data.nbHits === "number" ? data.nbHits : null;
-    const nbPages = typeof data.nbPages === "number" ? data.nbPages : null;
-    const baseOrd = page * Math.min(p.limite, 25);
-    const items = results.map((it, idx) => {
-      const slug = it.slug || "";
-      const webUrl = slug ? "https://ourworldindata.org/grapher/" + slug : (it.url ? "https://ourworldindata.org" + it.url : "https://ourworldindata.org/");
-      const csvUrl = slug && it.type === "chart" ? "https://ourworldindata.org/grapher/" + slug + ".csv" : "";
-      const anio = it.updatedAt ? Number(String(it.updatedAt).slice(0, 4)) : null;
-      return {
-        id: "owid-" + fuenteId + "-" + (slug || baseOrd + idx),
-        dominio,
-        fuentes: [fuenteId],
-        tipoRegistro: dominio === "geopolitica" ? "Serie geopolítica y CSV" : "Serie interactiva y CSV",
-        organismo: "Our World in Data",
-        codigoTabla: slug || "grapher",
-        titulo: limpiarHtml(it.title || slug || "Gráfico OWID"),
-        periodo: it.publishedAt ? "Act. " + String(it.updatedAt || it.publishedAt).slice(0, 10) : "Serie histórica",
-        anio,
-        ultimoDato: it.source ? "Fuente primaria: " + it.source : "",
-        accesoAbierto: true,
-        accesoAbiertoTexto: "Datos abiertos (CC BY)",
-        autores: ["Our World in Data"],
-        publicacion: it.containerTitle || "Our World in Data",
-        resumen: recortarTexto(limpiarHtml(it.subtitle || ""), 260),
-        url: webUrl,
-        csvUrl,
-        doi: "",
-        doiOId: slug || "owid",
-        ordenOriginal: baseOrd + idx + 0.36
-      };
-    });
-    const hasMore = nbPages !== null ? page + 1 < nbPages : results.length === Math.min(p.limite, 25);
-    return { items, totalEstimado: total, nextCursor: hasMore ? page + 1 : null, hasMore, bloqueUnico: false };
-  }
-
   async function fetchIneJson(ruta) {
     const directa = "https://servicios.ine.es/wstempus/js/ES/" + ruta;
     if (proxySalud.urlBase && proxySalud.ine) {
@@ -2594,9 +2566,7 @@
     if (!memCache.ineOps) {
       memCache.ineOps = await fetchIneJson("OPERACIONES_DISPONIBLES");
     }
-    const qBase = (p.indicadorClave && INDICADORES_ESTADISTICA[p.indicadorClave] && INDICADORES_ESTADISTICA[p.indicadorClave].ineTerm)
-      ? INDICADORES_ESTADISTICA[p.indicadorClave].ineTerm
-      : p.termino;
+    const qBase = p.termino;
     const qNorm = normalizarTexto(qBase);
     const q = normalizarTexto(ES_INE_MAP[qNorm] || qBase);
     const cacheKeyOps = qNorm + "|" + q;
@@ -3327,9 +3297,14 @@
       partesBool.push('"' + libre + '"');
       partesSimple.push(libre);
     }
-    if (s.disciplina) {
-      const discLimpia = s.disciplina.replace(/\s*\(ESO\)/i, "").trim();
-      partesBool.push('"' + s.disciplina + '"');
+    if (s.ambito && s.ambito.startsWith("eje:")) {
+      const eje = s.ambito.slice(4);
+      partesBool.push('"' + eje + '"');
+      partesSimple.push(TRANSVERSAL_KW[eje] || eje);
+    } else {
+      const disc = (s.ambito && s.ambito.startsWith("disc:")) ? s.ambito.slice(5) : (s.disciplina || "Geografía e Historia (ESO)");
+      const discLimpia = disc.replace(/\s*\(ESO\)/i, "").trim();
+      partesBool.push('"' + disc + '"');
       partesSimple.push(discLimpia);
     }
     if (s.etapa && s.etapa !== "Todas las etapas") {
@@ -3349,40 +3324,17 @@
     return { booleana, simple };
   }
 
-  function construirConsultaTransversales(s) {
-    const partesBool = [];
-    const partesSimple = [];
-    const libre = (s.termino || "").trim();
-    if (libre) {
-      partesBool.push('"' + libre + '"');
-      partesSimple.push(libre);
-    }
-    if (s.transversal && s.transversal !== "Todos los ejes" && s.transversal !== "Ninguno en concreto") {
-      partesBool.push('"' + s.transversal + '"');
-      partesSimple.push(TRANSVERSAL_KW[s.transversal] || s.transversal);
-    }
-    if (s.etapa && s.etapa !== "Todas las etapas") {
-      partesBool.push('"' + s.etapa + '"');
-      partesSimple.push(/ESO/i.test(s.etapa) ? "educación secundaria" : "bachillerato");
-    }
-    if (s.tipoMaterial && s.tipoMaterial !== "Todos") {
-      if (s.tipoMaterial === "Unidad o guía didáctica") {
-        partesBool.push('("unidad didáctica" OR "guía didáctica")');
-      } else {
-        partesBool.push('"' + s.tipoMaterial + '"');
-      }
-      partesSimple.push(TIPO_MATERIAL_KW[s.tipoMaterial] || s.tipoMaterial);
-    }
-    const booleana = partesBool.join(" AND ") || "educación en valores sostenibilidad igualdad derechos humanos";
-    const simple = partesSimple.join(" ").replace(/\s+/g, " ").trim() || "sostenibilidad igualdad derechos humanos educación";
-    return { booleana, simple };
-  }
-
   function obtenerMetaPedagogica(p) {
+    const ambito = p.ambito || "";
+    const esEje = ambito.startsWith("eje:");
+    const disc = esEje
+      ? "Temas transversales"
+      : (ambito.startsWith("disc:") ? ambito.slice(5) : (p.disciplina || "Geografía e Historia (ESO)"));
+    const tema = esEje ? ambito.slice(4) : "Todos los ejes";
     return {
-      disciplinaAmbito: p.dominioOrigen === "transversales" ? "Temas transversales" : (p.disciplina || "Geografía e Historia (ESO)"),
+      disciplinaAmbito: disc,
       etapa: p.etapa || "Todas las etapas",
-      temaTransversal: p.transversal || "Todos los ejes",
+      temaTransversal: tema,
       tipoMaterial: p.tipoMaterial || "Todos"
     };
   }
@@ -3402,9 +3354,9 @@
 
     let resp = await fetchConTimeout("https://api.openalex.org/works?" + qs.toString(), TIMEOUT_MS);
     if (resp.status === 429) {
-      const baseFb = dominio === "transversales"
-        ? (p.transversal && p.transversal !== "Todos los ejes" ? (TRANSVERSAL_KW[p.transversal] || "educación").split(" ")[0] : "educación")
-        : (p.disciplina ? p.disciplina.replace(/\s*\(ESO\)/i, "") : "educación");
+      const baseFb = ped.temaTransversal && ped.temaTransversal !== "Todos los ejes"
+        ? (TRANSVERSAL_KW[ped.temaTransversal] || "educación").split(" ")[0]
+        : (ped.disciplinaAmbito ? ped.disciplinaAmbito.replace(/\s*\(ESO\)/i, "") : "educación");
       const qsFb = new URLSearchParams({
         filter: ["title.search:" + baseFb].concat(filtros).join(","),
         "per-page": String(p.limite),
@@ -3535,9 +3487,9 @@
     const ped = obtenerMetaPedagogica(p);
     const termCorto = (p.termino && p.termino.trim())
       ? p.termino.trim()
-      : (dominio === "transversales"
-        ? (p.transversal && p.transversal !== "Todos los ejes" ? (TRANSVERSAL_KW[p.transversal] || p.transversal) : "sostenibilidad derechos humanos")
-        : (p.disciplina || "Historia").replace(/\s*\(ESO\)/i, ""));
+      : (ped.temaTransversal && ped.temaTransversal !== "Todos los ejes"
+        ? (TRANSVERSAL_KW[ped.temaTransversal] || ped.temaTransversal)
+        : (ped.disciplinaAmbito || "Historia").replace(/\s*\(ESO\)/i, ""));
     const qs = new URLSearchParams({
       action: "query",
       list: "search",
@@ -3594,9 +3546,9 @@
     const ped = obtenerMetaPedagogica(p);
     const termGraf = (p.termino && p.termino.trim())
       ? p.termino.trim()
-      : (dominio === "transversales"
-        ? (p.transversal && p.transversal !== "Todos los ejes" ? (TRANSVERSAL_KW[p.transversal] || p.transversal) : "sostenibilidad ODS")
-        : (p.disciplina || "Historia").replace(/\s*\(ESO\)/i, ""));
+      : (ped.temaTransversal && ped.temaTransversal !== "Todos los ejes"
+        ? (TRANSVERSAL_KW[ped.temaTransversal] || ped.temaTransversal)
+        : (ped.disciplinaAmbito || "Historia").replace(/\s*\(ESO\)/i, ""));
     const res = await consultarCommons({ termino: termGraf, limite: p.limite }, cursor);
     res.items = res.items.map((it) => Object.assign({}, it, {
       id: (dominio === "transversales" ? "cmt-" : "cmr-") + it.id,
@@ -3630,10 +3582,8 @@
     eurostat: consultarEurostat,
     worldbank: consultarBancoMundial,
     unsd: consultarUnsdSdg,
-    owid_est: (p, c) => consultarOwid(p, c, "owid_est", "estadistica", ES_EN_ESTADISTICA),
     ine: consultarIne,
     aemet: consultarAemetProxy,
-    owid_geo: (p, c) => consultarOwid(p, c, "owid_geo", "geopolitica", ES_EN_GEOPOLITICA),
     wikidata_geo: (p, c) => consultarWikidata(p, c, "wikidata_geo", "geopolitica"),
     met: consultarMet,
     aic: consultarAic,
@@ -3647,12 +3597,7 @@
     zenodo_rea: (p, c) => consultarZenodoRea(p, c, "zenodo_rea", "rea"),
     wikibooks_rea: (p, c) => consultarMediaWikiRea(p, c, "es.wikibooks.org", "wikibooks_rea", "wbk", "Wikilibros en español", "rea"),
     wikiversity_rea: (p, c) => consultarMediaWikiRea(p, c, "es.wikiversity.org", "wikiversity_rea", "wvr", "Wikiversidad en español", "rea"),
-    commons_rea: (p, c) => consultarCommonsRea(p, c, "commons_rea", "rea"),
-    openalex_trans: (p, c) => consultarOpenAlexRea(p, c, "openalex_trans", "transversales"),
-    zenodo_trans: (p, c) => consultarZenodoRea(p, c, "zenodo_trans", "transversales"),
-    wikibooks_trans: (p, c) => consultarMediaWikiRea(p, c, "es.wikibooks.org", "wikibooks_trans", "wbkt", "Wikilibros en español", "transversales"),
-    wikiversity_trans: (p, c) => consultarMediaWikiRea(p, c, "es.wikiversity.org", "wikiversity_trans", "wvrt", "Wikiversidad en español", "transversales"),
-    commons_trans: (p, c) => consultarCommonsRea(p, c, "commons_trans", "transversales")
+    commons_rea: (p, c) => consultarCommonsRea(p, c, "commons_rea", "rea")
   };
 
   // ==================== DEDUPLICACIÓN ACUMULATIVA ====================
@@ -3744,9 +3689,6 @@
     if (estado.tabActiva === "rea") {
       return elReaConsultaConstruida.value.trim() || construirConsultaRea(estado.porPestana.rea).booleana;
     }
-    if (estado.tabActiva === "transversales") {
-      return elTransConsultaConstruida.value.trim() || construirConsultaTransversales(estado.porPestana.transversales).booleana;
-    }
     const term = elTermino.value.trim();
     const desde = elAnioDesde.value.trim();
     const hasta = elAnioHasta.value.trim();
@@ -3757,34 +3699,104 @@
     return term;
   }
 
-  function renderizarIndicadores() {
-    const tab = estado.tabActiva;
+  function actualizarTextoDesplegableFiltros() {
+    if (!elDesplegableTexto) return;
     const s = st();
-    elIndicadoresLista.innerHTML = "";
-    if (tab === "estadistica") {
-      elTituloBandaIndicadores.textContent = "Indicadores clave de Geografía e Historia contemporánea (España / UE)";
-      Object.entries(INDICADORES_ESTADISTICA).forEach(([clave, info]) => {
-        if (info.requiereProxy && !(proxySalud.urlBase && proxySalud[info.requiereProxy])) return;
-        const btn = crearEl("button", "btn-indicador" + (s.indicadorActivo === clave ? " activo" : ""), info.etiqueta);
-        btn.type = "button";
-        btn.dataset.indicador = clave;
-        btn.addEventListener("click", () => ejecutarBusqueda(null, clave));
-        elIndicadoresLista.appendChild(btn);
+    const disponibles = fuentesDisponiblesTab(estado.tabActiva);
+    const numActivas = disponibles.filter((f) => s.activas.has(f.id)).length;
+    const extras = [];
+    if (TABS_CONFIG[estado.tabActiva].mostrarAnios && (s.anioDesde || s.anioHasta)) extras.push("años");
+    if (TABS_CONFIG[estado.tabActiva].mostrarIdioma && s.idioma !== "es") extras.push("idioma");
+    if (s.limite !== 25) extras.push("límite " + s.limite);
+    const prefijo = "Filtros y fuentes activas (" + numActivas + "/" + disponibles.length + ")";
+    elDesplegableTexto.textContent = extras.length ? prefijo + " · " + extras.join(", ") : prefijo;
+  }
+
+  function renderizarEjemplos() {
+    const tab = estado.tabActiva;
+    const ejemplos = EJEMPLOS_POR_TAB[tab] || [];
+    elEjemplosLista.innerHTML = "";
+    ejemplos.forEach((ej) => {
+      const btn = crearEl("button", "chip-ejemplo", ej.etiqueta);
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        if (ej.ambito && tab === "rea") {
+          estado.porPestana.rea.ambito = ej.ambito;
+          elReaAmbito.value = ej.ambito;
+          sincronizarConsultaRea(false);
+        }
+        elTermino.value = ej.termino;
+        st().termino = ej.termino;
+        ejecutarBusqueda(null, ej.soloAemet ? "soloAemet" : null);
       });
-      elBandaIndicadores.hidden = false;
-    } else if (tab === "geopolitica") {
-      elTituloBandaIndicadores.textContent = "Accesos rápidos en Our World in Data (series geopolíticas verificadas)";
-      Object.entries(INDICADORES_GEOPOLITICA).forEach(([clave, info]) => {
-        const btn = crearEl("button", "btn-indicador" + (s.indicadorActivo === clave ? " activo" : ""), info.etiqueta);
-        btn.type = "button";
-        btn.dataset.indicador = clave;
-        btn.addEventListener("click", () => ejecutarBusqueda(null, clave));
-        elIndicadoresLista.appendChild(btn);
-      });
-      elBandaIndicadores.hidden = false;
+      elEjemplosLista.appendChild(btn);
+    });
+  }
+
+  function renderizarEsqueletos(tab) {
+    if (!elSkeletonResultados) return;
+    elSkeletonResultados.innerHTML = "";
+    if (tab === "arte") {
+      const grid = crearEl("div", "skeleton-galeria");
+      for (let i = 0; i < 6; i += 1) {
+        const card = crearEl("div", "skeleton-tarjeta");
+        card.append(
+          crearEl("div", "skeleton-bloque skeleton-img"),
+          crearEl("div", "skeleton-bloque skeleton-tag"),
+          crearEl("div", "skeleton-bloque skeleton-titulo"),
+          crearEl("div", "skeleton-bloque skeleton-linea-corta")
+        );
+        grid.appendChild(card);
+      }
+      elSkeletonResultados.appendChild(grid);
     } else {
-      elBandaIndicadores.hidden = true;
+      const list = crearEl("div", "skeleton-lista");
+      for (let i = 0; i < 4; i += 1) {
+        const card = crearEl("div", "skeleton-tarjeta");
+        card.append(
+          crearEl("div", "skeleton-bloque skeleton-tag"),
+          crearEl("div", "skeleton-bloque skeleton-titulo"),
+          crearEl("div", "skeleton-bloque skeleton-linea"),
+          crearEl("div", "skeleton-bloque skeleton-linea-corta")
+        );
+        list.appendChild(card);
+      }
+      elSkeletonResultados.appendChild(list);
     }
+    elSkeletonResultados.hidden = false;
+  }
+
+  function abrirModalObra(it) {
+    if (!modalObra) return;
+    obraModalOrigenFoco = document.activeElement;
+    obraModalApaActual = it.citaApa || generarCitaApa(it);
+    elObraTitulo.textContent = it.titulo || "Obra sin título";
+    elObraImagen.src = it.miniatura || "";
+    elObraImagen.alt = it.titulo || "Obra";
+    elObraImagen.style.visibility = it.miniatura ? "" : "hidden";
+
+    elObraBadges.innerHTML = "";
+    const fuentesTxt = it.fuentes.map((f) => (FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f)).join(" · ");
+    elObraBadges.appendChild(crearEl("span", "etiqueta etiqueta-fuente", fuentesTxt));
+    if (it.viaPuente) elObraBadges.appendChild(crearEl("span", "etiqueta etiqueta-puente", "Vía Cloudflare"));
+    if (it.licencia) elObraBadges.appendChild(crearEl("span", "etiqueta " + (it.accesoAbierto ? "etiqueta-oa" : ""), it.licencia));
+
+    const meta = [];
+    if (it.autores && it.autores.length) meta.push(it.autores.join("; "));
+    if (it.datacion) meta.push(it.datacion);
+    if (it.museo) meta.push(it.museo);
+    elObraMeta.textContent = meta.join(" · ");
+    elObraResumen.textContent = it.resumen || "Sin descripción técnica adicional en la fuente de origen.";
+    elObraResumen.hidden = !it.resumen;
+    elObraApa.textContent = obraModalApaActual;
+    elObraEnlace.href = it.url || it.miniatura || "#";
+
+    if (!modalObra.open) modalObra.showModal();
+    if (elBtnCerrarObra) elBtnCerrarObra.focus();
+  }
+
+  function cerrarModalObra() {
+    if (modalObra && modalObra.open) modalObra.close();
   }
 
   function renderizarPanelAsistido() {
@@ -3799,9 +3811,7 @@
 
     const termSimple = tab === "rea"
       ? construirConsultaRea(estado.porPestana.rea).simple
-      : (tab === "transversales"
-        ? construirConsultaTransversales(estado.porPestana.transversales).simple
-        : elTermino.value.trim());
+      : elTermino.value.trim();
     const preparada = construirConsultaPreparada();
 
     elConsultaPreparada.textContent = preparada || "Introduce un tema arriba para preparar la consulta";
@@ -3837,10 +3847,19 @@
         top.appendChild(badges);
         top.appendChild(crearEl("h4", "oficial-nombre", portal.nombre));
         top.appendChild(crearEl("p", "oficial-nota", portal.descripcion));
+        if (portal.owidUrl) {
+          const secOwid = crearEl("p", "oficial-owid-sec");
+          const aOwid = crearEl("a", "", "Ver síntesis en OWID");
+          aOwid.href = portal.owidUrl;
+          aOwid.target = "_blank";
+          aOwid.rel = "noopener noreferrer";
+          secOwid.appendChild(aOwid);
+          top.appendChild(secOwid);
+        }
         card.appendChild(top);
 
         const acciones = crearEl("div", "oficial-acciones");
-        const a = crearEl("a", "btn-primario", portal.directo && termSimple ? "Buscar en portal" : "Abrir portal oficial");
+        const a = crearEl("a", "btn-primario", portal.directo && termSimple ? "Buscar en portal" : "Abrir fuente oficial");
         a.href = portal.directo && termSimple ? portal.urlBusqueda(termSimple) : portal.urlBase;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
@@ -3873,19 +3892,6 @@
     }
   }
 
-  function sincronizarConsultaTransversales(forzarRegeneracion) {
-    const s = estado.porPestana.transversales;
-    const { booleana } = construirConsultaTransversales(s);
-    if (forzarRegeneracion || !s.consultaEditadaManual) {
-      s.consultaEditadaManual = false;
-      s.consultaManualTexto = booleana;
-      elTransConsultaConstruida.value = booleana;
-    }
-    if (estado.tabActiva === "transversales") {
-      renderizarPanelAsistido();
-    }
-  }
-
   function renderizarCasillasFuentes() {
     const s = st();
     const disponibles = fuentesDisponiblesTab(estado.tabActiva);
@@ -3902,11 +3908,13 @@
         if (chk.checked) s.activas.add(f.id);
         else s.activas.delete(f.id);
         actualizarAvisoTopeMuseo();
+        actualizarTextoDesplegableFiltros();
       });
       lbl.appendChild(chk);
       lbl.appendChild(crearEl("span", "", f.nombre));
       elFuentesCasillas.appendChild(lbl);
     });
+    actualizarTextoDesplegableFiltros();
   }
 
   function renderizarFiltroFuentes() {
@@ -3961,6 +3969,534 @@
     });
   }
 
+  // ==================== COMPARADOR INTERACTIVO (APACHE ECHARTS) ====================
+
+  const compEstado = {
+    inicializado: false,
+    indicadorId: "pib_pc",
+    fuente: "worldbank",
+    fuenteEfectiva: "worldbank",
+    anioDesde: 2000,
+    anioHasta: 2025,
+    paisesActivos: ["ESP", "FRA", "DEU", "ITA", "EUU"],
+    modo: "line",
+    mostrarTabla: false,
+    chart: null,
+    resizeObserver: null,
+    series: [],
+    anios: [],
+    unidad: "",
+    notaEstado: "",
+    urlOriginal: "",
+    citaApa: ""
+  };
+
+  function obtenerIndicadorComp(id) {
+    return INDICADORES_COMPARADOR.find((x) => x.id === id) || INDICADORES_COMPARADOR[0];
+  }
+
+  function poblarControlesComparador() {
+    if (!elCompIndicador || !elCompPaises) return;
+    elCompIndicador.innerHTML = "";
+    const grupos = new Map();
+    INDICADORES_COMPARADOR.forEach((ind) => {
+      if (!grupos.has(ind.grupo)) grupos.set(ind.grupo, []);
+      grupos.get(ind.grupo).push(ind);
+    });
+    grupos.forEach((lista, nombreGrupo) => {
+      const og = document.createElement("optgroup");
+      og.label = nombreGrupo;
+      lista.forEach((ind) => {
+        const opt = document.createElement("option");
+        opt.value = ind.id;
+        opt.textContent = ind.nombre;
+        if (ind.id === compEstado.indicadorId) opt.selected = true;
+        og.appendChild(opt);
+      });
+      elCompIndicador.appendChild(og);
+    });
+
+    renderizarChipsPaisesComp();
+  }
+
+  function renderizarChipsPaisesComp() {
+    if (!elCompPaises) return;
+    elCompPaises.innerHTML = "";
+    PAISES_COMPARADOR.forEach((p) => {
+      const activo = compEstado.paisesActivos.includes(p.iso3);
+      const btn = crearEl("button", "chip-pais", p.nombre);
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", String(activo));
+      btn.addEventListener("click", () => {
+        const idx = compEstado.paisesActivos.indexOf(p.iso3);
+        if (idx >= 0) {
+          if (compEstado.paisesActivos.length <= 2) {
+            mostrarToast("Mantén al menos 2 países o ámbitos seleccionados para comparar.");
+            return;
+          }
+          compEstado.paisesActivos.splice(idx, 1);
+        } else {
+          if (compEstado.paisesActivos.length >= 5) {
+            mostrarToast("Puedes comparar un máximo de 5 países o ámbitos a la vez.");
+            return;
+          }
+          compEstado.paisesActivos.push(p.iso3);
+        }
+        renderizarChipsPaisesComp();
+        actualizarComparador();
+      });
+      elCompPaises.appendChild(btn);
+    });
+  }
+
+  async function fetchSerieWorldBank(ind, paises, desde, hasta) {
+    const codigos = paises.map((p) => p.iso3).join(";");
+    const ck = CACHE_PREFIX + "comp|wb|" + ind.wb.code + "|" + codigos + "|" + desde + "|" + hasta;
+    const cached = leerCache(ck);
+    if (cached) return cached;
+
+    const url =
+      "https://api.worldbank.org/v2/country/" +
+      codigos +
+      "/indicator/" +
+      ind.wb.code +
+      "?format=json&date=" +
+      desde +
+      ":" +
+      hasta +
+      "&per_page=1000";
+    const resp = await fetchConTimeout(url, TIMEOUT_MS);
+    if (!resp.ok) throw new Error("Banco Mundial HTTP " + resp.status);
+    const json = await resp.json();
+    const rows = Array.isArray(json) && Array.isArray(json[1]) ? json[1] : [];
+
+    const porPais = new Map();
+    const setAnios = new Set();
+    paises.forEach((p) => porPais.set(p.iso3, new Map()));
+    rows.forEach((r) => {
+      if (r.value === null || r.value === undefined) return;
+      const iso = r.countryiso3code;
+      const an = Number(r.date);
+      if (!porPais.has(iso) || !Number.isFinite(an)) return;
+      porPais.get(iso).set(an, Number(r.value));
+      setAnios.add(an);
+    });
+    const anios = Array.from(setAnios).sort((a, b) => a - b);
+    const series = paises
+      .map((p) => ({
+        codigo: p.iso3,
+        nombre: p.nombre,
+        valores: anios.map((an) => (porPais.get(p.iso3).has(an) ? porPais.get(p.iso3).get(an) : null))
+      }))
+      .filter((s) => s.valores.some((v) => v !== null));
+
+    const payload = {
+      fuente: "worldbank",
+      fuenteNombre: "Banco Mundial (World Development Indicators)",
+      codigo: ind.wb.code,
+      unidad: ind.wb.unidad,
+      decimales: ind.wb.decimales,
+      anios,
+      series,
+      urlOriginal: "https://datos.bancomundial.org/indicador/" + ind.wb.code + "?locations=" + paises.map((p) => (p.iso3 === "EUU" ? "EU" : p.iso3.slice(0, 2))).join("-")
+    };
+    if (anios.length && series.length) guardarCache(ck, payload);
+    return payload;
+  }
+
+  async function fetchSerieEurostat(ind, paises, desde, hasta) {
+    if (!ind.eurostat) throw new Error("Sin tabla Eurostat equivalente");
+    const euPaises = paises.filter((p) => Boolean(p.eu));
+    if (euPaises.length === 0) throw new Error("Ningún país seleccionado está cubierto por Eurostat");
+
+    const geoQs = euPaises.map((p) => "geo=" + encodeURIComponent(p.eu)).join("&");
+    const ck = CACHE_PREFIX + "comp|eu|" + ind.eurostat.code + "|" + geoQs + "|" + desde + "|" + hasta;
+    const cached = leerCache(ck);
+    if (cached) return cached;
+
+    const url =
+      "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/" +
+      ind.eurostat.code +
+      "?" +
+      geoQs +
+      (ind.eurostat.params ? "&" + ind.eurostat.params : "") +
+      "&sinceTimePeriod=" +
+      desde +
+      "&untilTimePeriod=" +
+      hasta +
+      "&lang=EN";
+
+    const resp = await fetchConTimeout(url, TIMEOUT_MS);
+    if (!resp.ok) throw new Error("Eurostat HTTP " + resp.status);
+    const d = await resp.json();
+    const ids = d.id || [];
+    const sizes = d.size || [];
+    const dim = d.dimension || {};
+    const geoIdx = (dim.geo && dim.geo.category && dim.geo.category.index) || {};
+    const timeIdx = (dim.time && dim.time.category && dim.time.category.index) || {};
+    const vals = d.value || {};
+    const gPos = ids.indexOf("geo");
+    const tPos = ids.indexOf("time");
+    if (gPos < 0 || tPos < 0) throw new Error("Estructura JSON-stat incompleta");
+
+    const strides = new Array(sizes.length).fill(1);
+    for (let i = sizes.length - 2; i >= 0; i -= 1) {
+      strides[i] = strides[i + 1] * sizes[i + 1];
+    }
+    const gRev = {};
+    Object.entries(geoIdx).forEach(([code, idx]) => { gRev[idx] = code; });
+    const tRev = {};
+    Object.entries(timeIdx).forEach(([t, idx]) => { tRev[idx] = t; });
+
+    const porEu = new Map();
+    const setAnios = new Set();
+    euPaises.forEach((p) => porEu.set(p.eu, new Map()));
+
+    Object.entries(vals).forEach(([flatStr, val]) => {
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) return;
+      const flat = Number(flatStr);
+      const gi = Math.floor(flat / strides[gPos]) % sizes[gPos];
+      const ti = Math.floor(flat / strides[tPos]) % sizes[tPos];
+      const gCode = gRev[gi];
+      const an = Number(String(tRev[ti] || "").slice(0, 4));
+      if (!porEu.has(gCode) || !Number.isFinite(an)) return;
+      if (!porEu.get(gCode).has(an)) {
+        porEu.get(gCode).set(an, Number(val));
+        setAnios.add(an);
+      }
+    });
+
+    const anios = Array.from(setAnios).sort((a, b) => a - b);
+    const series = euPaises
+      .map((p) => ({
+        codigo: p.eu,
+        nombre: p.nombre,
+        valores: anios.map((an) => (porEu.get(p.eu).has(an) ? porEu.get(p.eu).get(an) : null))
+      }))
+      .filter((s) => s.valores.some((v) => v !== null));
+
+    const payload = {
+      fuente: "eurostat",
+      fuenteNombre: "Eurostat",
+      codigo: ind.eurostat.code,
+      unidad: ind.eurostat.unidad,
+      decimales: ind.eurostat.decimales,
+      anios,
+      series,
+      urlOriginal: "https://ec.europa.eu/eurostat/databrowser/view/" + ind.eurostat.code + "/default/table?lang=en",
+      omitidos: paises.filter((p) => !p.eu).map((p) => p.nombre)
+    };
+    if (anios.length && series.length) guardarCache(ck, payload);
+    return payload;
+  }
+
+  function formatearValorComp(val, dec) {
+    if (val === null || val === undefined || !Number.isFinite(val)) return "—";
+    return new Intl.NumberFormat("es-ES", { maximumFractionDigits: dec }).format(val);
+  }
+
+  function renderizarTablaComp(decimales) {
+    if (!elCompTablaScroll) return;
+    elCompTablaScroll.innerHTML = "";
+    if (!compEstado.anios.length || !compEstado.series.length) return;
+
+    const table = crearEl("table", "comp-tabla");
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    hr.appendChild(crearEl("th", "", "Año"));
+    compEstado.series.forEach((s) => hr.appendChild(crearEl("th", "", s.nombre)));
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    const aniosDesc = compEstado.anios.slice().reverse();
+    aniosDesc.forEach((an) => {
+      const idx = compEstado.anios.indexOf(an);
+      const tr = document.createElement("tr");
+      tr.appendChild(crearEl("td", "", String(an)));
+      compEstado.series.forEach((s) => {
+        tr.appendChild(crearEl("td", "", formatearValorComp(s.valores[idx], decimales)));
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    elCompTablaScroll.appendChild(table);
+  }
+
+  function renderizarGraficoComp(ind, payload) {
+    const tieneEcharts = Boolean(window.echarts && typeof window.echarts.init === "function");
+    renderizarTablaComp(payload.decimales);
+
+    if (!tieneEcharts) {
+      elCompLienzoWrap.hidden = true;
+      elCompTablaWrap.hidden = false;
+      elBtnCompPng.disabled = true;
+      elBtnCompTabla.setAttribute("aria-expanded", "true");
+      elCompEstado.textContent = "La librería gráfica no está disponible ahora; se muestra la tabla de datos oficial como respaldo.";
+      elCompEstado.hidden = false;
+      return;
+    }
+
+    elCompLienzoWrap.hidden = false;
+    elBtnCompPng.disabled = false;
+    elCompTablaWrap.hidden = !compEstado.mostrarTabla;
+    elBtnCompTabla.setAttribute("aria-expanded", String(compEstado.mostrarTabla));
+
+    if (!compEstado.chart) {
+      compEstado.chart = window.echarts.init(elCompGrafico);
+      if (typeof ResizeObserver === "function") {
+        compEstado.resizeObserver = new ResizeObserver(() => {
+          if (compEstado.chart && !elPanelComparador.hidden) compEstado.chart.resize();
+        });
+        compEstado.resizeObserver.observe(elCompGrafico);
+      }
+    }
+
+    const fmt = (v) => formatearValorComp(v, payload.decimales);
+
+    if (compEstado.modo === "bar") {
+      const ultimos = payload.series
+        .map((s, idx) => {
+          for (let i = payload.anios.length - 1; i >= 0; i -= 1) {
+            if (s.valores[i] !== null) {
+              return { nombre: s.nombre, anio: payload.anios[i], valor: s.valores[i], color: PALETA_COMPARADOR[idx % PALETA_COMPARADOR.length] };
+            }
+          }
+          return null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.valor - b.valor);
+
+      compEstado.chart.setOption({
+        color: PALETA_COMPARADOR,
+        animationDuration: 350,
+        textStyle: { fontFamily: "Inter, sans-serif", color: "#1A1A1A" },
+        title: {
+          text: ind.nombre + " (último dato disponible)",
+          left: 8,
+          top: 4,
+          textStyle: { fontFamily: "Newsreader, Georgia, serif", fontSize: 16, fontWeight: 500, color: "#1A1A1A" }
+        },
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "shadow" },
+          formatter: (params) => {
+            const it = params && params[0];
+            if (!it) return "";
+            const d = it.data;
+            return "<strong>" + d.nombre + "</strong> (" + d.anio + ")<br>" + fmt(d.value) + " " + payload.unidad;
+          }
+        },
+        grid: { left: 120, right: 64, top: 48, bottom: 32 },
+        xAxis: { type: "value", axisLabel: { formatter: (v) => fmt(v) }, splitLine: { lineStyle: { color: "#E5E2DA" } } },
+        yAxis: {
+          type: "category",
+          data: ultimos.map((u) => u.nombre + " (" + u.anio + ")"),
+          axisLine: { lineStyle: { color: "#CFCAC0" } }
+        },
+        series: [{
+          type: "bar",
+          barMaxWidth: 34,
+          data: ultimos.map((u) => ({ value: u.valor, nombre: u.nombre, anio: u.anio, itemStyle: { color: u.color } })),
+          label: { show: true, position: "right", formatter: (p) => fmt(p.value), fontSize: 11, color: "#1A1A1A" }
+        }]
+      }, true);
+    } else {
+      compEstado.chart.setOption({
+        color: PALETA_COMPARADOR,
+        animationDuration: 350,
+        textStyle: { fontFamily: "Inter, sans-serif", color: "#1A1A1A" },
+        title: {
+          text: ind.nombre + " (" + payload.unidad + ")",
+          left: 8,
+          top: 4,
+          textStyle: { fontFamily: "Newsreader, Georgia, serif", fontSize: 16, fontWeight: 500, color: "#1A1A1A" }
+        },
+        tooltip: {
+          trigger: "axis",
+          valueFormatter: (v) => (v === null || v === undefined ? "—" : fmt(Number(v)) + " " + payload.unidad)
+        },
+        legend: { top: 32, left: 6, icon: "roundRect", itemWidth: 14, itemHeight: 4, textStyle: { color: "#1A1A1A", fontSize: 12 } },
+        grid: { left: 56, right: 24, top: 72, bottom: 34 },
+        xAxis: { type: "category", data: payload.anios.map(String), axisLine: { lineStyle: { color: "#CFCAC0" } } },
+        yAxis: { type: "value", scale: ind.id === "esperanza_vida" || ind.id === "fecundidad", axisLabel: { formatter: (v) => fmt(v) }, splitLine: { lineStyle: { color: "#E5E2DA" } } },
+        series: payload.series.map((s) => ({
+          name: s.nombre,
+          type: "line",
+          smooth: false,
+          connectNulls: true,
+          symbolSize: 6,
+          lineStyle: { width: 2.3 },
+          data: s.valores
+        }))
+      }, true);
+    }
+    compEstado.chart.resize();
+  }
+
+  function renderizarAtribucionComp(ind, payload) {
+    if (!elCompAtribucion) return;
+    const per = payload.anios.length ? payload.anios[0] + "–" + payload.anios[payload.anios.length - 1] : "s. f.";
+    const cita = payload.fuenteNombre + ". (" + per + "). " + ind.nombre + " (" + payload.codigo + "). " + payload.urlOriginal;
+    compEstado.citaApa = cita;
+    compEstado.urlOriginal = payload.urlOriginal;
+
+    elCompAtribucion.innerHTML = "";
+    const pSrc = crearEl("p");
+    pSrc.appendChild(document.createTextNode("Fuente primaria: " + payload.fuenteNombre + " (" + payload.codigo + "). "));
+    const aOrig = crearEl("a", "", "Abrir serie original");
+    aOrig.href = payload.urlOriginal;
+    aOrig.target = "_blank";
+    aOrig.rel = "noopener noreferrer";
+    pSrc.appendChild(aOrig);
+    if (ind.ineUrl) {
+      pSrc.appendChild(document.createTextNode(" · "));
+      const aIne = crearEl("a", "", "Ver en INEbase");
+      aIne.href = ind.ineUrl;
+      aIne.target = "_blank";
+      aIne.rel = "noopener noreferrer";
+      pSrc.appendChild(aIne);
+    }
+    if (ind.primariaExtra) {
+      pSrc.appendChild(document.createTextNode(" · "));
+      const aExt = crearEl("a", "", ind.primariaExtra.nombre);
+      aExt.href = ind.primariaExtra.url;
+      aExt.target = "_blank";
+      aExt.rel = "noopener noreferrer";
+      pSrc.appendChild(aExt);
+    }
+    if (ind.owidUrl) {
+      pSrc.appendChild(document.createTextNode(" · "));
+      const aOwid = crearEl("a", "", "Ver síntesis en OWID");
+      aOwid.href = ind.owidUrl;
+      aOwid.target = "_blank";
+      aOwid.rel = "noopener noreferrer";
+      pSrc.appendChild(aOwid);
+    }
+    elCompAtribucion.appendChild(pSrc);
+
+    const pApa = crearEl("p", "comp-apa-texto", "Cita APA 7.ª edición (borrador): " + cita);
+    elCompAtribucion.appendChild(pApa);
+    elCompAtribucion.hidden = false;
+  }
+
+  async function actualizarComparador() {
+    if (!elPanelComparador) return;
+    const ind = obtenerIndicadorComp(compEstado.indicadorId);
+    const paises = PAISES_COMPARADOR.filter((p) => compEstado.paisesActivos.includes(p.iso3));
+    const desde = Math.max(1960, Number(elCompAnioDesde.value) || 2000);
+    const hasta = Math.min(2026, Number(elCompAnioHasta.value) || 2025);
+    compEstado.anioDesde = Math.min(desde, hasta);
+    compEstado.anioHasta = Math.max(desde, hasta);
+
+    const optEu = elCompFuente.querySelector('option[value="eurostat"]');
+    if (optEu) optEu.disabled = !ind.eurostat;
+    if (!ind.eurostat && compEstado.fuente === "eurostat") {
+      compEstado.fuente = "worldbank";
+      elCompFuente.value = "worldbank";
+    }
+
+    elCompEstado.textContent = "Cargando serie oficial de «" + ind.nombre + "»…";
+    elCompEstado.hidden = false;
+    elBtnCompPng.disabled = true;
+    elBtnCompCsv.disabled = true;
+    elBtnCompApa.disabled = true;
+
+    let payload = null;
+    let avisoRespaldo = "";
+    const intentarEurostatPrimero = compEstado.fuente === "eurostat" && Boolean(ind.eurostat);
+
+    try {
+      if (intentarEurostatPrimero) {
+        payload = await fetchSerieEurostat(ind, paises, compEstado.anioDesde, compEstado.anioHasta);
+        if (!payload.anios.length || !payload.series.length) throw new Error("Sin datos en Eurostat");
+        if (payload.omitidos && payload.omitidos.length) {
+          avisoRespaldo = "Eurostat no cubre: " + payload.omitidos.join(", ") + ". Cambia a Banco Mundial para incluirlos.";
+        }
+      } else {
+        payload = await fetchSerieWorldBank(ind, paises, compEstado.anioDesde, compEstado.anioHasta);
+        if (!payload.anios.length || !payload.series.length) throw new Error("Sin datos en Banco Mundial");
+      }
+    } catch (_err1) {
+      try {
+        if (intentarEurostatPrimero) {
+          payload = await fetchSerieWorldBank(ind, paises, compEstado.anioDesde, compEstado.anioHasta);
+          avisoRespaldo = "Eurostat no respondió a tiempo; se muestra la serie equivalente del Banco Mundial.";
+        } else if (ind.eurostat) {
+          payload = await fetchSerieEurostat(ind, paises, compEstado.anioDesde, compEstado.anioHasta);
+          avisoRespaldo = "Banco Mundial no respondió a tiempo; se muestra la serie equivalente de Eurostat.";
+        } else {
+          throw _err1;
+        }
+      } catch (_err2) {
+        payload = null;
+      }
+    }
+
+    if (!payload || !payload.anios.length || !payload.series.length) {
+      compEstado.series = [];
+      compEstado.anios = [];
+      elCompLienzoWrap.hidden = true;
+      elCompTablaWrap.hidden = true;
+      elCompEstado.innerHTML = "";
+      elCompEstado.appendChild(document.createTextNode("No se pudo recuperar ahora la serie en directo. "));
+      const enlaceFb = crearEl("a", "", "Abrir el visor oficial de datos");
+      enlaceFb.href = ind.eurostat
+        ? "https://ec.europa.eu/eurostat/databrowser/view/" + ind.eurostat.code + "/default/table?lang=en"
+        : "https://datos.bancomundial.org/indicador/" + ind.wb.code;
+      enlaceFb.target = "_blank";
+      enlaceFb.rel = "noopener noreferrer";
+      elCompEstado.appendChild(enlaceFb);
+      elCompEstado.hidden = false;
+      elCompAtribucion.hidden = true;
+      return;
+    }
+
+    compEstado.anios = payload.anios;
+    compEstado.series = payload.series;
+    compEstado.unidad = payload.unidad;
+    compEstado.fuenteEfectiva = payload.fuente;
+    elBtnCompCsv.disabled = false;
+    elBtnCompApa.disabled = false;
+
+    if (avisoRespaldo) {
+      elCompEstado.textContent = avisoRespaldo;
+      elCompEstado.hidden = false;
+    } else {
+      elCompEstado.hidden = true;
+    }
+
+    renderizarGraficoComp(ind, payload);
+    renderizarAtribucionComp(ind, payload);
+  }
+
+  function exportarComparadorPng() {
+    if (!compEstado.chart) return;
+    const dataUrl = compEstado.chart.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#FFFFFF" });
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = "comparativa-" + compEstado.indicadorId + ".png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    mostrarToast("Gráfico descargado en PNG.");
+  }
+
+  function exportarComparadorCsv() {
+    if (!compEstado.anios.length || !compEstado.series.length) return;
+    const ind = obtenerIndicadorComp(compEstado.indicadorId);
+    const filas = [["pais", "codigo", "anio", "valor", "unidad", "indicador", "fuente"].join(",")];
+    compEstado.series.forEach((s) => {
+      compEstado.anios.forEach((an, i) => {
+        const val = s.valores[i];
+        if (val === null || val === undefined) return;
+        filas.push([s.nombre, s.codigo, an, val, compEstado.unidad, ind.nombre, compEstado.fuenteEfectiva].map(escaparCsv).join(","));
+      });
+    });
+    descargarArchivo("\uFEFF" + filas.join("\r\n") + "\r\n", "comparativa-" + ind.id + ".csv", "text/csv;charset=utf-8");
+    mostrarToast("Tabla comparativa exportada en CSV.");
+  }
+
   // ==================== EXPORTACIÓN CSV (BOM UTF-8) Y MARKDOWN ====================
 
   function obtenerItemsParaExportar() {
@@ -3989,7 +4525,7 @@
           it.url
         ].map(escaparCsv).join(","));
       });
-    } else if (tab === "estadistica" || tab === "geopolitica") {
+    } else if (tab === "datos") {
       filas.push(["id", "organismo", "codigo_tabla", "titulo", "periodo", "ultimo_dato", "acceso_abierto", "csv_directo", "cita_apa_borrador", "url"].join(","));
       items.forEach((it) => {
         filas.push([
@@ -4005,7 +4541,7 @@
           it.url
         ].map(escaparCsv).join(","));
       });
-    } else if (tab === "rea" || tab === "transversales") {
+    } else if (tab === "rea") {
       filas.push(["id", "fuente", "titulo", "autoria_o_institucion", "anio", "disciplina_o_ambito", "etapa", "tema_transversal", "tipo_material", "licencia", "resumen", "url"].join(","));
       items.forEach((it) => {
         filas.push([
@@ -4049,46 +4585,14 @@
     const L = [];
     if (tab === "rea") {
       const sRea = estado.porPestana.rea;
-      L.push("# Dosier de REA: " + (termino || sRea.disciplina));
+      const ambTxt = sRea.ambito && sRea.ambito.startsWith("eje:") ? sRea.ambito.slice(4) : (sRea.ambito ? sRea.ambito.slice(5) : sRea.disciplina);
+      L.push("# Dosier de REA y temas transversales: " + (termino || ambTxt));
       L.push("");
       L.push("## 1. Encuadre pedagógico");
       L.push("");
-      L.push("1.1. Disciplina o ámbito: " + sRea.disciplina + ".");
+      L.push("1.1. Disciplina o eje transversal: " + ambTxt + ".");
       L.push("1.2. Etapa educativa: " + sRea.etapa + ".");
       L.push("1.3. Tipo de material: " + sRea.tipoMaterial + ".");
-      L.push("1.4. Fecha de exportación: " + fecha + ".");
-      L.push("1.5. Recursos incluidos: " + items.length + ".");
-      L.push("");
-      L.push("## 2. Recursos abiertos seleccionados");
-      L.push("");
-      items.forEach((it, idx) => {
-        L.push("### 2." + (idx + 1) + ". " + it.titulo);
-        L.push("");
-        L.push("Fuente: " + it.fuentes.map((f) => FUENTES_INFO[f] ? FUENTES_INFO[f].nombre : f).join(" y ") + " (" + it.tipoRegistro.toLowerCase() + ").");
-        if (it.autoriaOInstitucion) L.push("Autoría o institución: " + it.autoriaOInstitucion + ".");
-        if (it.anio) L.push("Año: " + it.anio + ".");
-        if (it.tipoMaterial) L.push("Tipo de material: " + it.tipoMaterial + ".");
-        if (it.licencia) L.push("Licencia: " + it.licencia + ".");
-        if (it.url) L.push("Enlace oficial: " + it.url);
-        if (it.resumen) L.push("Resumen: " + it.resumen);
-        L.push("Borrador APA 7.ª edición (revisar manualmente): " + it.citaApa);
-        L.push("");
-      });
-      L.push("## 3. Referencias orientativas (borrador APA 7.ª edición)");
-      L.push("");
-      items.forEach((it, idx) => L.push(String(idx + 1) + ". " + it.citaApa));
-      L.push("");
-      return L.join("\n");
-    }
-    if (tab === "transversales") {
-      const sTr = estado.porPestana.transversales;
-      L.push("# Dosier de temas transversales: " + (termino || sTr.transversal));
-      L.push("");
-      L.push("## 1. Encuadre pedagógico");
-      L.push("");
-      L.push("1.1. Eje transversal: " + sTr.transversal + ".");
-      L.push("1.2. Etapa educativa: " + sTr.etapa + ".");
-      L.push("1.3. Tipo de material: " + sTr.tipoMaterial + ".");
       L.push("1.4. Fecha de exportación: " + fecha + ".");
       L.push("1.5. Recursos incluidos: " + items.length + ".");
       L.push("");
@@ -4135,7 +4639,7 @@
         if (it.datacion) L.push("Datación: " + it.datacion + ".");
         if (it.licencia) L.push("Licencia: " + it.licencia + ".");
         if (it.miniatura) L.push("Miniatura: " + it.miniatura);
-      } else if (tab === "estadistica" || tab === "geopolitica") {
+      } else if (tab === "datos") {
         L.push("Organismo: " + (it.organismo || "sin especificar") + ".");
         if (it.codigoTabla) L.push("Código de tabla o indicador: " + it.codigoTabla + ".");
         if (it.periodo) L.push("Periodo: " + it.periodo + ".");
@@ -4197,12 +4701,10 @@
 
     if (estado.tabActiva === "arte") {
       elNotaExportacion.textContent = "El CSV incluye obra, museo y licencia; importa el .csv en Google Sheets o sube el .md a Gemini Notebook y Google Docs.";
-    } else if (estado.tabActiva === "estadistica" || estado.tabActiva === "geopolitica") {
+    } else if (estado.tabActiva === "datos") {
       elNotaExportacion.textContent = "El CSV incluye organismo, código de tabla y enlace directo; importa el .csv en Google Sheets o sube el .md a Gemini Notebook y Google Docs.";
     } else if (estado.tabActiva === "rea") {
-      elNotaExportacion.textContent = "El CSV incluye disciplina, etapa, tipo y licencia; sube el .md a Google Docs o Gemini Notebook para diseñar situaciones de aprendizaje.";
-    } else if (estado.tabActiva === "transversales") {
-      elNotaExportacion.textContent = "El CSV incluye eje transversal, etapa, tipo y licencia; sube el .md a Google Docs o Gemini Notebook para preparar sesiones transversales.";
+      elNotaExportacion.textContent = "El CSV incluye ámbito o eje transversal, etapa, tipo y licencia; sube el .md a Google Docs o Gemini Notebook para diseñar situaciones de aprendizaje.";
     } else {
       elNotaExportacion.textContent = "Importa el archivo .csv en Google Sheets mediante Archivo > Importar, o sube el archivo .md como fuente directa en Gemini Notebook y Google Docs.";
     }
@@ -4233,6 +4735,8 @@
 
     s.visibles = filtrados;
     elListaResultados.innerHTML = "";
+    const esGaleriaArte = estado.tabActiva === "arte";
+    elListaResultados.classList.toggle("galeria-museografica", esGaleriaArte);
     const totalAcum = s.resultados.length;
 
     const usarPaginacionPintado = filtrados.length > UMBRAL_PINTADO;
@@ -4245,7 +4749,7 @@
     if (!filtrados.length) {
       elEstadoVacio.hidden = false;
       elTextoVacio.textContent = totalAcum === 0
-        ? "No se obtuvieron registros para esta consulta. Revisa el estado de cada fuente arriba o utiliza los portales asistidos."
+        ? "No se obtuvieron registros para esta consulta. Revisa el estado de cada fuente arriba o utiliza las fuentes primarias complementarias."
         : "Ningún registro coincide con los filtros rápidos seleccionados.";
       elZonaPaginacion.hidden = true;
       return;
@@ -4255,7 +4759,72 @@
     let primeraEstacionAemet = null;
     aPintar.forEach((it) => {
       const sel = s.seleccionados.has(it.id);
-      const tieneMiniatura = (it.dominio === "arte" || it.dominio === "historia" || it.dominio === "rea" || it.dominio === "transversales") && Boolean(it.miniatura);
+
+      if (esGaleriaArte) {
+        const liObra = crearEl("li", "tarjeta-obra" + (sel ? " seleccionada" : ""));
+        const btnImg = crearEl("button", "obra-imagen-btn");
+        btnImg.type = "button";
+        btnImg.setAttribute("aria-label", "Ampliar obra " + it.titulo);
+        const imgObra = document.createElement("img");
+        imgObra.src = it.miniatura || "";
+        imgObra.alt = it.titulo;
+        imgObra.loading = "lazy";
+        imgObra.decoding = "async";
+        imgObra.addEventListener("error", () => { imgObra.style.visibility = "hidden"; });
+        btnImg.appendChild(imgObra);
+        btnImg.addEventListener("click", () => abrirModalObra(it));
+        liObra.appendChild(btnImg);
+
+        const cObra = crearEl("div", "obra-cuerpo");
+        const topRow = crearEl("div", "obra-top-fila");
+        const h3Obra = crearEl("h3", "obra-titulo");
+        const bTit = crearEl("button", "", it.titulo);
+        bTit.type = "button";
+        bTit.addEventListener("click", () => abrirModalObra(it));
+        h3Obra.appendChild(bTit);
+        topRow.appendChild(h3Obra);
+
+        const chkObra = crearEl("input", "tarjeta-check");
+        chkObra.type = "checkbox";
+        chkObra.checked = sel;
+        chkObra.setAttribute("aria-label", "Seleccionar " + it.titulo);
+        chkObra.addEventListener("change", () => {
+          if (chkObra.checked) { s.seleccionados.add(it.id); s.alcanceExportacion = "seleccionados"; }
+          else { s.seleccionados.delete(it.id); if (s.seleccionados.size === 0) s.alcanceExportacion = "todos"; }
+          liObra.classList.toggle("seleccionada", chkObra.checked);
+          actualizarBarraExportacion();
+        });
+        topRow.appendChild(chkObra);
+        cObra.appendChild(topRow);
+
+        const pieTec = [];
+        if (it.autores && it.autores.length) pieTec.push(it.autores[0]);
+        if (it.museo) pieTec.push(it.museo);
+        if (it.datacion) pieTec.push(it.datacion);
+        if (pieTec.length) cObra.appendChild(crearEl("p", "obra-ficha-tecnica", pieTec.join(" · ")));
+        if (it.licencia) {
+          cObra.appendChild(crearEl("span", "etiqueta " + (it.accesoAbierto ? "etiqueta-oa" : ""), it.licencia));
+        }
+        liObra.appendChild(cObra);
+
+        const pObra = crearEl("div", "obra-pie");
+        const bAmp = crearEl("button", "tarjeta-btn-inline", "Ampliar obra");
+        bAmp.type = "button";
+        bAmp.addEventListener("click", () => abrirModalObra(it));
+        pObra.appendChild(bAmp);
+        if (it.url) {
+          const aFic = crearEl("a", "tarjeta-enlace", "Ficha oficial");
+          aFic.href = it.url;
+          aFic.target = "_blank";
+          aFic.rel = "noopener noreferrer";
+          pObra.appendChild(aFic);
+        }
+        liObra.appendChild(pObra);
+        elListaResultados.appendChild(liObra);
+        return;
+      }
+
+      const tieneMiniatura = (it.dominio === "historia" || it.dominio === "rea") && Boolean(it.miniatura);
       const li = crearEl(
         "li",
         "tarjeta-resultado" + (tieneMiniatura ? " con-miniatura" : "") + (sel ? " seleccionada" : "")
@@ -4311,7 +4880,7 @@
       } else if (it.tipoRegistro) {
         tags.appendChild(crearEl("span", "etiqueta", it.tipoRegistro));
       }
-      if ((it.dominio === "arte" || it.dominio === "rea" || it.dominio === "transversales") && it.licencia) {
+      if (it.dominio === "rea" && it.licencia) {
         tags.appendChild(crearEl("span", "etiqueta " + (it.accesoAbierto ? "etiqueta-oa" : ""), it.licencia));
       } else if (it.accesoAbierto) {
         tags.appendChild(crearEl("span", "etiqueta etiqueta-oa", it.accesoAbiertoTexto));
@@ -4331,18 +4900,14 @@
       cuerpo.appendChild(h3);
 
       const meta = [];
-      if (it.dominio === "arte") {
-        if (it.autores && it.autores.length) meta.push(it.autores.join("; "));
-        if (it.datacion) meta.push(it.datacion);
-        if (it.museo) meta.push(it.museo);
-      } else if (it.dominio === "estadistica" || it.dominio === "geopolitica") {
+      if (it.dominio === "estadistica" || it.dominio === "geopolitica") {
         if (it.organismo) meta.push(it.organismo);
         if (it.codigoTabla) meta.push("Código: " + it.codigoTabla);
         if (it.periodo) meta.push(it.periodo);
-      } else if (it.dominio === "rea" || it.dominio === "transversales") {
+      } else if (it.dominio === "rea") {
         if (it.autoriaOInstitucion) meta.push(it.autoriaOInstitucion);
         if (it.anio) meta.push(String(it.anio));
-        if (it.dominio === "transversales" && it.temaTransversal && it.temaTransversal !== "Todos los ejes") meta.push(it.temaTransversal);
+        if (it.temaTransversal && it.temaTransversal !== "Todos los ejes") meta.push(it.temaTransversal);
         if (it.etapa && it.etapa !== "Todas las etapas") meta.push(it.etapa);
         if (it.tipoMaterial && it.tipoMaterial !== "Todos") meta.push(it.tipoMaterial);
       } else {
@@ -4391,12 +4956,16 @@
       const pie = crearEl("div", "tarjeta-pie");
       const accExtra = crearEl("div", "tarjeta-extra-acciones");
       if (it.url) {
-        const link = crearEl("a", "tarjeta-enlace", it.dominio === "arte" ? "Ver ficha oficial" : ((it.dominio === "estadistica" || it.dominio === "geopolitica") ? "Abrir tabla o serie" : "Abrir fuente"));
+        const link = crearEl("a", "tarjeta-enlace", (it.dominio === "estadistica" || it.dominio === "geopolitica") ? "Abrir tabla o serie" : "Abrir fuente");
         link.href = it.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         accExtra.appendChild(link);
       }
+      const btnApaInline = crearEl("button", "tarjeta-btn-inline", "Copiar cita APA");
+      btnApaInline.type = "button";
+      btnApaInline.addEventListener("click", () => copiarAlPortapapeles(it.citaApa, "Cita APA copiada al portapapeles."));
+      accExtra.appendChild(btnApaInline);
       if (it.csvUrl) {
         const aCsv = crearEl("a", "tarjeta-enlace", "Descargar CSV");
         aCsv.href = it.csvUrl;
@@ -4465,10 +5034,8 @@
     elTermino.placeholder = cfg.placeholder;
     elTermino.value = s.termino;
     elLabelTermino.textContent = cfg.mostrarRea
-      ? "Tema o palabra clave (opcional si eliges disciplina)"
-      : (cfg.mostrarTransversales
-        ? "Tema o palabra clave (opcional si eliges eje transversal)"
-        : "Tema o palabra clave");
+      ? "Tema o palabra clave (opcional si eliges disciplina o eje transversal)"
+      : "Tema o palabra clave";
     elAnioDesde.value = s.anioDesde;
     elAnioHasta.value = s.anioHasta;
     elIdioma.value = s.idioma;
@@ -4479,28 +5046,19 @@
     elGrupoAnioHasta.hidden = !cfg.mostrarAnios;
     elGrupoIdioma.hidden = !cfg.mostrarIdioma;
     elControlesRea.hidden = !cfg.mostrarRea;
-    elControlesTrans.hidden = !cfg.mostrarTransversales;
     elWrapSoloOA.hidden = !cfg.mostrarSoloOA;
+    if (elPanelComparador) elPanelComparador.hidden = !cfg.mostrarComparador;
 
     if (cfg.mostrarRea) {
-      elReaDisciplina.value = s.disciplina;
+      elReaAmbito.value = s.ambito || "disc:Geografía e Historia (ESO)";
       elReaEtapa.value = s.etapa;
       elReaTipo.value = s.tipoMaterial;
       elReaIdioma.value = s.idiomaRea;
       elReaPriorizarLicencia.checked = s.priorizarLicencia;
       sincronizarConsultaRea(false);
     }
-    if (cfg.mostrarTransversales) {
-      elTransEje.value = s.transversal;
-      elTransEtapa.value = s.etapa;
-      elTransTipo.value = s.tipoMaterial;
-      elTransIdioma.value = s.idiomaRea;
-      elTransPriorizarLicencia.checked = s.priorizarLicencia;
-      elTransChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === s.transversal));
-      sincronizarConsultaTransversales(false);
-    }
 
-    renderizarIndicadores();
+    renderizarEjemplos();
     elNotaTab.textContent = cfg.nota;
     elNotaTab.hidden = false;
     actualizarNotaPuente();
@@ -4514,10 +5072,21 @@
     if (!mantenerCatalogo) {
       renderizarCatalogoCurado(s.haBuscado ? s.termino : "");
     }
+    if (elSkeletonResultados) elSkeletonResultados.hidden = true;
     renderizarEstados();
     renderizarResultados();
     actualizarBarraExportacion();
     renderizarPanelAsistido();
+
+    if (cfg.mostrarComparador) {
+      if (!compEstado.inicializado) {
+        compEstado.inicializado = true;
+        poblarControlesComparador();
+        actualizarComparador();
+      } else if (compEstado.chart) {
+        compEstado.chart.resize();
+      }
+    }
   }
 
   function escaparCsv(val) {
@@ -4639,7 +5208,7 @@
     return agregarSinDuplicados(s.resultados, nuevosCrudos, tab);
   }
 
-  async function ejecutarBusqueda(e, indicadorClaveOpcional) {
+  async function ejecutarBusqueda(e, modoEspecial) {
     if (e) e.preventDefault();
     if (estado.buscando || estado.cargandoMas) return;
 
@@ -4648,12 +5217,8 @@
     const s = st();
     elValidacion.hidden = true;
 
-    const indicadorClave = indicadorClaveOpcional || null;
-    const infoInd = indicadorClave
-      ? (tab === "estadistica" ? INDICADORES_ESTADISTICA[indicadorClave] : (tab === "geopolitica" ? INDICADORES_GEOPOLITICA[indicadorClave] : null))
-      : null;
-
-    const termino = infoInd ? infoInd.termino : elTermino.value.trim();
+    const soloAemet = modoEspecial === "soloAemet";
+    const termino = elTermino.value.trim();
     const anioDesde = elAnioDesde.value.trim();
     const anioHasta = elAnioHasta.value.trim();
     const idioma = elIdioma.value;
@@ -4662,12 +5227,12 @@
 
     const disponibles = fuentesDisponiblesTab(tab);
     let activas = disponibles.map((f) => f.id).filter((id) => s.activas.has(id));
-    if (infoInd && infoInd.soloAemet && proxySalud.aemet) {
+    if (soloAemet && proxySalud.aemet) {
       activas = ["aemet"];
       s.activas.add("aemet");
     }
 
-    if (!termino && !cfg.mostrarRea && !cfg.mostrarTransversales) {
+    if (!termino && !cfg.mostrarRea) {
       elValidacion.textContent = "Escribe un tema o palabra clave antes de iniciar la búsqueda.";
       elValidacion.hidden = false;
       elTermino.focus();
@@ -4680,17 +5245,17 @@
       return;
     }
     if (!activas.length) {
-      elValidacion.textContent = "Activa al menos una fuente de esta pestaña para consultar.";
+      elValidacion.textContent = "Activa al menos una fuente dentro de «Filtros y fuentes activas».";
       elValidacion.hidden = false;
       return;
     }
 
-    s.termino = infoInd ? infoInd.etiqueta : termino;
+    s.termino = termino;
     s.anioDesde = anioDesde;
     s.anioHasta = anioHasta;
     s.idioma = idioma;
     s.limite = limite;
-    s.indicadorActivo = indicadorClave;
+    s.indicadorActivo = null;
     s.haBuscado = true;
     s.seleccionados.clear();
     s.alcanceExportacion = "todos";
@@ -4702,13 +5267,10 @@
       s.estadosFuentes[f] = { estado: "consultando…", cantidad: 0, desdeCache: false };
     });
 
-    if (infoInd) elTermino.value = s.termino;
-    renderizarIndicadores();
-
-    const params = { termino, anioDesde, anioHasta, idioma, limite, indicadorClave, dominioOrigen: tab };
+    const params = { termino, anioDesde, anioHasta, idioma, limite, dominioOrigen: tab };
     if (cfg.mostrarRea) {
       const built = construirConsultaRea(s);
-      params.disciplina = s.disciplina;
+      params.ambito = s.ambito;
       params.etapa = s.etapa;
       params.tipoMaterial = s.tipoMaterial;
       params.idiomaRea = s.idiomaRea;
@@ -4717,21 +5279,9 @@
         ? elReaConsultaConstruida.value.replace(/\b(AND|OR|NOT)\b/g, " ").replace(/["()]/g, " ").replace(/\s+/g, " ").trim()
         : built.simple;
       sincronizarConsultaRea(false);
-    } else if (cfg.mostrarTransversales) {
-      const built = construirConsultaTransversales(s);
-      params.transversal = s.transversal;
-      params.etapa = s.etapa;
-      params.tipoMaterial = s.tipoMaterial;
-      params.idiomaRea = s.idiomaRea;
-      params.priorizarLicencia = s.priorizarLicencia;
-      params.querySimple = s.consultaEditadaManual && elTransConsultaConstruida.value.trim()
-        ? elTransConsultaConstruida.value.replace(/\b(AND|OR|NOT)\b/g, " ").replace(/["()]/g, " ").replace(/\s+/g, " ").trim()
-        : built.simple;
-      sincronizarConsultaTransversales(false);
     }
     s.ultimaConsultaParams = params;
 
-    // Mostrar coincidencias del catálogo curado en cuanto esté cargado
     cargarCatalogoCurado().then(() => {
       if (estado.tabActiva === tab) renderizarCatalogoCurado(termino);
     });
@@ -4740,11 +5290,12 @@
     estado.buscando = true;
     elBtnBuscar.disabled = true;
     elTextoBtnBuscar.textContent = "Buscando…";
-    elSeccionResultados.hidden = false;
+    elSeccionResultados.hidden = true;
     elEstadoVacio.hidden = true;
     elListaResultados.innerHTML = "";
     elZonaPaginacion.hidden = true;
     actualizarAvisoTopeMuseo();
+    renderizarEsqueletos(tab);
     renderizarEstados();
     actualizarBarraExportacion();
     renderizarPanelAsistido();
@@ -4755,6 +5306,7 @@
     estado.buscando = false;
     elBtnBuscar.disabled = false;
     elTextoBtnBuscar.textContent = cfg.boton;
+    if (elSkeletonResultados) elSkeletonResultados.hidden = true;
 
     if (estado.tabActiva === tab) {
       renderizarEstados();
@@ -4806,12 +5358,12 @@
   elTermino.addEventListener("input", () => {
     st().termino = elTermino.value;
     st().indicadorActivo = null;
-    renderizarIndicadores();
-    renderizarPanelAsistido();
+    if (estado.tabActiva === "rea") sincronizarConsultaRea(false);
+    else renderizarPanelAsistido();
   });
 
-  elReaDisciplina.addEventListener("change", () => {
-    estado.porPestana.rea.disciplina = elReaDisciplina.value;
+  elReaAmbito.addEventListener("change", () => {
+    estado.porPestana.rea.ambito = elReaAmbito.value;
     sincronizarConsultaRea(false);
   });
   elReaEtapa.addEventListener("change", () => {
@@ -4839,61 +5391,117 @@
     mostrarToast("Consulta regenerada a partir de los filtros.");
   });
 
-  elTransEje.addEventListener("change", () => {
-    estado.porPestana.transversales.transversal = elTransEje.value;
-    elTransChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === elTransEje.value));
-    sincronizarConsultaTransversales(false);
-  });
-  elTransChips.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const val = btn.dataset.transversal;
-      const sTr = estado.porPestana.transversales;
-      sTr.transversal = sTr.transversal === val ? "Todos los ejes" : val;
-      elTransEje.value = sTr.transversal;
-      elTransChips.forEach((b) => b.classList.toggle("activo", b.dataset.transversal === sTr.transversal));
-      sincronizarConsultaTransversales(false);
+  // Eventos del comparador interactivo
+  if (elCompIndicador) {
+    elCompIndicador.addEventListener("change", () => {
+      compEstado.indicadorId = elCompIndicador.value;
+      const ind = obtenerIndicadorComp(compEstado.indicadorId);
+      compEstado.fuente = ind.fuentePreferida || "worldbank";
+      elCompFuente.value = compEstado.fuente;
+      actualizarComparador();
     });
-  });
-  elTransEtapa.addEventListener("change", () => {
-    estado.porPestana.transversales.etapa = elTransEtapa.value;
-    sincronizarConsultaTransversales(false);
-  });
-  elTransTipo.addEventListener("change", () => {
-    estado.porPestana.transversales.tipoMaterial = elTransTipo.value;
-    sincronizarConsultaTransversales(false);
-  });
-  elTransIdioma.addEventListener("change", () => {
-    estado.porPestana.transversales.idiomaRea = elTransIdioma.value;
-  });
-  elTransPriorizarLicencia.addEventListener("change", () => {
-    estado.porPestana.transversales.priorizarLicencia = elTransPriorizarLicencia.checked;
-  });
-  elTransConsultaConstruida.addEventListener("input", () => {
-    const sTr = estado.porPestana.transversales;
-    sTr.consultaEditadaManual = true;
-    sTr.consultaManualTexto = elTransConsultaConstruida.value;
-    renderizarPanelAsistido();
-  });
-  elBtnRegenerarTrans.addEventListener("click", () => {
-    sincronizarConsultaTransversales(true);
-    mostrarToast("Consulta regenerada a partir de los filtros.");
-  });
+  }
+  if (elCompFuente) {
+    elCompFuente.addEventListener("change", () => {
+      compEstado.fuente = elCompFuente.value;
+      actualizarComparador();
+    });
+  }
+  if (elCompAnioDesde) {
+    elCompAnioDesde.addEventListener("change", actualizarComparador);
+  }
+  if (elCompAnioHasta) {
+    elCompAnioHasta.addEventListener("change", actualizarComparador);
+  }
+  if (elBtnCompLineas) {
+    elBtnCompLineas.addEventListener("click", () => {
+      compEstado.modo = "line";
+      elBtnCompLineas.setAttribute("aria-pressed", "true");
+      elBtnCompBarras.setAttribute("aria-pressed", "false");
+      if (compEstado.anios.length) {
+        renderizarGraficoComp(obtenerIndicadorComp(compEstado.indicadorId), {
+          anios: compEstado.anios,
+          series: compEstado.series,
+          unidad: compEstado.unidad,
+          decimales: compEstado.fuenteEfectiva === "eurostat"
+            ? (obtenerIndicadorComp(compEstado.indicadorId).eurostat?.decimales ?? 1)
+            : obtenerIndicadorComp(compEstado.indicadorId).wb.decimales
+        });
+      }
+    });
+  }
+  if (elBtnCompBarras) {
+    elBtnCompBarras.addEventListener("click", () => {
+      compEstado.modo = "bar";
+      elBtnCompLineas.setAttribute("aria-pressed", "false");
+      elBtnCompBarras.setAttribute("aria-pressed", "true");
+      if (compEstado.anios.length) {
+        renderizarGraficoComp(obtenerIndicadorComp(compEstado.indicadorId), {
+          anios: compEstado.anios,
+          series: compEstado.series,
+          unidad: compEstado.unidad,
+          decimales: compEstado.fuenteEfectiva === "eurostat"
+            ? (obtenerIndicadorComp(compEstado.indicadorId).eurostat?.decimales ?? 1)
+            : obtenerIndicadorComp(compEstado.indicadorId).wb.decimales
+        });
+      }
+    });
+  }
+  if (elBtnCompPng) elBtnCompPng.addEventListener("click", exportarComparadorPng);
+  if (elBtnCompCsv) elBtnCompCsv.addEventListener("click", exportarComparadorCsv);
+  if (elBtnCompTabla) {
+    elBtnCompTabla.addEventListener("click", () => {
+      compEstado.mostrarTabla = !compEstado.mostrarTabla;
+      elCompTablaWrap.hidden = !compEstado.mostrarTabla;
+      elBtnCompTabla.setAttribute("aria-expanded", String(compEstado.mostrarTabla));
+      elBtnCompTabla.textContent = compEstado.mostrarTabla ? "Ocultar tabla de datos" : "Ver tabla de datos";
+    });
+  }
+  if (elBtnCompApa) {
+    elBtnCompApa.addEventListener("click", () => copiarAlPortapapeles(compEstado.citaApa, "Cita APA del comparador copiada."));
+  }
+
+  // Eventos del modal museográfico de obra
+  if (elBtnCerrarObra) elBtnCerrarObra.addEventListener("click", cerrarModalObra);
+  if (elBtnCerrarObraPie) elBtnCerrarObraPie.addEventListener("click", cerrarModalObra);
+  if (elBtnObraCopiarApa) {
+    elBtnObraCopiarApa.addEventListener("click", () => copiarAlPortapapeles(obraModalApaActual, "Cita APA de la obra copiada."));
+  }
+  if (modalObra) {
+    modalObra.addEventListener("click", (e) => {
+      if (e.target !== modalObra) return;
+      const rect = modalObra.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+        modalObra.close();
+      }
+    });
+    modalObra.addEventListener("close", () => {
+      elObraImagen.removeAttribute("src");
+      if (obraModalOrigenFoco && obraModalOrigenFoco.isConnected && typeof obraModalOrigenFoco.focus === "function") {
+        obraModalOrigenFoco.focus();
+      }
+    });
+  }
 
   elAnioDesde.addEventListener("input", () => {
     st().anioDesde = elAnioDesde.value;
+    actualizarTextoDesplegableFiltros();
     renderizarPanelAsistido();
   });
   elAnioHasta.addEventListener("input", () => {
     st().anioHasta = elAnioHasta.value;
+    actualizarTextoDesplegableFiltros();
     renderizarPanelAsistido();
   });
   elIdioma.addEventListener("change", () => {
     st().idioma = elIdioma.value;
+    actualizarTextoDesplegableFiltros();
   });
   elLimite.addEventListener("change", () => {
     const val = Number(elLimite.value);
     st().limite = LIMITES_VALIDOS.includes(val) ? val : 25;
     actualizarAvisoTopeMuseo();
+    actualizarTextoDesplegableFiltros();
   });
 
   elFiltroFuente.addEventListener("change", () => {

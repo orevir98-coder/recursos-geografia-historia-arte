@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Buscador · Recursos de Geografía, Historia e Historia del Arte</title>
-  <meta name="description" content="Buscador en fuentes abiertas para docencia de Geografía, Historia e Historia del Arte: Historia, Geografía, economía y clima, Arte, fotografía y cine, Geopolítica y conflictos, Bibliografía, REA y Temas transversales.">
+  <meta name="description" content="Consulta en vivo en fuentes primarias, galería museográfica, comparador interactivo de indicadores oficiales y recursos educativos abiertos de Geografía, Historia e Historia del Arte.">
   <meta name="theme-color" content="#1B365D">
   <link rel="canonical" href="https://orevir98-coder.github.io/recursos-geografia-historia-arte/buscador/">
   <link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">
@@ -12,21 +12,20 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:title" content="Buscador · Recursos de Geografía, Historia e Historia del Arte">
-  <meta property="og:description" content="Búsqueda en fuentes abiertas de Historia, Geografía, Historia del Arte, bibliografía, REA y temas transversales, con citas APA 7.ª edición y exportación a CSV y Markdown.">
+  <meta property="og:description" content="Fuentes primarias, galería museográfica, comparador de indicadores oficiales y REA con citas APA 7.ª edición.">
   <meta property="og:url" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/buscador/">
   <meta property="og:image" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/assets/img/hero-cartografia.webp">
-  <meta property="og:image:width" content="1600">
-  <meta property="og:image:height" content="1090">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Buscador · Recursos de Geografía, Historia e Historia del Arte">
-  <meta name="twitter:description" content="Buscador de fuentes abiertas para Geografía, Historia e Historia del Arte.">
+  <meta name="twitter:description" content="Fuentes primarias, galería museográfica, comparador oficial y REA.">
   <meta name="twitter:image" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/assets/img/hero-cartografia.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./buscador.css?v=20261223u7">
+  <link rel="stylesheet" href="../css/estilos.css?v=20261224u4">
+  <link rel="stylesheet" href="./buscador.css?v=20261224u3">
 </head>
-<body>
+<body class="buscador-app">
   <a class="skip-link" href="#contenido-principal">Saltar al buscador</a>
 
   <header class="cabecera-superior">
@@ -38,30 +37,34 @@
       <nav class="cabecera-nav" aria-label="Navegación principal">
         <a href="https://www.murciaeduca.es/cprregiondemurcia/sitio/" class="nav-enlace" target="_blank" rel="noopener noreferrer">CPR Región de Murcia</a>
         <a href="../" class="nav-enlace">Catálogo</a>
+        <a href="../curso/" class="nav-enlace">Herramientas</a>
         <a href="./" class="nav-enlace nav-enlace-activo" aria-current="page">Buscador</a>
+        <a href="../licencias/" class="nav-enlace">Licencias</a>
       </nav>
     </div>
   </header>
 
-  <main class="contenedor-principal" id="contenido-principal" tabindex="-1">
-    <section class="intro-modulo" aria-labelledby="titulo-buscador">
-      <h1 id="titulo-buscador" class="titulo-modulo">Buscador</h1>
-      <p class="subtitulo-modulo">Busca en el catálogo del curso y en fuentes abiertas de Historia, Geografía, Historia del Arte, bibliografía científica, REA y temas transversales, con citas en formato APA 7.ª edición y exportación a CSV y Markdown.</p>
-      <p class="nota-privacidad">Este portal no pide ni almacena contraseñas ni datos personales. En los portales externos con registro gratuito o suscripción institucional, cada docente accede directamente con sus propias credenciales.</p>
-    </section>
+  <section class="franja-editorial" aria-labelledby="titulo-buscador">
+    <div class="franja-editorial-inner">
+      <h1 id="titulo-buscador" class="franja-titulo">Buscador</h1>
+      <p class="franja-subtitulo">Consulta en directo en fuentes primarias, colecciones museográficas, comparativas estadísticas oficiales y recursos educativos abiertos.</p>
+      <p class="franja-meta">Citas en formato APA 7.ª edición · exportación a CSV y dosier Markdown</p>
+    </div>
+  </section>
 
-    <div class="barra-pestanas-wrap">
+  <div class="buscador-pestanas-barra">
+    <div class="buscador-pestanas-inner">
       <div class="barra-pestanas" role="tablist" aria-label="Ámbitos de búsqueda">
         <button type="button" class="btn-pestana" role="tab" id="tab-historia" data-tab="historia" aria-selected="true" aria-controls="panel-resultados-general">Historia</button>
-        <button type="button" class="btn-pestana" role="tab" id="tab-estadistica" data-tab="estadistica" aria-selected="false" aria-controls="panel-resultados-general">Geografía, economía y clima</button>
-        <button type="button" class="btn-pestana" role="tab" id="tab-arte" data-tab="arte" aria-selected="false" aria-controls="panel-resultados-general">Arte, fotografía y cine</button>
-        <button type="button" class="btn-pestana" role="tab" id="tab-geopolitica" data-tab="geopolitica" aria-selected="false" aria-controls="panel-resultados-general">Geopolítica y conflictos</button>
         <button type="button" class="btn-pestana" role="tab" id="tab-bibliografia" data-tab="bibliografia" aria-selected="false" aria-controls="panel-resultados-general">Bibliografía</button>
-        <button type="button" class="btn-pestana" role="tab" id="tab-rea" data-tab="rea" aria-selected="false" aria-controls="panel-resultados-general">REA</button>
-        <button type="button" class="btn-pestana" role="tab" id="tab-transversales" data-tab="transversales" aria-selected="false" aria-controls="panel-resultados-general">Temas transversales</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-arte" data-tab="arte" aria-selected="false" aria-controls="panel-resultados-general">Arte, patrimonio e imagen</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-datos" data-tab="datos" aria-selected="false" aria-controls="panel-resultados-general">Datos, mapas y comparativas</button>
+        <button type="button" class="btn-pestana" role="tab" id="tab-rea" data-tab="rea" aria-selected="false" aria-controls="panel-resultados-general">REA y temas transversales</button>
       </div>
     </div>
+  </div>
 
+  <main class="buscador-contenedor" id="contenido-principal" tabindex="-1">
     <section class="panel-formulario" aria-label="Formulario de búsqueda">
       <form id="form-busqueda" class="form-busqueda" novalidate>
         <div class="fila-termino">
@@ -72,7 +75,7 @@
               id="campo-termino"
               class="campo-control campo-termino"
               name="termino"
-              placeholder="Ej.: Cantón de Cartagena, Guerra Civil, Alfonso X, Ilustración…"
+              placeholder="Ej.: Cantón de Cartagena, Guerra Civil española, Alfonso X…"
               autocomplete="off"
               required
             >
@@ -82,68 +85,35 @@
               <circle cx="11" cy="11" r="7"/>
               <path d="m20 20-3.5-3.5"/>
             </svg>
-            <span id="texto-btn-buscar">Buscar en Historia</span>
+            <span id="texto-btn-buscar">Buscar fuentes</span>
           </button>
         </div>
 
-        <div id="banda-indicadores" class="banda-indicadores" hidden>
-          <p id="titulo-banda-indicadores" class="campo-etiqueta">Indicadores clave de Geografía e Historia contemporánea (España / UE)</p>
-          <div id="indicadores-lista" class="indicadores-lista"></div>
-        </div>
-
-        <div class="fila-filtros" id="fila-filtros">
-          <div class="campo-grupo" id="grupo-anio-desde">
-            <label for="campo-anio-desde" class="campo-etiqueta">Año desde</label>
-            <input
-              type="number"
-              id="campo-anio-desde"
-              class="campo-control"
-              name="anio_desde"
-              min="1400"
-              max="2026"
-              inputmode="numeric"
-              placeholder="1990"
-            >
-          </div>
-          <div class="campo-grupo" id="grupo-anio-hasta">
-            <label for="campo-anio-hasta" class="campo-etiqueta">Año hasta</label>
-            <input
-              type="number"
-              id="campo-anio-hasta"
-              class="campo-control"
-              name="anio_hasta"
-              min="1400"
-              max="2026"
-              inputmode="numeric"
-              placeholder="2026"
-            >
-          </div>
-          <div class="campo-grupo" id="grupo-idioma">
-            <label for="campo-idioma" class="campo-etiqueta">Idioma</label>
-            <select id="campo-idioma" class="campo-control" name="idioma">
-              <option value="es" selected>Español</option>
-              <option value="all">Todos los idiomas</option>
-            </select>
-          </div>
-          <div class="campo-grupo" id="grupo-limite">
-            <label for="campo-limite" class="campo-etiqueta">Límite por fuente</label>
-            <select id="campo-limite" class="campo-control" name="limite">
-              <option value="15">15 resultados</option>
-              <option value="25" selected>25 resultados</option>
-              <option value="50">50 resultados</option>
-            </select>
-          </div>
+        <div class="buscador-ejemplos" id="ejemplos-busqueda-wrap">
+          <span class="ejemplos-etiqueta">Ejemplos rápidos:</span>
+          <div id="ejemplos-busqueda" class="ejemplos-lista" role="group" aria-label="Consultas de ejemplo"></div>
         </div>
 
         <div id="controles-rea" class="controles-rea" hidden>
           <div class="rea-grid">
             <div class="campo-grupo">
-              <label for="rea-disciplina" class="campo-etiqueta">Disciplina o ámbito</label>
-              <select id="rea-disciplina" class="campo-control">
-                <option value="Geografía">Geografía</option>
-                <option value="Historia">Historia</option>
-                <option value="Historia del Arte">Historia del Arte</option>
-                <option value="Geografía e Historia (ESO)" selected>Geografía e Historia (ESO)</option>
+              <label for="rea-ambito" class="campo-etiqueta">Disciplina o eje transversal</label>
+              <select id="rea-ambito" class="campo-control">
+                <optgroup label="Disciplinas curriculares">
+                  <option value="disc:Geografía e Historia (ESO)" selected>Geografía e Historia (ESO)</option>
+                  <option value="disc:Geografía">Geografía</option>
+                  <option value="disc:Historia">Historia</option>
+                  <option value="disc:Historia del Arte">Historia del Arte</option>
+                </optgroup>
+                <optgroup label="Ejes transversales">
+                  <option value="eje:Sostenibilidad, clima y ODS">Sostenibilidad, clima y ODS</option>
+                  <option value="eje:Igualdad de género y coeducación">Igualdad de género y coeducación</option>
+                  <option value="eje:Derechos humanos, paz y convivencia">Derechos humanos, paz y convivencia</option>
+                  <option value="eje:Memoria democrática y ciudadanía">Memoria democrática y ciudadanía</option>
+                  <option value="eje:Alfabetización mediática y pensamiento crítico">Alfabetización mediática y pensamiento crítico</option>
+                  <option value="eje:Migraciones e interculturalidad">Migraciones e interculturalidad</option>
+                  <option value="eje:Patrimonio cultural y territorio">Patrimonio cultural y territorio</option>
+                </optgroup>
               </select>
             </div>
             <div class="campo-grupo">
@@ -190,104 +160,146 @@
           </div>
         </div>
 
-        <div id="controles-transversales" class="controles-rea" hidden>
-          <div class="rea-transversal-wrap">
-            <div class="campo-grupo">
-              <label for="trans-eje" class="campo-etiqueta">Eje transversal</label>
-              <select id="trans-eje" class="campo-control">
-                <option value="Todos los ejes">Todos los ejes</option>
-                <option value="Sostenibilidad, clima y ODS">Sostenibilidad, clima y ODS</option>
-                <option value="Igualdad de género y coeducación">Igualdad de género y coeducación</option>
-                <option value="Derechos humanos, paz y convivencia">Derechos humanos, paz y convivencia</option>
-                <option value="Memoria democrática y ciudadanía">Memoria democrática y ciudadanía</option>
-                <option value="Alfabetización mediática y pensamiento crítico">Alfabetización mediática y pensamiento crítico</option>
-                <option value="Migraciones e interculturalidad">Migraciones e interculturalidad</option>
-                <option value="Patrimonio cultural y territorio">Patrimonio cultural y territorio</option>
-              </select>
+        <details class="buscador-desplegable" id="filtros-fuentes-desplegable">
+          <summary class="buscador-desplegable-btn" id="filtros-fuentes-summary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6h16M7 12h10M10 18h4"/>
+            </svg>
+            <span id="filtros-fuentes-texto">Filtros y fuentes activas</span>
+          </summary>
+          <div class="buscador-desplegable-cuerpo">
+            <div class="fila-filtros" id="fila-filtros">
+              <div class="campo-grupo" id="grupo-anio-desde">
+                <label for="campo-anio-desde" class="campo-etiqueta">Año desde</label>
+                <input
+                  type="number"
+                  id="campo-anio-desde"
+                  class="campo-control"
+                  name="anio_desde"
+                  min="1400"
+                  max="2026"
+                  inputmode="numeric"
+                  placeholder="1990"
+                >
+              </div>
+              <div class="campo-grupo" id="grupo-anio-hasta">
+                <label for="campo-anio-hasta" class="campo-etiqueta">Año hasta</label>
+                <input
+                  type="number"
+                  id="campo-anio-hasta"
+                  class="campo-control"
+                  name="anio_hasta"
+                  min="1400"
+                  max="2026"
+                  inputmode="numeric"
+                  placeholder="2026"
+                >
+              </div>
+              <div class="campo-grupo" id="grupo-idioma">
+                <label for="campo-idioma" class="campo-etiqueta">Idioma</label>
+                <select id="campo-idioma" class="campo-control" name="idioma">
+                  <option value="es" selected>Español</option>
+                  <option value="all">Todos los idiomas</option>
+                </select>
+              </div>
+              <div class="campo-grupo" id="grupo-limite">
+                <label for="campo-limite" class="campo-etiqueta">Límite por fuente</label>
+                <select id="campo-limite" class="campo-control" name="limite">
+                  <option value="15">15 resultados</option>
+                  <option value="25" selected>25 resultados</option>
+                  <option value="50">50 resultados</option>
+                </select>
+              </div>
             </div>
-            <div class="rea-chips-transversales" id="trans-chips" role="group" aria-label="Accesos rápidos de eje transversal">
-              <button type="button" class="btn-indicador" data-transversal="Sostenibilidad, clima y ODS">Sostenibilidad y ODS</button>
-              <button type="button" class="btn-indicador" data-transversal="Igualdad de género y coeducación">Igualdad y coeducación</button>
-              <button type="button" class="btn-indicador" data-transversal="Derechos humanos, paz y convivencia">Derechos humanos y paz</button>
-              <button type="button" class="btn-indicador" data-transversal="Memoria democrática y ciudadanía">Memoria democrática</button>
-              <button type="button" class="btn-indicador" data-transversal="Alfabetización mediática y pensamiento crítico">Alfabetización mediática</button>
-              <button type="button" class="btn-indicador" data-transversal="Migraciones e interculturalidad">Migraciones</button>
-              <button type="button" class="btn-indicador" data-transversal="Patrimonio cultural y territorio">Patrimonio y territorio</button>
-            </div>
-          </div>
 
-          <div class="trans-grid">
-            <div class="campo-grupo">
-              <label for="trans-etapa" class="campo-etiqueta">Etapa educativa</label>
-              <select id="trans-etapa" class="campo-control">
-                <option value="Todas las etapas">Todas las etapas</option>
-                <option value="1.º y 2.º de ESO">1.º y 2.º de ESO</option>
-                <option value="3.º y 4.º de ESO">3.º y 4.º de ESO</option>
-                <option value="1.º de Bachillerato">1.º de Bachillerato</option>
-                <option value="2.º de Bachillerato (PAU)">2.º de Bachillerato (PAU)</option>
-              </select>
-            </div>
-            <div class="campo-grupo">
-              <label for="trans-tipo" class="campo-etiqueta">Tipo de material</label>
-              <select id="trans-tipo" class="campo-control">
-                <option value="Todos">Todos</option>
-                <option value="Situación de aprendizaje">Situación de aprendizaje</option>
-                <option value="Unidad o guía didáctica">Unidad o guía didáctica</option>
-                <option value="Actividad interactiva">Actividad interactiva</option>
-                <option value="Fuente comentada / dosier">Fuente comentada / dosier</option>
-              </select>
-            </div>
-            <div class="campo-grupo">
-              <label for="trans-idioma" class="campo-etiqueta">Idioma</label>
-              <select id="trans-idioma" class="campo-control">
-                <option value="es" selected>Español</option>
-                <option value="es_en">Español e inglés</option>
-              </select>
-            </div>
+            <fieldset class="grupo-fuentes">
+              <legend id="leyenda-fuentes" class="campo-etiqueta">Fuentes activas en esta pestaña</legend>
+              <div id="fuentes-casillas" class="fuentes-casillas"></div>
+            </fieldset>
           </div>
+        </details>
 
-          <label class="casilla-rapida rea-check-licencia" for="trans-priorizar-licencia">
-            <input type="checkbox" id="trans-priorizar-licencia" checked>
-            <span>Priorizar licencias abiertas explícitas</span>
-          </label>
-
-          <div class="rea-consulta-box">
-            <div class="rea-consulta-cabecera">
-              <label for="trans-consulta-construida" class="campo-etiqueta">Consulta preparada (editable)</label>
-              <button type="button" id="btn-regenerar-consulta-trans" class="btn-enlace-texto">Regenerar consulta</button>
-            </div>
-            <textarea id="trans-consulta-construida" class="campo-control rea-consulta-textarea" rows="2"></textarea>
-          </div>
+        <div class="notas-superiores">
+          <p id="nota-tab" class="nota-tab" hidden></p>
+          <p id="estado-puente" class="nota-puente" hidden></p>
+          <p id="aviso-tope-museo" class="aviso-tope-museo" hidden></p>
         </div>
-
-        <p id="nota-tab" class="nota-tab" hidden></p>
-        <p id="estado-puente" class="nota-puente" hidden></p>
-        <p id="aviso-tope-museo" class="aviso-tope-museo" hidden></p>
-
-        <fieldset class="grupo-fuentes">
-          <legend id="leyenda-fuentes" class="campo-etiqueta">Fuentes activas en esta pestaña</legend>
-          <div id="fuentes-casillas" class="fuentes-casillas"></div>
-        </fieldset>
       </form>
       <p id="mensaje-validacion" class="mensaje-validacion" role="alert" hidden></p>
     </section>
 
     <div id="panel-resultados-general" role="tabpanel" aria-labelledby="tab-historia">
-      <section id="seccion-catalogo-curado" class="panel-catalogo-curado" aria-labelledby="titulo-catalogo-curado" hidden>
-        <div class="catalogo-curado-cabecera">
+      <aside id="aviso-catalogo-curado" class="aviso-catalogo-curado" aria-live="polite" hidden>
+        <p id="texto-catalogo-curado" class="aviso-catalogo-texto"></p>
+        <a id="enlace-ver-en-catalogo" class="aviso-catalogo-enlace" href="../">Ver coincidencias en el catálogo →</a>
+      </aside>
+
+      <!-- Tablero analítico del comparador interactivo (solo pestaña Datos, mapas y comparativas) -->
+      <section id="panel-comparador" class="panel-comparador" aria-labelledby="titulo-comparador" hidden>
+        <div class="comp-cabecera">
           <div>
-            <h2 id="titulo-catalogo-curado" class="titulo-catalogo-curado">En el catálogo curado del portal</h2>
-            <p id="contador-catalogo-curado" class="contador-catalogo-curado"></p>
+            <p class="comp-etiqueta">Tablero estadístico oficial</p>
+            <h2 id="titulo-comparador" class="comp-titulo">Comparador de indicadores oficiales</h2>
           </div>
-          <a id="enlace-ver-en-catalogo" class="btn-secundario" href="../">Ver coincidencias en el catálogo</a>
+          <div class="conmutador-vista comp-modo-grupo" role="group" aria-label="Tipo de gráfico">
+            <button type="button" class="btn-vista" id="btn-comp-lineas" aria-pressed="true">Líneas</button>
+            <button type="button" class="btn-vista" id="btn-comp-barras" aria-pressed="false">Barras horizontales</button>
+          </div>
         </div>
-        <ul id="lista-catalogo-curado" class="lista-catalogo-curado"></ul>
+
+        <div class="comp-controles">
+          <div class="campo-grupo">
+            <label for="comp-indicador" class="campo-etiqueta">Indicador curricular</label>
+            <select id="comp-indicador" class="campo-control"></select>
+          </div>
+          <div class="campo-grupo">
+            <label for="comp-fuente" class="campo-etiqueta">Fuente primaria</label>
+            <select id="comp-fuente" class="campo-control">
+              <option value="worldbank">Banco Mundial (API abierta)</option>
+              <option value="eurostat">Eurostat (UE y España)</option>
+            </select>
+          </div>
+          <div class="campo-grupo">
+            <label for="comp-anio-desde" class="campo-etiqueta">Año desde</label>
+            <input type="number" id="comp-anio-desde" class="campo-control" min="1960" max="2026" value="2000" inputmode="numeric">
+          </div>
+          <div class="campo-grupo">
+            <label for="comp-anio-hasta" class="campo-etiqueta">Año hasta</label>
+            <input type="number" id="comp-anio-hasta" class="campo-control" min="1960" max="2026" value="2025" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="comp-paises-wrap">
+          <span class="campo-etiqueta">Países o ámbito (elige entre 2 y 5):</span>
+          <div id="comp-paises" class="comp-paises" role="group" aria-label="Seleccionar países para comparar"></div>
+        </div>
+
+        <p id="comp-estado" class="comp-estado" role="status" aria-live="polite" hidden></p>
+
+        <div id="comp-lienzo-wrap" class="comp-lienzo-wrap">
+          <div id="comp-grafico" class="comp-grafico" aria-label="Gráfico comparativo interactivo"></div>
+        </div>
+
+        <div id="comp-tabla-wrap" class="comp-tabla-wrap" hidden>
+          <div id="comp-tabla-scroll" class="comp-tabla-scroll"></div>
+        </div>
+
+        <div class="comp-acciones">
+          <button type="button" id="btn-comp-png" class="btn-primario">Descargar gráfico PNG</button>
+          <button type="button" id="btn-comp-csv" class="btn-secundario">Exportar tabla CSV</button>
+          <button type="button" id="btn-comp-tabla" class="btn-secundario" aria-expanded="false">Ver tabla de datos</button>
+          <button type="button" id="btn-comp-apa" class="btn-secundario">Copiar cita APA</button>
+        </div>
+
+        <div id="comp-atribucion" class="comp-atribucion" hidden></div>
       </section>
 
       <section id="panel-estados" class="panel-estados" aria-live="polite" aria-label="Estado de las fuentes consultadas" hidden>
         <h2 class="titulo-seccion-menor">Estado de cada fuente</h2>
         <ul id="lista-estados" class="lista-estados"></ul>
       </section>
+
+      <div id="skeleton-resultados" class="skeleton-wrap" aria-hidden="true" hidden></div>
 
       <section id="seccion-resultados" class="seccion-resultados" aria-label="Resultados de la búsqueda" hidden>
         <div id="barra-resultados" class="barra-resultados">
@@ -338,8 +350,8 @@
       <section id="panel-asistido" class="panel-oficiales" aria-labelledby="titulo-asistido" hidden>
         <div class="cabecera-oficiales">
           <div>
-            <h2 id="titulo-asistido" class="titulo-seccion">Portales y fuentes complementarias (búsqueda asistida)</h2>
-            <p id="descripcion-asistido" class="descripcion-seccion">Fuentes que requieren registro, suscripción institucional, clave privada o no permiten consulta directa por CORS en navegador. Copia la consulta preparada en un clic o abre directamente el enlace oficial.</p>
+            <h2 id="titulo-asistido" class="titulo-seccion">Fuentes primarias y portales complementarios</h2>
+            <p id="descripcion-asistido" class="descripcion-seccion">Portales oficiales sin consulta directa en navegador o con acceso institucional. Copia la consulta preparada o abre el enlace oficial.</p>
           </div>
           <div class="barra-consulta-oficial">
             <div class="consulta-preparada-box">
@@ -359,6 +371,34 @@
       </section>
     </div>
   </main>
+
+  <dialog class="modal modal-ancho modal-obra" id="modal-obra" aria-labelledby="obra-titulo">
+    <div class="modal-cabecera">
+      <h2 id="obra-titulo" class="modal-titulo">Vista ampliada de la obra</h2>
+      <button type="button" class="btn-cerrar" id="btn-cerrar-obra" aria-label="Cerrar vista ampliada">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-cuerpo">
+      <div class="modal-obra-imagen-wrap">
+        <img id="obra-imagen" alt="" decoding="async">
+      </div>
+      <div id="obra-badges" class="ficha-etiquetas"></div>
+      <p id="obra-meta" class="obra-meta"></p>
+      <p id="obra-resumen" class="ficha-descripcion"></p>
+      <div class="tarjeta-apa-box">
+        <p id="obra-apa" class="tarjeta-apa-texto"></p>
+        <p class="tarjeta-apa-aviso">Borrador automático en formato APA 7.ª edición: revísalo manualmente antes de un uso académico formal.</p>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button type="button" class="btn-secundario" id="btn-obra-copiar-apa">Copiar cita APA</button>
+      <button type="button" class="btn-secundario" id="btn-cerrar-obra-pie">Cerrar</button>
+      <a class="btn-primario btn-enlace-modal" id="obra-enlace" href="#" target="_blank" rel="noopener noreferrer">Ver ficha oficial</a>
+    </div>
+  </dialog>
 
   <aside id="barra-exportacion" class="barra-exportacion" aria-label="Exportación de resultados" hidden>
     <div class="barra-exportacion-inner">
@@ -391,7 +431,8 @@
           </a>
           <div class="pie-textos">
             <p class="pie-titulo">Recursos de Geografía, Historia e Historia del Arte</p>
-            <p class="pie-nota">Buscador en fuentes abiertas para el curso del Centro de Profesores y Recursos de la Región de Murcia. Los resultados se consultan en directo en repositorios públicos sin almacenar datos personales.</p>
+            <p class="pie-nota">Buscador en fuentes primarias y abiertas para el curso del Centro de Profesores y Recursos de la Región de Murcia.</p>
+            <p class="pie-privacidad">Este portal no pide ni almacena contraseñas ni datos personales. En los portales externos con registro gratuito o suscripción institucional, cada docente accede directamente con sus propias credenciales.</p>
             <div class="pie-licencia">
               <a class="pie-licencia-iconos" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" aria-label="Licencia Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)">
                 <svg class="pie-licencia-icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -415,7 +456,7 @@
                   <path d="M5.4 10.5 7.4 12.6 9.5 10.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </a>
-              <p class="pie-licencia-texto">Interfaz y textos propios bajo licencia <a class="pie-licencia-enlace" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>, salvo el logotipo institucional y los metadatos o imágenes consultados en cada fuente.</p>
+              <p class="pie-licencia-texto">Interfaz y textos propios bajo licencia <a class="pie-licencia-enlace" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>, salvo el logotipo institucional y los metadatos o imágenes consultados en cada fuente · <a class="pie-licencia-enlace" href="../licencias/">Guía de licencias del portal</a></p>
             </div>
           </div>
         </div>
@@ -425,6 +466,7 @@
 
   <div id="aviso-toast" class="aviso-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./buscador.js?v=20261223u7" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" defer></script>
+  <script src="./buscador.js?v=20261224u3" defer></script>
 </body>
 </html>
