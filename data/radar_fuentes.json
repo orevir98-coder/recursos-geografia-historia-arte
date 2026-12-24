@@ -1,0 +1,169 @@
+{
+  "descripcion": "Fuentes activas del radar semanal de GitHub para el portal Recursos de Geografía, Historia e Historia del Arte (CPR Región de Murcia).",
+  "actualizado": "2026-12-24",
+  "repositorios": [
+    {
+      "slug": "es-ine/mcp",
+      "ambito": "Datos oficiales (INE)",
+      "en_portal": false,
+      "ficha_id": null,
+      "nota": "Servidor MCP oficial del INE; vigilar hasta que disponga de endpoint remoto o se decida sustituir @statsmcp/ine-es."
+    },
+    {
+      "slug": "es-ine/explica-datasets",
+      "ambito": "Datos oficiales (INE)",
+      "en_portal": true,
+      "ficha_id": "rec-093",
+      "nota": "Datasets educativos vinculados desde la ficha de INE Explica."
+    },
+    {
+      "slug": "alertapublica/territorios-es",
+      "ambito": "Cartografía y códigos territoriales",
+      "en_portal": false,
+      "ficha_id": null,
+      "nota": "Librería Python/JS con códigos INE, IGN, NUTS, LAU, Catastro y AEMET; seguimiento para investigación propia."
+    },
+    {
+      "slug": "0xDanielLopez/hispania.dev",
+      "ambito": "Geografía y municipios",
+      "en_portal": true,
+      "ficha_id": "rec-195",
+      "nota": "Atlas municipal interactivo de los 8.132 municipios españoles."
+    },
+    {
+      "slug": "civio/presupuesto-pge",
+      "ambito": "Datos públicos y economía",
+      "en_portal": true,
+      "ficha_id": "rec-196",
+      "nota": "Datos estructurados de los Presupuestos Generales del Estado."
+    },
+    {
+      "slug": "civio/civio-graphs-public",
+      "ambito": "Visualización de datos",
+      "en_portal": false,
+      "ficha_id": null,
+      "nota": "Código de visualizaciones de investigaciones periodísticas de Civio."
+    },
+    {
+      "slug": "nvkelso/natural-earth-vector",
+      "ambito": "Cartografía base",
+      "en_portal": true,
+      "ficha_id": "rec-197",
+      "nota": "Capas vectoriales mundiales en dominio público."
+    },
+    {
+      "slug": "qgis/QGIS",
+      "ambito": "SIG libre",
+      "en_portal": true,
+      "ficha_id": "rec-198",
+      "nota": "Sistema de información geográfica libre multiplataforma."
+    },
+    {
+      "slug": "Leaflet/Leaflet",
+      "ambito": "Cartografía web",
+      "en_portal": true,
+      "ficha_id": "rec-199",
+      "nota": "Biblioteca JavaScript para mapas interactivos ligeros."
+    },
+    {
+      "slug": "sshuair/awesome-gis",
+      "ambito": "SIG y formación",
+      "en_portal": true,
+      "ficha_id": "rec-200",
+      "nota": "Directorio curado de herramientas y fuentes geoespaciales abiertas."
+    },
+    {
+      "slug": "OpenHistoricalMap/ohm-website",
+      "ambito": "Cartografía histórica",
+      "en_portal": true,
+      "ficha_id": "rec-201",
+      "nota": "Aplicación principal de OpenHistoricalMap."
+    },
+    {
+      "slug": "OpenHistoricalMap/maplibre-gl-dates",
+      "ambito": "Cartografía histórica",
+      "en_portal": true,
+      "ficha_id": "rec-201",
+      "nota": "Complemento de filtrado temporal para mapas históricos vectoriales."
+    },
+    {
+      "slug": "programminghistorian/jekyll",
+      "ambito": "Humanidades digitales",
+      "en_portal": true,
+      "ficha_id": "rec-188",
+      "nota": "Repositorio abierto de lecciones revisadas por pares de Programming Historian."
+    },
+    {
+      "slug": "NUKnightLab/TimelineJS3",
+      "ambito": "Cronologías interactivas",
+      "en_portal": true,
+      "ficha_id": "rec-202",
+      "nota": "Generador de líneas del tiempo interactivas desde hojas de cálculo."
+    },
+    {
+      "slug": "metmuseum/openaccess",
+      "ambito": "Historia del Arte (datos abiertos)",
+      "en_portal": true,
+      "ficha_id": "rec-203",
+      "nota": "Catálogo CC0 de The Metropolitan Museum of Art (referencia sin descarga LFS)."
+    },
+    {
+      "slug": "NationalGalleryOfArt/opendata",
+      "ambito": "Historia del Arte (datos abiertos)",
+      "en_portal": true,
+      "ficha_id": "rec-204",
+      "nota": "Datos abiertos CC0 y soporte IIIF de la National Gallery of Art."
+    },
+    {
+      "slug": "MuseumofModernArt/collection",
+      "ambito": "Historia del Arte (datos abiertos)",
+      "en_portal": true,
+      "ficha_id": "rec-205",
+      "nota": "Tablas CSV y JSON CC0 de la colección del MoMA."
+    },
+    {
+      "slug": "IIIF/api",
+      "ambito": "Patrimonio y estándares digitales",
+      "en_portal": false,
+      "ficha_id": null,
+      "nota": "Especificaciones técnicas del marco internacional de interoperabilidad de imágenes (IIIF)."
+    }
+  ],
+  "busquedas_github": [
+    {
+      "consulta": "topic:digital-humanities",
+      "etiqueta": "Humanidades digitales",
+      "limite": 5,
+      "dias_actividad": 30,
+      "orden": "updated"
+    },
+    {
+      "consulta": "topic:gis",
+      "etiqueta": "SIG y cartografía",
+      "limite": 5,
+      "dias_actividad": 30,
+      "orden": "updated"
+    },
+    {
+      "consulta": "\"geografía de españa\"",
+      "etiqueta": "Geografía de España",
+      "limite": 5,
+      "dias_actividad": 30,
+      "orden": "updated"
+    },
+    {
+      "consulta": "\"historia de españa\"",
+      "etiqueta": "Historia de España",
+      "limite": 5,
+      "dias_actividad": 30,
+      "orden": "updated"
+    },
+    {
+      "consulta": "\"historia del arte\"",
+      "etiqueta": "Historia del Arte",
+      "limite": 5,
+      "dias_actividad": 30,
+      "orden": "updated"
+    }
+  ]
+}

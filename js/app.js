@@ -939,7 +939,15 @@
     }
     selNivel.value = nivelVal;
 
-    document.getElementById("rec-tipo").value = rec ? rec.tipo || "Enlace web" : "Enlace web";
+    const selTipo = document.getElementById("rec-tipo");
+    const tipoVal = rec && rec.tipo ? rec.tipo : "Enlace web";
+    if (!Array.from(selTipo.options).some((o) => o.value === tipoVal)) {
+      const optTipo = document.createElement("option");
+      optTipo.value = tipoVal;
+      optTipo.textContent = tipoVal;
+      selTipo.appendChild(optTipo);
+    }
+    selTipo.value = tipoVal;
     document.getElementById("rec-descripcion").value = rec ? rec.descripcion || "" : "";
     document.getElementById("rec-etiquetas").value =
       rec && Array.isArray(rec.etiquetas) ? rec.etiquetas.join(", ") : "";

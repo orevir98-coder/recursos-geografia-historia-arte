@@ -1,0 +1,112 @@
+{
+  "actualizado": "2026-12-24",
+  "entradas_vistas": {
+    "es-ine/mcp": [
+      "tag:github.com,2008:Repository/1472874299/v1.0.0",
+      "tag:github.com,2008:Repository/1472874299/v1.1.0"
+    ],
+    "es-ine/explica-datasets": [
+      "tag:github.com,2008:Grit::Commit/3afcb7084ca139283290822dd707314041b4e81d",
+      "tag:github.com,2008:Grit::Commit/ac2f680a4d62af54aaecd0a6b304b0d80938ffc9",
+      "tag:github.com,2008:Grit::Commit/dfa67cbebc9542b178e7d388f512e1d67a547448"
+    ],
+    "alertapublica/territorios-es": [
+      "tag:github.com,2008:Repository/1451682497/v0.2.0",
+      "tag:github.com,2008:Repository/1451682497/v0.3.0",
+      "tag:github.com,2008:Repository/1451682497/v0.4.0"
+    ],
+    "0xDanielLopez/hispania.dev": [
+      "tag:github.com,2008:Grit::Commit/7ae975666480d99cf1a27948eb25aec9cddd2e6f",
+      "tag:github.com,2008:Grit::Commit/c474e4315fa11e0d8d002e8ac815491345bc7bd3",
+      "tag:github.com,2008:Grit::Commit/c58f3f625cbcb1889a84ad9feda9886712d6ed7f"
+    ],
+    "civio/presupuesto-pge": [
+      "tag:github.com,2008:Grit::Commit/8ea5f4d40eeed5a3079aaf0b80e7dee7787fc756",
+      "tag:github.com,2008:Grit::Commit/95840daa06890c2bc449a8d87271ce129e01ae63",
+      "tag:github.com,2008:Grit::Commit/fce55b99ac5855868141d47e6dc848f4fe445aa6"
+    ],
+    "civio/civio-graphs-public": [
+      "tag:github.com,2008:Grit::Commit/3985363064489747cec24fba523cd334b78a3ae8",
+      "tag:github.com,2008:Grit::Commit/46ff60ed1bbf85e36e015e573ebed496c887fab5",
+      "tag:github.com,2008:Grit::Commit/53557539021ed45bd46a4b5a018ce90141265546"
+    ],
+    "nvkelso/natural-earth-vector": [
+      "tag:github.com,2008:Repository/3239619/v5.1.0",
+      "tag:github.com,2008:Repository/3239619/v5.1.1",
+      "tag:github.com,2008:Repository/3239619/v5.1.2"
+    ],
+    "qgis/QGIS": [
+      "tag:github.com,2008:Repository/1690480/final-3_44_17",
+      "tag:github.com,2008:Repository/1690480/final-4_4_1",
+      "tag:github.com,2008:Repository/1690480/ltr-4_4"
+    ],
+    "Leaflet/Leaflet": [
+      "tag:github.com,2008:Repository/931135/dev",
+      "tag:github.com,2008:Repository/931135/v2.0.0-beta.5",
+      "tag:github.com,2008:Repository/931135/v2.0.0-beta.6"
+    ],
+    "sshuair/awesome-gis": [
+      "tag:github.com,2008:Grit::Commit/0f21c1f6aa9fcefb044456827e9eb8363135f392",
+      "tag:github.com,2008:Grit::Commit/54709891e340858a21ea8bf81f3a5abcfbd694f1",
+      "tag:github.com,2008:Grit::Commit/612e70dbe68c4e1500206c88fbe56fb8c4ace17f"
+    ],
+    "OpenHistoricalMap/ohm-website": [
+      "tag:github.com,2008:Repository/221298709/v1.0"
+    ],
+    "OpenHistoricalMap/maplibre-gl-dates": [
+      "tag:github.com,2008:Repository/837826076/v1.3.0",
+      "tag:github.com,2008:Repository/837826076/v1.4.0",
+      "tag:github.com,2008:Repository/837826076/v2.0.0"
+    ],
+    "programminghistorian/jekyll": [
+      "tag:github.com,2008:Repository/12707869/2021-11",
+      "tag:github.com,2008:Repository/12707869/2022-11",
+      "tag:github.com,2008:Repository/12707869/2023-12"
+    ],
+    "NUKnightLab/TimelineJS3": [
+      "tag:github.com,2008:Repository/22386765/3.9.11",
+      "tag:github.com,2008:Repository/22386765/3.9.12",
+      "tag:github.com,2008:Repository/22386765/3.9.13"
+    ],
+    "metmuseum/openaccess": [
+      "tag:github.com,2008:Grit::Commit/183c7833db6b66300c20ea1c7768abe02540ec66",
+      "tag:github.com,2008:Grit::Commit/45c700be6bf38a0af7974a5edf14e86bb0df6480",
+      "tag:github.com,2008:Grit::Commit/db75f3399deff7274a286bee74f7eb966af0411a"
+    ],
+    "NationalGalleryOfArt/opendata": [
+      "tag:github.com,2008:Grit::Commit/075975df4b858eb5bf62f15efa1ec24ad5c795c8",
+      "tag:github.com,2008:Grit::Commit/43853175f49bd3b2e81b887a67bd8ae2900bab6e",
+      "tag:github.com,2008:Grit::Commit/ca0cfd378029c783f994ba5e48e4104e8ef4be39"
+    ],
+    "MuseumofModernArt/collection": [
+      "tag:github.com,2008:Repository/38847216/v2026-12-08",
+      "tag:github.com,2008:Repository/38847216/v2026-12-15",
+      "tag:github.com,2008:Repository/38847216/v2026-12-22"
+    ],
+    "IIIF/api": [
+      "tag:github.com,2008:Repository/17056712/draft-1-releases",
+      "tag:github.com,2008:Repository/17056712/draft-2-releases"
+    ]
+  },
+  "repos_descubiertos": {
+    "gitxuexue/mengxi-os": "2026-12-24",
+    "luciole-studio/misaka-agent": "2026-12-24",
+    "jesuserro/sacra73": "2026-12-24",
+    "arvicco/nabu": "2026-12-24",
+    "fmadore/live-translation": "2026-12-24",
+    "awesome-aeco/awesome-aeco": "2026-12-24",
+    "opengeos/terrio": "2026-12-24",
+    "sreyassanker/terranoetis": "2026-12-24",
+    "shazarch-srl/epsq": "2026-12-24",
+    "qingyan1012/ovital-map-sources": "2026-12-24",
+    "joelbarto9/atlas-de-campo": "2026-12-24",
+    "angelgh11/archivo-vallejo": "2026-12-24",
+    "fcallejah/analisis-pau-historia-espana": "2026-12-24",
+    "jmllamasc/hespana": "2026-12-24",
+    "danielvelasco1571/atlas-historia-arte": "2026-12-24",
+    "imolina-1/arte": "2026-12-24",
+    "vidal3375/aula-arte": "2026-12-24",
+    "alejandrobenitezcruz0-blip/libro-juegos-alfonso-x": "2026-12-24",
+    "claudiagarcianavas/historia-del-arte": "2026-12-24"
+  }
+}

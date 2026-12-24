@@ -3,7 +3,7 @@
     "titulo": "Recursos de Geografía, Historia e Historia del Arte",
     "subtitulo": "Selección de fuentes digitales, cartografía, patrimonio y herramientas didácticas para el curso del Centro de Profesores y Recursos de la Región de Murcia.",
     "autor": "Alfredo Rivero Rodríguez · Profesor de Geografía e Historia (IES Juan Sebastián Elcano, Cartagena)",
-    "actualizado": "2026-12-23",
+    "actualizado": "2026-12-24",
     "imagen_cabecera": "./assets/img/hero-cartografia.webp",
     "credito_cabecera": "Abraham Ortelius, Typus Orbis Terrarum (1570) · dominio público · Wikimedia Commons",
     "enlaces_institucionales": [
@@ -102,6 +102,14 @@
       "descripcion": "Guías de calidad, formación y ejemplos para crear y reutilizar REA.",
       "imagen": "./assets/img/repo-archivo-estanterias.webp",
       "credito_imagen": "Diliff · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "id": "col-07b-repositorios-github",
+      "nombre": "Repositorios y datos abiertos (GitHub)",
+      "disciplina": "Repositorios de recursos",
+      "descripcion": "Repositorios abiertos, cartografía libre, herramientas de humanidades digitales y conjuntos de datos verificados en GitHub.",
+      "imagen": "./assets/img/repo-gh-qgis.webp",
+      "credito_imagen": "Software: QGIS Development Team Grafik/Daten:… · CC BY 4.0 · Wikimedia Commons"
     },
     {
       "id": "col-05-portafolio-creacion-de-c",
@@ -209,14 +217,15 @@
       "id": "rec-093",
       "titulo": "Explica",
       "url": "https://www.ine.es/explica/explica_pasos.htm",
-      "descripcion": "Explica es el portal divulgativo del Instituto Nacional de Estadistica. INE. Videos, presentaciones, test, curiosidades, actividad y ciencia Estadistica, tu primera encuesta",
+      "descripcion": "Portal divulgativo del Instituto Nacional de Estadística (INE) con vídeos, presentaciones, actividades y recursos para trabajar estadística en el aula. Incluye los conjuntos de datos y cuadernos educativos abiertos de su repositorio en GitHub (es-ine/explica-datasets, https://es-ine.github.io/explica-datasets/).",
       "disciplina": "Geografía",
       "categoria": "Geografía",
       "nivel": "Secundaria y Bachillerato",
       "tipo": "Enlace web",
       "etiquetas": [
         "Datos oficiales",
-        "IA educativa"
+        "IA educativa",
+        "GitHub"
       ],
       "imagen": "./assets/img/act-puerto-globalizacion.webp",
       "credito_imagen": "Goodnighmoon · CC BY-SA 4.0 · Wikimedia Commons",
@@ -1110,14 +1119,15 @@
       "id": "rec-188",
       "titulo": "Programming Historian en español",
       "url": "https://programminghistorian.org/es/",
-      "descripcion": "Colección de lecciones abiertas y revisadas por pares sobre humanidades digitales, análisis textual, cartografía digital y gestión de datos históricos orientada a la formación docente e investigadora.",
+      "descripcion": "Colección de lecciones abiertas y revisadas por pares sobre humanidades digitales, análisis textual, cartografía digital y gestión de datos históricos orientada a la formación docente e investigadora. Su código y lecciones se mantienen en abierto en GitHub (programminghistorian/jekyll) bajo licencia CC-BY-4.0.",
       "disciplina": "Historia",
       "categoria": "Historia",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
       "etiquetas": [
         "Historia",
-        "REA"
+        "REA",
+        "GitHub"
       ],
       "imagen": "./assets/img/hist-programming-historian.webp",
       "encuadre_imagen": "center",
@@ -3844,6 +3854,259 @@
       "credito_imagen": "Y. Beletsky (LCO)/ESO · CC BY 4.0 · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
+    },
+    {
+      "id": "rec-195",
+      "titulo": "Hispania.dev: atlas municipal de España",
+      "url": "https://hispania.dev/",
+      "descripcion": "Visor interactivo con los límites reales de los 8.132 municipios de España, fichas con indicadores del INE, comparador territorial y capas en directo. Su código abierto se publica en GitHub (0xDanielLopez/hispania.dev) bajo licencia MIT, con especial utilidad para Geografía de España.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "etiquetas": [
+        "GitHub",
+        "Geografía",
+        "INE",
+        "Municipios",
+        "Datos abiertos"
+      ],
+      "imagen": "./assets/img/repo-gh-hispania-dev.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Wikimedia Commons · Public domain · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "Proyecto independiente de código abierto basado en datos públicos del INE.",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-196",
+      "titulo": "Presupuestos Generales del Estado en abierto (Civio)",
+      "url": "https://github.com/civio/presupuesto-pge",
+      "descripcion": "Conjunto de datos estructurados de gastos e ingresos de los Presupuestos Generales del Estado extraídos de los ficheros del Ministerio de Hacienda y base del portal ¿Dónde van mis impuestos? Recurso idóneo para Geografía económica, Historia del Mundo Contemporáneo y 2.º de FPB.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Repositorio / datos abiertos",
+      "etiquetas": [
+        "GitHub",
+        "Economía",
+        "Datos abiertos",
+        "Civio",
+        "España"
+      ],
+      "imagen": "./assets/img/repo-gh-civio-pge.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Carlos Delgado · CC BY-SA 3.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "Repositorio sin archivo LICENSE estándar; citar a Civio y al Ministerio de Hacienda.",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-197",
+      "titulo": "Natural Earth: cartografía base mundial en dominio público",
+      "url": "https://github.com/nvkelso/natural-earth-vector",
+      "descripcion": "Cartografía base vectorial y ráster mundial a escalas 1:10m, 1:50m y 1:110m en dominio público, diseñada como referencia para SIG, elaboración de mapas temáticos de Bachillerato, tutoría UNED e investigación histórica y geográfica.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Profesorado y alumnado",
+      "tipo": "Repositorio / datos abiertos",
+      "etiquetas": [
+        "GitHub",
+        "Cartografía",
+        "SIG",
+        "Dominio público",
+        "Geografía"
+      ],
+      "imagen": "./assets/img/repo-gh-natural-earth.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Colomet · Public domain · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "Se recomienda descarga selectiva por capas en naturalearthdata.com sin clonar el repositorio completo (11,6 GB).",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-198",
+      "titulo": "QGIS: sistema de información geográfica libre",
+      "url": "https://github.com/qgis/QGIS",
+      "descripcion": "Sistema de información geográfica libre y multiplataforma bajo licencia GPL-2.0 para edición cartográfica, análisis espacial y representación territorial en Geografía de España, formación del profesorado en el CPR, UNED e investigación.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Profesorado y alumnado",
+      "tipo": "Repositorio / datos abiertos",
+      "etiquetas": [
+        "GitHub",
+        "SIG",
+        "Cartografía",
+        "Software libre",
+        "Geografía"
+      ],
+      "imagen": "./assets/img/repo-gh-qgis.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Software: QGIS Development Team Grafik/Daten:… · CC BY 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-199",
+      "titulo": "Leaflet: mapas interactivos ligeros para la web",
+      "url": "https://github.com/Leaflet/Leaflet",
+      "descripcion": "Biblioteca JavaScript de código abierto bajo licencia BSD-2-Clause para publicar mapas web interactivos, capas GeoJSON y rutas históricas o geográficas ligeras, especialmente útil para el profesorado del CPR y proyectos digitales propios.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Profesorado",
+      "tipo": "Repositorio / datos abiertos",
+      "etiquetas": [
+        "GitHub",
+        "Cartografía",
+        "SIG",
+        "Mapas web",
+        "Humanidades digitales"
+      ],
+      "imagen": "./assets/img/repo-gh-leaflet.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Hartmann Linge · CC BY-SA 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-200",
+      "titulo": "Awesome GIS: directorio curado de recursos geoespaciales",
+      "url": "https://github.com/sshuair/awesome-gis",
+      "descripcion": "Índice colaborativo bajo licencia MIT que reúne herramientas SIG, librerías de análisis espacial, fuentes de datos geoespaciales abiertos y materiales de formación orientados al profesorado y al ámbito universitario (UNED).",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Universidad / UNED",
+      "tipo": "Repositorio / datos abiertos",
+      "etiquetas": [
+        "GitHub",
+        "SIG",
+        "Cartografía",
+        "Datos abiertos",
+        "Formación"
+      ],
+      "imagen": "./assets/img/repo-gh-awesome-gis.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Eunostos · CC BY-SA 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-201",
+      "titulo": "OpenHistoricalMap: cartografía histórica colaborativa",
+      "url": "https://www.openhistoricalmap.org/",
+      "descripcion": "Atlas histórico colaborativo con deslizador cronológico para explorar la evolución de fronteras, ciudades e infraestructuras a lo largo del tiempo. Su código se publica bajo GPL-2.0 en github.com/OpenHistoricalMap y sus datos abiertos bajo CC0-1.0.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "etiquetas": [
+        "GitHub",
+        "Historia",
+        "Cartografía histórica",
+        "Mapas web",
+        "Datos abiertos"
+      ],
+      "imagen": "./assets/img/repo-gh-openhistoricalmap.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Adam and Charles Black (Edinburgh) · Public domain · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-202",
+      "titulo": "TimelineJS: líneas del tiempo interactivas abiertas",
+      "url": "https://github.com/NUKnightLab/TimelineJS3",
+      "descripcion": "Herramienta abierta bajo licencia MPL-2.0 desarrollada por el Knight Lab para crear cronologías multimedia e interactivas a partir de una hoja de cálculo. Aplicable desde 1.º de ESO, Diversificación y FPB hasta Bachillerato y curso CPR.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "etiquetas": [
+        "GitHub",
+        "Historia",
+        "Cronologías",
+        "Humanidades digitales",
+        "Aula"
+      ],
+      "imagen": "./assets/img/repo-gh-timelinejs.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "MontseVolcanica · CC BY-SA 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-203",
+      "titulo": "The Met Open Access: catálogo abierto de arte (CC0)",
+      "url": "https://github.com/metmuseum/openaccess",
+      "descripcion": "Repositorio oficial de datos abiertos de The Metropolitan Museum of Art bajo licencia CC0-1.0 con metadatos de cerca de 485.000 obras de arte. Referencia para investigación cuantitativa en Historia del Arte, tutoría UNED y humanidades digitales.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Universidad / UNED",
+      "tipo": "Repositorio / datos abiertos",
+      "etiquetas": [
+        "GitHub",
+        "Historia del Arte",
+        "Museos",
+        "CC0",
+        "Datos abiertos"
+      ],
+      "imagen": "./assets/img/repo-gh-met-openaccess.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "SpeakingArch · CC BY-SA 4.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "MetObjects.csv usa Git LFS; para consulta rápida en el aula utiliza la API REST integrada en el buscador del portal.",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-204",
+      "titulo": "National Gallery of Art: datos abiertos y soporte IIIF",
+      "url": "https://github.com/NationalGalleryOfArt/opendata",
+      "descripcion": "Programa oficial de datos abiertos bajo licencia CC0-1.0 de la National Gallery of Art (Washington, D. C.), con tablas de obras, artistas y referencias compatibles con el estándar IIIF para docencia de Historia del Arte e investigación.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "Universidad / UNED",
+      "tipo": "Repositorio / datos abiertos",
+      "etiquetas": [
+        "GitHub",
+        "Historia del Arte",
+        "Museos",
+        "IIIF",
+        "CC0"
+      ],
+      "imagen": "./assets/img/repo-gh-nga-opendata.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "AgnosticPreachersKid · CC BY-SA 3.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "Repositorio voluminoso (5,56 GB); se recomienda descargar solo las tablas CSV necesarias.",
+      "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-205",
+      "titulo": "MoMA Collection: catálogo abierto de arte moderno y contemporáneo",
+      "url": "https://github.com/MuseumofModernArt/collection",
+      "descripcion": "Tablas ligeras en CSV y JSON (37 MB) publicadas por el Museum of Modern Art bajo licencia CC0-1.0 con registros de obras y artistas desde el siglo XIX hasta la actualidad. Útil para vanguardias y arte contemporáneo en 2.º de Bachillerato e investigación.",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Repositorios y datos abiertos (GitHub)",
+      "nivel": "2.º de Bachillerato (PAU)",
+      "tipo": "Repositorio / datos abiertos",
+      "etiquetas": [
+        "GitHub",
+        "Historia del Arte",
+        "Museos",
+        "CC0",
+        "Datos abiertos"
+      ],
+      "imagen": "./assets/img/repo-gh-moma-collection.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Paul Sableman · CC BY 2.0 · Wikimedia Commons",
+      "es_local": false,
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     }
   ]
 }
