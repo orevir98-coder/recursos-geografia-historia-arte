@@ -114,8 +114,8 @@
     {
       "id": "col-05-portafolio-creacion-de-c",
       "nombre": "Portafolio, creación de contenido y gamificación",
-      "disciplina": "Creación y curación de contenido",
-      "descripcion": "Para crear contenido, jugar, etc.",
+      "disciplina": "Creación y organización de contenidos",
+      "descripcion": "Herramientas digitales para diseñar materiales interactivos, mapas escolares, presentaciones y actividades de aula.",
       "imagen": "./assets/img/repo-bne.webp",
       "credito_imagen": "Selbymay · CC BY-SA 3.0 · Wikimedia Commons"
     },
@@ -163,16 +163,19 @@
   "recursos": [
     {
       "id": "rec-090",
-      "titulo": "Acogida juegos de geografia",
+      "titulo": "Juegos geográficos",
       "url": "https://www.juegos-geograficos.com/",
-      "descripcion": "juegos-geograficos : Sitio de juegos de geografia gratuitos en flash. Juegos de conocimientos sobre la geografia del mundo, Europa, España, México, Argentina, Chile, Perú, Colombia, Bolivia, Uruguay, Paraguay, Venezuela.",
+      "descripcion": "Portal de mapas interactivos en HTML5 para repasar comunidades autónomas, provincias, ríos y ciudades de España, Europa y el mundo.",
       "disciplina": "Geografía",
       "categoria": "Geografía",
       "nivel": "Secundaria y Bachillerato",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Europa",
-        "IA educativa"
+        "mapas interactivos",
+        "geografía de España",
+        "geografía política",
+        "gamificación",
+        "HTML5"
       ],
       "imagen": "./assets/img/geo-tierra-satelite.webp",
       "credito_imagen": "NASA on The Commons · No restrictions · Wikimedia Commons",
@@ -216,7 +219,7 @@
     {
       "id": "rec-093",
       "titulo": "Explica",
-      "url": "https://www.ine.es/explica/explica_pasos.htm",
+      "url": "https://www.ine.es/explica/",
       "descripcion": "Portal divulgativo del Instituto Nacional de Estadística (INE) con vídeos, presentaciones, actividades y recursos para trabajar estadística en el aula. Incluye los conjuntos de datos y cuadernos educativos abiertos de su repositorio en GitHub (es-ine/explica-datasets, https://es-ine.github.io/explica-datasets/).",
       "disciplina": "Geografía",
       "categoria": "Geografía",
@@ -253,7 +256,7 @@
     {
       "id": "rec-095",
       "titulo": "Seterra - Juegos de Geografía",
-      "url": "https://www.geoguessr.com/seterra/es",
+      "url": "https://www.geoguessr.com/es/quiz/seterra",
       "descripcion": "Seterra es una plataforma de juegos de geografía gratuita, que te enseñará a ubicar ciudades y países del mundo a través de los mapas.",
       "disciplina": "Geografía",
       "categoria": "Geografía",
@@ -322,7 +325,7 @@
     {
       "id": "rec-099",
       "titulo": "Education Resources | National Geographic Society",
-      "url": "https://www.nationalgeographic.org/society/education-resources/?nav_click",
+      "url": "https://www.nationalgeographic.org/learn/educators",
       "descripcion": "Inspire learners to explore National Geographic through interactive lesson plans, maps, storytelling and a wide variety of resources to illuminate their world.",
       "disciplina": "Geografía",
       "categoria": "Geografía",
@@ -636,23 +639,6 @@
       "aviso_origen": ""
     },
     {
-      "id": "rec-071",
-      "titulo": "History for teachers",
-      "url": "https://historia.jasbat.com/es/",
-      "descripcion": "",
-      "disciplina": "Historia",
-      "categoria": "Historia",
-      "nivel": "Secundaria y Bachillerato",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "Historia"
-      ],
-      "imagen": "./assets/img/hist-rec-071.webp",
-      "credito_imagen": "Ggia · CC BY-SA 3.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
       "id": "rec-072",
       "titulo": "Home - History Lab",
       "url": "https://historylab.es/",
@@ -827,7 +813,7 @@
     {
       "id": "rec-082",
       "titulo": "Plataforma de aprendizaje multimedia | Academia Play",
-      "url": "https://academiaplay.es/",
+      "url": "https://academiaplay.net/",
       "descripcion": "Academia Play es una plataforma de aprendizaje multimedia a través de noticias y vídeos educativos.",
       "disciplina": "Historia",
       "categoria": "Historia",
@@ -934,7 +920,7 @@
     {
       "id": "rec-088",
       "titulo": "Esquemas y mapas conceptuales de Historia",
-      "url": "http://esquemasdehistoria.blogspot.com/search/label/arte%20del%20siglo%20XIX",
+      "url": "https://esquemasdehistoria.blogspot.com/search/label/arte%20del%20siglo%20XIX",
       "descripcion": "Un almacén de ESQUEMAS Y MAPAS CONCEPTUALES DE HISTORIA para las distintas materias de Secundaria y Bachillerato",
       "disciplina": "Historia",
       "categoria": "Historia",
@@ -1137,23 +1123,6 @@
       "fecha_alta": "2026-12-23"
     },
     {
-      "id": "rec-102",
-      "titulo": "Visita virtual a la basílica",
-      "url": "https://virtualbasilicaprod.azurewebsites.net/es/explore-the-basilica",
-      "descripcion": "",
-      "disciplina": "Historia del Arte",
-      "categoria": "Arte",
-      "nivel": "Secundaria y Bachillerato",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "Visita virtual"
-      ],
-      "imagen": "./assets/img/arte-san-pedro.webp",
-      "credito_imagen": "Alvesgaspar · CC BY-SA 4.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
       "id": "rec-103",
       "titulo": "Collections — Google Arts & Culture",
       "url": "https://artsandculture.google.com/partner",
@@ -1327,7 +1296,7 @@
     {
       "id": "rec-114",
       "titulo": "Presentación interactiva de Historia del Arte (Genially)",
-      "url": "https://view.genial.ly/60803d75fef9b60d2c50dc3d",
+      "url": "https://view.genially.com/60803d75fef9b60d2c50dc3d",
       "descripcion": "",
       "disciplina": "Historia del Arte",
       "categoria": "Arte",
@@ -1485,24 +1454,6 @@
       "fecha_alta": "2026-12-23"
     },
     {
-      "id": "rec-art-01",
-      "titulo": "Edugoro: Historia del Arte 2.º de Bachillerato",
-      "url": "https://www.edugoro.org/blog/h%c2%aa-arte-2%c2%babach/",
-      "descripcion": "Introducción a la Historia del Arte (presentaciones, vídeos y documentos), tema 1: raíces del arte europeo, arte en la Prehistoria, arte clásico (Grecia y Roma), arquitectura y escultura romana.",
-      "disciplina": "Historia del Arte",
-      "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato (PAU)",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "IA educativa",
-        "Bachillerato"
-      ],
-      "imagen": "./assets/img/arte-rec-art-01.webp",
-      "credito_imagen": "Fbrandao.1963 · CC BY-SA 4.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
       "id": "rec-art-02",
       "titulo": "manueltorremocha madrid",
       "url": "https://www.youtube.com/c/manueltorremochamadrid/videos",
@@ -1517,42 +1468,6 @@
       ],
       "imagen": "./assets/img/arte-rec-art-02.webp",
       "credito_imagen": "Marcin Konsek · CC BY-SA 4.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
-      "id": "rec-art-03",
-      "titulo": "Apuntes de Arte 2.º Bachillerato - Antonio Calero",
-      "url": "https://sites.google.com/a/iespuertodelatorre.org/antonio-calero/apuntes-arte-2o-bach",
-      "descripcion": "Este es el sitio de Antonio Calero, profesor de Historia del IES Puerto de la Torre, de Málaga.",
-      "disciplina": "Historia del Arte",
-      "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato (PAU)",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "IA educativa",
-        "Bachillerato"
-      ],
-      "imagen": "./assets/img/arte-alhambra.webp",
-      "credito_imagen": "Jebulon · CC0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
-      "id": "rec-art-04",
-      "titulo": "Historia del Arte 2.º Bachillerato - Domingo Roa",
-      "url": "http://historia.iesdiegodeguzman.net/domingoroa/ARTE.html",
-      "descripcion": "Aula virtual de Bachillerato y ESO para Historia de España, Geografía de España e Historia del Arte, de Domingo Roa Bravo, profesor del Instituto Diego de Guzmán y Quesada de Huelva.",
-      "disciplina": "Historia del Arte",
-      "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato (PAU)",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "IA educativa",
-        "Bachillerato"
-      ],
-      "imagen": "./assets/img/arte-rec-art-04.webp",
-      "credito_imagen": "sailko · CC BY 2.5 · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
     },
@@ -1594,7 +1509,7 @@
     {
       "id": "rec-art-07",
       "titulo": "Arte para 2.º de Bachillerato",
-      "url": "http://javier2pm-arte.blogspot.com/",
+      "url": "https://javier2pm-arte.blogspot.com/",
       "descripcion": "",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
@@ -1611,7 +1526,7 @@
     {
       "id": "rec-art-08",
       "titulo": "Webs Arte",
-      "url": "http://javier2pm-arte.blogspot.com/p/webs-arte.html",
+      "url": "https://javier2pm-arte.blogspot.com/p/webs-arte.html",
       "descripcion": "Recopilación de enlaces sobre introducción a la Historia del Arte, arte rupestre, Mesopotamia y Egipto.",
       "disciplina": "Historia del Arte",
       "categoria": "Repositorios de Historia del Arte",
@@ -1639,24 +1554,6 @@
       ],
       "imagen": "./assets/img/arte-rec-art-09.webp",
       "credito_imagen": "Lear 21 · CC BY-SA 4.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
-      "id": "rec-art-10",
-      "titulo": "Proyecto Clío",
-      "url": "http://clio.rediris.es/n34/articulo_34_3.html",
-      "descripcion": "Asociación Proyecto Clío (Luis A. Ortega, M.ª Pilar Rivero y Chimo Soler): conjunto de 25 unidades didácticas para el desarrollo del temario de Historia del Arte universal de 2.º de Bachillerato.",
-      "disciplina": "Historia del Arte",
-      "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato (PAU)",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "IA educativa",
-        "Bachillerato"
-      ],
-      "imagen": "./assets/img/arte-rec-art-10.webp",
-      "credito_imagen": "Jebulon · CC0 · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
     },
@@ -1696,23 +1593,6 @@
       "aviso_origen": ""
     },
     {
-      "id": "rec-art-13",
-      "titulo": "Curso: Historia del Arte (IES Drago)",
-      "url": "https://www.iesdrago.com/edu/course/view.php?id=472",
-      "descripcion": "",
-      "disciplina": "Historia del Arte",
-      "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato (PAU)",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "IA educativa"
-      ],
-      "imagen": "./assets/img/arte-rec-art-13.webp",
-      "credito_imagen": "Luis Miguel Bugallo Sánchez (Lmbuga) · CC BY-SA 3.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
       "id": "rec-art-14",
       "titulo": "Historia del Arte, 2.º Bach (Mi magnífico profesor)",
       "url": "https://mimagnificoprofesor.blogspot.com/p/historia-del-arte-2-de-bachillerato.html?m=1",
@@ -1726,23 +1606,6 @@
       ],
       "imagen": "./assets/img/arte-rec-art-14.webp",
       "credito_imagen": "Ggia · CC BY-SA 3.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
-      "id": "rec-art-15",
-      "titulo": "2.º Bach Arte - Aula de Ciencias Sociales",
-      "url": "http://www.joseantoniopalomo.com/home/2-bach-arte",
-      "descripcion": "Página web creada por el profesor José Antonio Palomo Molano como herramienta de trabajo y banco de recursos para el alumnado de Ciencias Sociales del IES Tierrablanca, en La Zarza (Badajoz).",
-      "disciplina": "Historia del Arte",
-      "categoria": "Repositorios de Historia del Arte",
-      "nivel": "2.º de Bachillerato (PAU)",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "REA"
-      ],
-      "imagen": "./assets/img/arte-rec-art-15.webp",
-      "credito_imagen": "Stadsarchief Amsterdam · CC BY 3.0 · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
     },
@@ -1778,23 +1641,6 @@
       ],
       "imagen": "./assets/img/act-rec-116.webp",
       "credito_imagen": "Ebielmaj · CC BY-SA 3.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
-      "id": "rec-117",
-      "titulo": "Overview - Education corner - Eurostat",
-      "url": "https://ec.europa.eu/eurostat/web/education-corner?language=es&etrans=es",
-      "descripcion": "Eurostat is the statistical office of the European Union. Its mission is to provide high quality statistics and data on Europe.",
-      "disciplina": "Mundo actual",
-      "categoria": "Unión Europea",
-      "nivel": "Secundaria y Bachillerato",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "Datos oficiales"
-      ],
-      "imagen": "./assets/img/act-observatorio-clima.webp",
-      "credito_imagen": "P. Karczmarek/CAMK/ESO · CC BY 4.0 · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
     },
@@ -1853,7 +1699,7 @@
     {
       "id": "rec-121",
       "titulo": "How many planets does it take to sustain your lifestyle?",
-      "url": "http://www.footprintcalculator.org/home/es",
+      "url": "https://www.footprintcalculator.org/home/es",
       "descripcion": "Calculate your Ecological Footprint. Find out how many planets would be needed if everyone in the world lived like you?",
       "disciplina": "Mundo actual",
       "categoria": "Agenda 2030",
@@ -1941,7 +1787,7 @@
     {
       "id": "rec-126",
       "titulo": "Indicadores de la Agenda 2030 para el Desarrollo Sostenible",
-      "url": "https://ine.es/dyngs/ODS/es/index.htm",
+      "url": "https://www.ine.es/dyngs/ODS/es/index.htm",
       "descripcion": "INE. Instituto Nacional de Estadística. National Statistics Institute. Spanish Statistical Office. El INE elabora y distribuye estadísticas de España. Este servidor contiene: Censos de Población y Viviendas 2001, Información general, Productos de difusión, España en cifras, Datos coyunturales, Datos …",
       "disciplina": "Mundo actual",
       "categoria": "Agenda 2030",
@@ -2011,7 +1857,7 @@
     {
       "id": "rec-130",
       "titulo": "Objetivos de desarrollo sostenible",
-      "url": "https://www.un.org/sustainabledevelopment/es/objetivos-de-desarrollo-sostenible/",
+      "url": "https://www.un.org/sustainabledevelopment/es/sustainable-development-goals/",
       "descripcion": "",
       "disciplina": "Mundo actual",
       "categoria": "Agenda 2030",
@@ -2115,7 +1961,7 @@
     {
       "id": "rec-136",
       "titulo": "ODS y tecnología sostenible - Junior Report",
-      "url": "https://junior-report.media/ods-y-tecnologia-sostenible/?utm_source=epson&utm_medium=post&utm_campaign=ODS+tecnologia",
+      "url": "https://junior-report.media/unidades-didacticas/ods-y-tecnologia-sostenible/",
       "descripcion": "La educación es la clave para conseguir un futuro más justo, sostenible y con igualdad de oportunidades, por eso es uno de los principales Objetivos de Desarrollo Sostenible (ODS) impulsados por las Naciones Unidas. Por su parte, la tecnología permite garantizar el acceso a la educación e impulsar n…",
       "disciplina": "Mundo actual",
       "categoria": "Agenda 2030",
@@ -2233,9 +2079,9 @@
     },
     {
       "id": "rec-143",
-      "titulo": "Overview - Education corner - Eurostat",
-      "url": "https://ec.europa.eu/eurostat/web/education-corner?language=es&etrans=es",
-      "descripcion": "Eurostat is the statistical office of the European Union. Its mission is to provide high quality statistics and data on Europe.",
+      "titulo": "Centro europeo de aprendizaje estadístico (Eurostat)",
+      "url": "https://ec.europa.eu/eurostat/web/european-statistics-learning-hub?language=es&etrans=es",
+      "descripcion": "Portal educativo oficial de Eurostat con recursos, gráficos y actividades para interpretar estadísticas europeas en el aula.",
       "disciplina": "Mundo actual",
       "categoria": "Bases de datos",
       "nivel": "Secundaria y Bachillerato",
@@ -2269,7 +2115,7 @@
     {
       "id": "rec-145",
       "titulo": "Infographics",
-      "url": "https://www.statista.com/chartoftheday/",
+      "url": "https://www.statista.com/recent/infographics/",
       "descripcion": "Statista daily charts - discover current subjects visualized by infographics on statista.com!",
       "disciplina": "Mundo actual",
       "categoria": "Bases de datos",
@@ -2389,7 +2235,7 @@
     {
       "id": "rec-152",
       "titulo": "Avisos de seguridad",
-      "url": "https://www.osi.es/es/actualidad/avisos",
+      "url": "https://www.incibe.es/ciudadania",
       "descripcion": "",
       "disciplina": "Mundo actual",
       "categoria": "Desinformación y verificación (fakes)",
@@ -2406,7 +2252,7 @@
     {
       "id": "rec-153",
       "titulo": "Fake news y bulos en la Red",
-      "url": "https://www.is4k.es/fake-news-y-bulos-en-la-red",
+      "url": "https://www.incibe.es/menores/tematicas/fake-news-y-bulos/",
       "descripcion": "Protege a los menores enseñándoles a detectar fake news y bulos en la Red.",
       "disciplina": "Mundo actual",
       "categoria": "Desinformación y verificación (fakes)",
@@ -2544,7 +2390,7 @@
     {
       "id": "rec-052",
       "titulo": "Openverse | WordPress.org",
-      "url": "https://wordpress.org/openverse/?referrer=creativecommons.org&lang=es",
+      "url": "https://openverse.org/?referrer=creativecommons.org&lang=es",
       "descripcion": "",
       "disciplina": "Repositorios de recursos",
       "categoria": "Grandes repositorios",
@@ -2612,7 +2458,7 @@
     {
       "id": "rec-056",
       "titulo": "Presentación interactiva sobre REA (Genially)",
-      "url": "https://view.genial.ly/6344507ab943e30012192826",
+      "url": "https://view.genially.com/6344507ab943e30012192826",
       "descripcion": "",
       "disciplina": "Repositorios de recursos",
       "categoria": "Recursos educativos abiertos (REA)",
@@ -2623,23 +2469,6 @@
       ],
       "imagen": "./assets/img/repo-tecnologia-arquitectura.webp",
       "credito_imagen": "Ed Schipul from Houston, TX, US · CC BY-SA 2.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
-      "id": "rec-057",
-      "titulo": "Curso: Recursos Educativos Abiertos",
-      "url": "https://conectatic.intef.es/course/view.php?id=4",
-      "descripcion": "",
-      "disciplina": "Repositorios de recursos",
-      "categoria": "Recursos educativos abiertos (REA)",
-      "nivel": "Profesorado",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "Recursos educativos abiertos"
-      ],
-      "imagen": "./assets/img/repo-rec-057.webp",
-      "credito_imagen": "Jacek Halicki · CC BY-SA 4.0 · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
     },
@@ -2750,7 +2579,7 @@
       "titulo": "Logotipo de Google Sites",
       "url": "./archivos/infografia-herramientas-digitales.png",
       "descripcion": "Imagen de referencia de Google Sites, herramienta gratuita para crear portafolios digitales y sitios web de aula.",
-      "disciplina": "Creación y curación de contenido",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Imagen",
@@ -2768,7 +2597,7 @@
       "titulo": "Edpuzzle | Make Any Video Your Lesson",
       "url": "https://edpuzzle.com/",
       "descripcion": "Easily create beautiful interactive video lessons for your students you can integrate right into your LMS. Track students’ progress with hassle-free analytics as you flip your classroom!",
-      "disciplina": "Creación y curación de contenido",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
@@ -2782,10 +2611,10 @@
     },
     {
       "id": "rec-037",
-      "titulo": "Quizizz | Where motivation meets mastery",
-      "url": "https://quizizz.com/?lng=es-ES",
-      "descripcion": "Motivate every student to mastery with easy-to-customize content combined with tools for inclusive assessment, instruction, and practice.",
-      "disciplina": "Creación y curación de contenido",
+      "titulo": "Wayground (antes Quizizz)",
+      "url": "https://wayground.com/?lng=es-ES",
+      "descripcion": "Plataforma interactiva de cuestionarios, repasos gamificados y evaluación formativa en línea.",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
@@ -2800,9 +2629,9 @@
     {
       "id": "rec-038",
       "titulo": "Genially, la herramienta online para crear contenido interactivo",
-      "url": "https://genial.ly/es/",
+      "url": "https://genially.com/es/",
       "descripcion": "Crea con Genially contenidos interactivos y animados alucinantes de forma muy fácil: presentaciones, infografías, gamificaciones y más.",
-      "disciplina": "Creación y curación de contenido",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
@@ -2820,7 +2649,7 @@
       "titulo": "Amazingly Simple Graphic Design Software – Canva",
       "url": "https://www.canva.com/templates/",
       "descripcion": "Amazingly Simple Graphic Design Software – Canva",
-      "disciplina": "Creación y curación de contenido",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
@@ -2837,7 +2666,7 @@
       "titulo": "Introducción – Google Earth",
       "url": "https://www.google.com/intl/es/earth/",
       "descripcion": "",
-      "disciplina": "Creación y curación de contenido",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
@@ -2854,7 +2683,7 @@
       "titulo": "Google Earth Education",
       "url": "https://www.google.com/intl/es_in/earth/education/",
       "descripcion": "",
-      "disciplina": "Creación y curación de contenido",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
@@ -2871,7 +2700,7 @@
       "titulo": "Google Arts & Culture",
       "url": "https://artsandculture.google.com/",
       "descripcion": "Google Arts & Culture features content from over 2000 leading museums and archives who have partnered with the Google Cultural Institute to bring the world’s treasures online.",
-      "disciplina": "Creación y curación de contenido",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
@@ -2889,7 +2718,7 @@
       "titulo": "Videos | PBS World Explorers | PBS LearningMedia",
       "url": "https://www.pbslearningmedia.org/collection/pbs-world-explorers/t/wolrd-explorer-vid/",
       "descripcion": "Some sailed across the Atlantic, others rocketed to the moon. Learn more about the lives and journeys of some of history’s greatest explorers with our PBS World Explorers collection.",
-      "disciplina": "Creación y curación de contenido",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
@@ -2907,7 +2736,7 @@
       "titulo": "Información - Google Maps",
       "url": "https://www.google.com/intl/es_ES/maps/about/mymaps/",
       "descripcion": "Descubre el mundo con Google Maps. Prueba Street View, la creación de mapas 3D, las indicaciones detalladas, los mapas de interiores y mucho más desde cualquier dispositivo.",
-      "disciplina": "Creación y curación de contenido",
+      "disciplina": "Creación y organización de contenidos",
       "categoria": "Portafolio, creación de contenido y gamificación",
       "nivel": "Profesorado",
       "tipo": "Enlace web",
@@ -2940,7 +2769,7 @@
     {
       "id": "rec-002",
       "titulo": "Servicio Antibotnet",
-      "url": "https://www.incibe.es/protege-tu-empresa/herramientas/servicio-antibotnet",
+      "url": "https://www.incibe.es/servicio-antibotnet",
       "descripcion": "",
       "disciplina": "Utilidades digitales",
       "categoria": "INCIBE",
@@ -2957,7 +2786,7 @@
     {
       "id": "rec-003",
       "titulo": "Materiales didácticos",
-      "url": "https://www.is4k.es/materiales-didacticos",
+      "url": "https://www.incibe.es/menores/educadores/materiales-didacticos/",
       "descripcion": "Descubre todos los materiales didácticos que tenemos a tu disposición en IS4K: unidades didácticas, presentaciones y actividades de larga duración sobre diferentes temáticas. ¡Descárgatelas y empieza a trabajar la ciberseguridad en el aula!",
       "disciplina": "Utilidades digitales",
       "categoria": "INCIBE",
@@ -2968,25 +2797,6 @@
       ],
       "imagen": "./assets/img/dig-rec-003.webp",
       "credito_imagen": "OJB Quantum · CC BY 4.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
-      "id": "rec-004",
-      "titulo": "Enseñanza rápida: IA gratuita para profesores",
-      "url": "https://www.briskteaching.com/es",
-      "descripcion": "Brisk es una extensión gratuita de Chrome con tecnología de inteligencia artificial que ayuda a los profesores ocupados a ahorrar tiempo directamente con las herramientas que ya utilizan, como Google Docs, Presentaciones, YouTube y artículos web. Los profesores utilizan Brisk como generador de comentarios específicos, generador de presentaciones con IA, creador de cuestionarios con IA, generador de planes de lecciones con IA, generador de rúbricas con IA, generador de cartas de recomendación, creador de plantillas para el IEP 504 y mucho más. ¡Gratis para los educadores!",
-      "disciplina": "Utilidades digitales",
-      "categoria": "Extensiones de navegador",
-      "nivel": "Profesorado",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "REA",
-        "Audiovisual",
-        "IA educativa"
-      ],
-      "imagen": "./assets/img/dig-rec-004.webp",
-      "credito_imagen": "Indrajit Das · CC BY-SA 3.0 · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
     },
@@ -3027,7 +2837,7 @@
     {
       "id": "rec-007",
       "titulo": "OneTab",
-      "url": "https://chrome.google.com/webstore/detail/onetab/chphlpgkkbolifaimnlloiipkdnihall?hl=es",
+      "url": "https://chromewebstore.google.com/detail/onetab/chphlpgkkbolifaimnlloiipkdnihall?hl=es",
       "descripcion": "Ahorra hasta 95% de memoria y reduce la desorden de pestañas",
       "disciplina": "Utilidades digitales",
       "categoria": "Extensiones de navegador",
@@ -3044,7 +2854,7 @@
     {
       "id": "rec-008",
       "titulo": "Screenity - Graba y anota tu pantalla",
-      "url": "https://chrome.google.com/webstore/detail/screenity-screen-recorder/kbbdabhdfibnancpjfhlkhafgdilcnji?hl=es",
+      "url": "https://chromewebstore.google.com/detail/screenity-screen-recorder/kbbdabhdfibnancpjfhlkhafgdilcnji?hl=es",
       "descripcion": "La mejor grabadora para Chrome. Graba tu pantalla, anota, edita, y mucho más.",
       "disciplina": "Utilidades digitales",
       "categoria": "Extensiones de navegador",
@@ -3061,7 +2871,7 @@
     {
       "id": "rec-009",
       "titulo": "Perplexity",
-      "url": "https://chrome.google.com/webstore/detail/perplexity/hlgbcneanomplepojfcnclggenpcoldo/",
+      "url": "https://chromewebstore.google.com/detail/perplexity/hlgbcneanomplepojfcnclggenpcoldo/",
       "descripcion": "Ask anything while you browse",
       "disciplina": "Utilidades digitales",
       "categoria": "Extensiones de navegador",
@@ -3078,7 +2888,7 @@
     {
       "id": "rec-010",
       "titulo": "Wakelet",
-      "url": "https://chrome.google.com/webstore/detail/wakelet/iomokcfebnfiflpgcpcijfkfmafgkjgh?hl=es",
+      "url": "https://chromewebstore.google.com/detail/wakelet/iomokcfebnfiflpgcpcijfkfmafgkjgh?hl=es",
       "descripcion": "Save, organize and share content from across the web!",
       "disciplina": "Utilidades digitales",
       "categoria": "Extensiones de navegador",
@@ -3129,7 +2939,7 @@
     {
       "id": "rec-013",
       "titulo": "CC Search Portal",
-      "url": "https://oldsearch.creativecommons.org/",
+      "url": "https://search.creativecommons.org/",
       "descripcion": "Creative Commons licenses provide a flexible range of protections and freedoms for authors, artists, and educators.",
       "disciplina": "Utilidades digitales",
       "categoria": "Imágenes, sonidos y vídeos libres de uso",
@@ -3286,7 +3096,7 @@
     {
       "id": "rec-022",
       "titulo": "Choose a License",
-      "url": "https://chooser-beta.creativecommons.org/",
+      "url": "https://creativecommons.org/chooser/",
       "descripcion": "Want to license your work with Creative Commons, but not sure where to start, or which license is right for you? Use our license chooser!",
       "disciplina": "Utilidades digitales",
       "categoria": "Licencias de uso",
@@ -3319,24 +3129,6 @@
       "aviso_origen": ""
     },
     {
-      "id": "rec-024",
-      "titulo": "Licencias y derechos de autor.pdf",
-      "url": "https://media.wakelet.com/docs/-abg3hN8s8eRfEzqiIAtPrHIVCmjwl?sig=a77d8f8aa662c9375273172caf180b96208dc61ccb5b3a86b3b77edbdd6dd357",
-      "descripcion": "Archivo actualmente inaccesible en los servidores de Wakelet (error de origen). Puedes sustituir este enlace por tu copia local desde «Editar catálogo».",
-      "disciplina": "Utilidades digitales",
-      "categoria": "Licencias de uso",
-      "nivel": "Profesorado",
-      "tipo": "Documento PDF",
-      "etiquetas": [
-        "Licencias abiertas",
-        "IA educativa"
-      ],
-      "imagen": "./assets/img/dig-rec-024.webp",
-      "credito_imagen": "Terragio67 · CC BY-SA 4.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": "Archivo inaccesible en Wakelet (error 403 en origen). Sustituible desde «Administrar catálogo»."
-    },
-    {
       "id": "rec-025",
       "titulo": "About The Licenses - Creative Commons",
       "url": "https://creativecommons.org/licenses/?lang=es_ES",
@@ -3357,7 +3149,7 @@
     {
       "id": "rec-026",
       "titulo": "Ministerio de cultura. Propiedad intelectual",
-      "url": "https://www.culturaydeporte.gob.es/cultura/propiedadintelectual/la-propiedad-intelectual/preguntas-mas-frecuentes/derechos-autor.html#cla-00-00",
+      "url": "https://www.cultura.gob.es/cultura/propiedadintelectual/la-propiedad-intelectual/preguntas-mas-frecuentes/derechos-autor.html",
       "descripcion": "",
       "disciplina": "Utilidades digitales",
       "categoria": "Licencias de uso",
@@ -3386,23 +3178,6 @@
       ],
       "imagen": "./assets/img/dig-rec-027.webp",
       "credito_imagen": "Resizement · CC0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
-    },
-    {
-      "id": "rec-028",
-      "titulo": "Curso: Uso de Licencias y Citas",
-      "url": "https://conectatic.intef.es/course/view.php?id=2",
-      "descripcion": "",
-      "disciplina": "Utilidades digitales",
-      "categoria": "Licencias de uso",
-      "nivel": "Profesorado",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "Licencias abiertas"
-      ],
-      "imagen": "./assets/img/dig-rec-028.webp",
-      "credito_imagen": "Library of Congress Life · CC0 · Wikimedia Commons",
       "es_local": false,
       "aviso_origen": ""
     },
@@ -3515,345 +3290,403 @@
     },
     {
       "id": "rec-154",
-      "titulo": "Gemini - Chatea para dar rienda suelta a tus ideas",
-      "url": "https://gemini.google.com/app?hl=es-ES",
-      "descripcion": "Bard ahora se llama Gemini. Obtén ayuda escribiendo, planificando, aprendiendo y más gracias a la IA de Google.",
+      "titulo": "Gemini (Google)",
+      "url": "https://gemini.google.com/",
+      "descripcion": "Asistente multimodal de Google con búsqueda profunda, análisis documental y creación de Gems integrados con Google Workspace.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "IA educativa"
+        "inteligencia artificial",
+        "Google",
+        "asistente multimodal",
+        "productividad docente"
       ],
       "imagen": "./assets/img/ia-rec-154.webp",
       "credito_imagen": "Dolors Nadal · CC BY-SA 2.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-155",
-      "titulo": "Khan Academy",
+      "titulo": "Khan Academy y Khanmigo para docentes",
       "url": "https://es.khanacademy.org/khan-for-educators/khan-para-maestros",
-      "descripcion": "",
+      "descripcion": "Herramientas y guías de Khan Academy orientadas a la planificación didáctica, seguimiento del alumnado y apoyo al aprendizaje.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "Khan Academy",
+        "planificación",
+        "aula"
       ],
       "imagen": "./assets/img/ia-rec-155.webp",
       "credito_imagen": "Rama · CC BY-SA 2.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-156",
-      "titulo": "Qwen Chat",
-      "url": "https://chat.qwenlm.ai/",
-      "descripcion": "Qwen Chat offers comprehensive functionality spanning chatbot, image and video understanding, image generation, document processing, web search integration, tool utilization, and artifacts.",
+      "titulo": "Qwen Chat (Alibaba)",
+      "url": "https://chat.qwen.ai/",
+      "descripcion": "Asistente multimodal abierto con análisis de documentos, imágenes, búsqueda web y generación de materiales estructurados.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "Qwen",
+        "modelo abierto",
+        "multimodal"
       ],
       "imagen": "./assets/img/ia-rec-156.webp",
       "credito_imagen": "Tech Busters, team 8275 · CC BY-SA 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-157",
-      "titulo": "DeepSeek Chat",
+      "titulo": "DeepSeek",
       "url": "https://chat.deepseek.com/",
-      "descripcion": "",
+      "descripcion": "Modelo abierto de razonamiento analítico y síntesis de textos complejos útil para comparar respuestas entre sistemas de IA.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "razonamiento",
+        "modelo abierto",
+        "comparativa"
       ],
       "imagen": "./assets/img/ia-rec-157.webp",
       "credito_imagen": "Photograph by Mike Peel ( www.mikepeel.net ) · CC BY-SA 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-158",
-      "titulo": "Google NotebookLM | Note Taking & Research Assistant Powered by AI",
-      "url": "https://notebooklm.google/",
-      "descripcion": "Use the power of AI for quick summarization and note taking, NotebookLM is your powerful virtual research assistant rooted in information you can trust.",
+      "titulo": "Gemini Notebook (antes NotebookLM)",
+      "url": "https://notebook.google.com/",
+      "descripcion": "Cuaderno de investigación y estudio de Google (antes NotebookLM) basado estrictamente en los PDF, documentos de Drive y fuentes cargadas, con citas trazables, guías y resúmenes de audio.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "Gemini Notebook",
+        "NotebookLM",
+        "investigación",
+        "fuentes"
       ],
       "imagen": "./assets/img/ia-rec-158.webp",
       "credito_imagen": "Alexis Lê-Quôc from New York, United States · CC BY-SA 2.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-159",
-      "titulo": "Enseñanza rápida: IA gratuita para profesores",
+      "titulo": "Brisk Teaching",
       "url": "https://www.briskteaching.com/es",
-      "descripcion": "Brisk es una extensión gratuita de Chrome con tecnología de inteligencia artificial que ayuda a los profesores ocupados a ahorrar tiempo directamente con las herramientas que ya utilizan, como Google Docs, Presentaciones, YouTube y artículos web. Los profesores utilizan Brisk como generador de comentarios específicos, generador de presentaciones con IA, creador de cuestionarios con IA, generador de planes de lecciones con IA, generador de rúbricas con IA, generador de cartas de recomendación, creador de plantillas para el IEP 504 y mucho más. ¡Gratis para los educadores!",
+      "descripcion": "Extensión docente para Chrome integrada en Google Docs, Presentaciones y YouTube para elaborar rúbricas, cuestionarios y adaptaciones de lectura.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "REA",
-        "Audiovisual",
-        "IA educativa"
+        "inteligencia artificial",
+        "extensión Chrome",
+        "Google Workspace",
+        "profesorado"
       ],
       "imagen": "./assets/img/ia-rec-159.webp",
       "credito_imagen": "Chris Howells · CC BY 2.5 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-160",
-      "titulo": "Ética de la inteligencia artificial",
+      "titulo": "Ética de la inteligencia artificial (UNESCO)",
       "url": "https://www.unesco.org/es/artificial-intelligence/recommendation-ethics",
-      "descripcion": "La Recomendación",
+      "descripcion": "Recomendación mundial de la UNESCO sobre los principios éticos, derechos humanos, transparencia y gobernanza de la inteligencia artificial.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "IA educativa"
+        "inteligencia artificial",
+        "UNESCO",
+        "ética",
+        "derechos humanos"
       ],
       "imagen": "./assets/img/ia-rec-160.webp",
       "credito_imagen": "Cayambe · CC BY-SA 3.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-161",
-      "titulo": "Exclusive: The $2 Per Hour Workers Who Made ChatGPT Safer",
+      "titulo": "Investigación de TIME sobre moderación de datos en IA",
       "url": "https://time.com/6247678/openai-chatgpt-kenya-workers/",
-      "descripcion": "A TIME investigation reveals the difficult conditions faced by the workers who made ChatGPT possible",
+      "descripcion": "Reportaje de investigación sobre las condiciones laborales en el etiquetado de datos de IA, útil como caso práctico de debate ético y geopolítico en clase.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "ética",
+        "geopolítica digital",
+        "debate en aula"
       ],
       "imagen": "./assets/img/ia-rec-161.webp",
       "credito_imagen": "Jacek Halicki · CC BY-SA 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-162",
-      "titulo": "FlowGPT",
-      "url": "https://flowgpt.com/",
-      "descripcion": "",
+      "titulo": "Claude (Anthropic)",
+      "url": "https://claude.ai/",
+      "descripcion": "Asistente de referencia para análisis de fuentes primarias extensas, síntesis historiográfica, redacción académica y creación de artefactos interactivos.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "Anthropic",
+        "fuentes primarias",
+        "redacción académica"
       ],
       "imagen": "./assets/img/ia-rec-162.webp",
       "credito_imagen": "S. Otarola, ALMA(ESO/NAOJ/NRAO) · CC BY 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-163",
-      "titulo": "PromptHero",
-      "url": "https://prompthero.com/",
-      "descripcion": "",
+      "titulo": "Le Chat (Mistral AI)",
+      "url": "https://chat.mistral.ai/",
+      "descripcion": "Asistente europeo de inteligencia artificial con búsqueda web rápida y análisis documental bajo el marco normativo de la Unión Europea.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Prompts"
+        "inteligencia artificial",
+        "Mistral",
+        "Unión Europea",
+        "privacidad"
       ],
       "imagen": "./assets/img/ia-rec-163.webp",
       "credito_imagen": "Mmma98 · CC BY-SA 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-164",
-      "titulo": "GPTs Store",
-      "url": "https://gptstore.ai/",
-      "descripcion": "",
+      "titulo": "Elicit",
+      "url": "https://elicit.com/",
+      "descripcion": "Asistente científico especializado en revisión bibliográfica que localiza artículos revisados por pares y extrae tesis, métodos y citas verificables.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "bibliografía",
+        "investigación",
+        "artículos científicos"
       ],
       "imagen": "./assets/img/ia-rec-164.webp",
       "credito_imagen": "Office of Naval Research from Arlington, United States · Public domain · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-165",
-      "titulo": "Presentación interactiva sobre IA (Genially)",
-      "url": "https://view.genial.ly/63ec8abdc804dc0018561bbe",
-      "descripcion": "",
+      "titulo": "Consensus",
+      "url": "https://consensus.app/",
+      "descripcion": "Buscador académico basado en inteligencia artificial orientado a consultar literatura revisada por pares y sintetizar el consenso científico.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Recurso interactivo",
       "etiquetas": [
-        "IA educativa"
+        "inteligencia artificial",
+        "bibliografía",
+        "literatura científica",
+        "investigación"
       ],
       "imagen": "./assets/img/ia-rec-165.webp",
       "credito_imagen": "Photograph by Mike Peel ( www.mikepeel.net ) · CC BY-SA 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-166",
-      "titulo": "IA educativa - Herramientas",
-      "url": "https://sites.google.com/view/ia-educativa/herramientas",
-      "descripcion": "",
+      "titulo": "Google AI Studio",
+      "url": "https://aistudio.google.com/",
+      "descripcion": "Entorno gratuito de Google con acceso directo a los modelos Gemini más avanzados y ventana de contexto amplia para trabajar con libros, PDF de archivo y grandes tablas.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "IA educativa"
+        "inteligencia artificial",
+        "Google",
+        "contexto largo",
+        "análisis documental"
       ],
       "imagen": "./assets/img/ia-rec-166.webp",
       "credito_imagen": "The National Archives (UK) · CC BY 3.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
-    },
-    {
-      "id": "rec-167",
-      "titulo": "EducaHistoria",
-      "url": "https://educahistoria.com/",
-      "descripcion": "Laboratorio de didáctica de la historia, la geografía y otras ciencias sociales. Los mejores materiales didácticos, podcasts de historia y mucho más contenido.",
-      "disciplina": "Inteligencia artificial",
-      "categoria": "Inteligencia artificial (IA)",
-      "nivel": "Profesorado y alumnado",
-      "tipo": "Enlace web",
-      "etiquetas": [
-        "IA educativa"
-      ],
-      "imagen": "./assets/img/ia-rec-167.webp",
-      "credito_imagen": "Acroterion · CC BY-SA 4.0 · Wikimedia Commons",
-      "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-168",
-      "titulo": "Personajes históricos más importantes por disciplinas",
+      "titulo": "Habla con la Historia",
       "url": "https://hablaconlahistoria.es/personajes-historicos/",
-      "descripcion": "Los personajes más importantes de la historia, matemáticos, físicos y químicos, autores, reyes, dictadores, músicos, artistas con inteligencia artificial.",
+      "descripcion": "Selección didáctica de personajes históricos por disciplinas para actividades guiadas de indagación y contextualización.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "IA educativa"
+        "inteligencia artificial",
+        "Historia",
+        "personajes históricos",
+        "aula"
       ],
       "imagen": "./assets/img/ia-rec-168.webp",
       "credito_imagen": "mattbuck ( category ) · CC BY-SA 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-169",
-      "titulo": "Character.ai",
-      "url": "https://beta.character.ai/?",
-      "descripcion": "",
+      "titulo": "MagicSchool AI",
+      "url": "https://www.magicschool.ai/",
+      "descripcion": "Plataforma educativa para el profesorado especializada en rúbricas, adaptación de textos por niveles (ESO, Diversificación y FPB) y diseño de sesiones.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "didáctica",
+        "rúbricas",
+        "adaptación multinivel"
       ],
       "imagen": "./assets/img/ia-rec-169.webp",
       "credito_imagen": "Marcin Konsek · CC BY-SA 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-170",
-      "titulo": "Chatgpt",
-      "url": "https://chat.openai.com/auth/login",
-      "descripcion": "",
+      "titulo": "ChatGPT (OpenAI)",
+      "url": "https://chatgpt.com/",
+      "descripcion": "Asistente conversacional multimodal para redacción, análisis de textos, tablas, gráficos y diseño de actividades docentes.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "OpenAI",
+        "asistente multimodal",
+        "aula"
       ],
       "imagen": "./assets/img/ia-rec-170.webp",
       "credito_imagen": "Erik And30 · CC BY-SA 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-171",
       "titulo": "Perplexity",
       "url": "https://www.perplexity.ai/",
-      "descripcion": "",
+      "descripcion": "Buscador conversacional con inteligencia artificial que responde citando y enlazando en directo las fuentes web y académicas consultadas.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "buscador",
+        "fuentes citadas",
+        "investigación"
       ],
       "imagen": "./assets/img/ia-rec-171.webp",
       "credito_imagen": "M. Cabral/ESO · CC BY 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-172",
-      "titulo": "Stable Diffusion en línea",
-      "url": "https://stablediffusionweb.com/es",
-      "descripcion": "Stable Diffusion es un modelo de aprendizaje profundo que genera imágenes a partir de descripciones de texto. Utilice Stable Diffusion en línea de forma gratuita.",
+      "titulo": "Guía sobre el uso de la IA en el ámbito educativo (INTEF)",
+      "url": "https://intef.es/Noticias/guia-sobre-el-uso-de-la-inteligencia-artificial-en-el-ambito-educativo/",
+      "descripcion": "Orientaciones oficiales del INTEF con criterios pedagógicos, éticos y normativos para incorporar la inteligencia artificial en centros educativos.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "Inteligencia artificial"
+        "inteligencia artificial",
+        "INTEF",
+        "normativa educativa",
+        "ética"
       ],
       "imagen": "./assets/img/ia-rec-172.webp",
       "credito_imagen": "NASA · Public domain · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-173",
-      "titulo": "Inteligencia artificial para educación",
+      "titulo": "Inteligencia artificial para educación (Microsoft Learn)",
       "url": "https://learn.microsoft.com/es-es/training/educator-center/topics/ai-for-education",
-      "descripcion": "",
+      "descripcion": "Itinerarios formativos abiertos y guías prácticas para el uso responsable de la inteligencia artificial en el aula.",
       "disciplina": "Inteligencia artificial",
       "categoria": "Inteligencia artificial (IA)",
       "nivel": "Profesorado y alumnado",
       "tipo": "Enlace web",
       "etiquetas": [
-        "IA educativa"
+        "inteligencia artificial",
+        "Microsoft",
+        "formación docente",
+        "ética"
       ],
       "imagen": "./assets/img/ia-rec-173.webp",
       "credito_imagen": "Y. Beletsky (LCO)/ESO · CC BY 4.0 · Wikimedia Commons",
       "es_local": false,
-      "aviso_origen": ""
+      "aviso_origen": "",
+      "fecha_alta": "2026-12-24"
     },
     {
       "id": "rec-195",
@@ -4107,6 +3940,213 @@
       "es_local": false,
       "aviso_origen": "",
       "fecha_alta": "2026-12-24"
+    },
+    {
+      "id": "rec-206",
+      "titulo": "Archivo General de la Región de Murcia",
+      "disciplina": "Historia",
+      "categoria": "Historia",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Repositorio / datos abiertos",
+      "descripcion": "Fondos documentales, fotografías históricas y cartografía regional digitalizados en abierto para el estudio de la historia de la Región de Murcia.",
+      "url": "https://archivogeneral.carm.es/",
+      "etiquetas": [
+        "archivo histórico",
+        "Región de Murcia",
+        "fuentes primarias",
+        "fotografía histórica",
+        "cartografía"
+      ],
+      "imagen": "./assets/img/hist-archivo-murcia.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "GALoPaX · CC BY-SA 4.0 · Wikimedia Commons",
+      "fecha_alta": "2026-12-24",
+      "es_local": false,
+      "aviso_origen": ""
+    },
+    {
+      "id": "rec-207",
+      "titulo": "Atlas Nacional de España (IGN)",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "2.º de Bachillerato (PAU)",
+      "tipo": "Recurso interactivo",
+      "descripcion": "Obra cartográfica oficial del Instituto Geográfico Nacional con mapas temáticos, gráficos y síntesis rigurosas para Geografía de España.",
+      "url": "https://atlasnacional.ign.es/",
+      "etiquetas": [
+        "cartografía oficial",
+        "IGN",
+        "Geografía de España",
+        "atlas",
+        "PAU"
+      ],
+      "imagen": "./assets/img/geo-atlas-nacional-espana.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Scan by NYPL · dominio público · Wikimedia Commons",
+      "fecha_alta": "2026-12-24",
+      "es_local": false,
+      "aviso_origen": ""
+    },
+    {
+      "id": "rec-208",
+      "titulo": "Copernicus Browser",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "descripcion": "Visor abierto de imágenes satelitales de la misión europea Sentinel para analizar paisajes, costas, incendios forestales y usos del suelo.",
+      "url": "https://browser.dataspace.copernicus.eu/",
+      "etiquetas": [
+        "teledetección",
+        "Sentinel",
+        "satélite",
+        "paisaje",
+        "Copernicus"
+      ],
+      "imagen": "./assets/img/geo-copernicus-iberia.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Jacques Descloitres, MODIS Rapid Response Team, NASA/GSFC · dominio público · Wikimedia Commons",
+      "fecha_alta": "2026-12-24",
+      "es_local": false,
+      "aviso_origen": ""
+    },
+    {
+      "id": "rec-209",
+      "titulo": "Climate Reanalyzer",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "descripcion": "Visualización diaria de anomalías térmicas, temperatura de la superficie marina y series climáticas globales elaborada por la Universidad de Maine.",
+      "url": "https://climatereanalyzer.org/",
+      "etiquetas": [
+        "clima",
+        "cambio climático",
+        "meteorología",
+        "mapas térmicos",
+        "geografía física"
+      ],
+      "imagen": "./assets/img/geo-climate-reanalyzer.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Longhair at English Wikipedia · dominio público · Wikimedia Commons",
+      "fecha_alta": "2026-12-24",
+      "es_local": false,
+      "aviso_origen": ""
+    },
+    {
+      "id": "rec-210",
+      "titulo": "Earth Nullschool",
+      "disciplina": "Geografía",
+      "categoria": "Geografía",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "descripcion": "Globo interactivo en tiempo real para observar la circulación atmosférica, los vientos en altura, las borrascas y las corrientes marinas.",
+      "url": "https://earth.nullschool.net/",
+      "etiquetas": [
+        "circulación atmosférica",
+        "vientos",
+        "corrientes marinas",
+        "climatología",
+        "mapa interactivo"
+      ],
+      "imagen": "./assets/img/geo-earth-nullschool.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "NASA/Goddard Space Flight Center · CC BY 2.0 · Wikimedia Commons",
+      "fecha_alta": "2026-12-24",
+      "es_local": false,
+      "aviso_origen": ""
+    },
+    {
+      "id": "rec-211",
+      "titulo": "Gapminder Tools",
+      "disciplina": "Mundo actual",
+      "categoria": "Bases de datos",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Recurso interactivo",
+      "descripcion": "Herramienta interactiva de gráficos animados para comparar la evolución histórica de demografía, esperanza de vida, renta y desarrollo.",
+      "url": "https://www.gapminder.org/tools/",
+      "etiquetas": [
+        "demografía",
+        "desarrollo",
+        "estadística",
+        "gráficos interactivos",
+        "comparativas"
+      ],
+      "imagen": "./assets/img/act-gapminder-tools.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "English English is Correct · CC0 · Wikimedia Commons",
+      "fecha_alta": "2026-12-24",
+      "es_local": false,
+      "aviso_origen": ""
+    },
+    {
+      "id": "rec-212",
+      "titulo": "Rijksmuseum (Rijksstudio)",
+      "disciplina": "Historia del Arte",
+      "categoria": "Repositorios de Historia del Arte",
+      "nivel": "Profesorado y alumnado",
+      "tipo": "Repositorio / datos abiertos",
+      "descripcion": "Colección universal del museo nacional neerlandés en dominio público (CC0) con descargas en alta resolución de pintura, grabado y artes aplicadas.",
+      "url": "https://www.rijksmuseum.nl/en/collection",
+      "etiquetas": [
+        "museo",
+        "dominio público",
+        "CC0",
+        "alta resolución",
+        "pintura europea"
+      ],
+      "imagen": "./assets/img/arte-rijksmuseum-fachada.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Trougnouf (Benoit Brummer) · CC BY 4.0 · Wikimedia Commons",
+      "fecha_alta": "2026-12-24",
+      "es_local": false,
+      "aviso_origen": ""
+    },
+    {
+      "id": "rec-213",
+      "titulo": "Proyecto EDIA (CeDeC - INTEF)",
+      "disciplina": "Repositorios de recursos",
+      "categoria": "Recursos educativos abiertos (REA)",
+      "nivel": "Secundaria y Bachillerato",
+      "tipo": "Repositorio / datos abiertos",
+      "descripcion": "Situaciones de aprendizaje y recursos educativos abiertos editables en eXeLearning para Geografía e Historia en ESO y Bachillerato.",
+      "url": "https://cedec.intef.es/proyecto-edia/",
+      "etiquetas": [
+        "REA",
+        "situaciones de aprendizaje",
+        "INTEF",
+        "CeDeC",
+        "eXeLearning"
+      ],
+      "imagen": "./assets/img/repo-proyecto-edia.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Jean-Pierre Dalbéra · CC BY 2.0 · Wikimedia Commons",
+      "fecha_alta": "2026-12-24",
+      "es_local": false,
+      "aviso_origen": ""
+    },
+    {
+      "id": "rec-214",
+      "titulo": "Real Instituto Elcano",
+      "disciplina": "Mundo actual",
+      "categoria": "Bases de datos",
+      "nivel": "Universidad / UNED",
+      "tipo": "Enlace web",
+      "descripcion": "Centro de estudios internacionales y estratégicos con informes y análisis en abierto sobre geopolítica y posición exterior de España.",
+      "url": "https://www.realinstitutoelcano.org/",
+      "etiquetas": [
+        "geopolítica",
+        "relaciones internacionales",
+        "España",
+        "política exterior",
+        "análisis"
+      ],
+      "imagen": "./assets/img/act-instituto-elcano.webp",
+      "encuadre_imagen": "center",
+      "credito_imagen": "Nils Huenerfuerst · CC BY 4.0 · Wikimedia Commons",
+      "fecha_alta": "2026-12-24",
+      "es_local": false,
+      "aviso_origen": ""
     }
   ]
 }
