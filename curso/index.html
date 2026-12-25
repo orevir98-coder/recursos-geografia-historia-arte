@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Herramientas para el aula · Recursos de Geografía, Historia e Historia del Arte</title>
-  <meta name="description" content="Selección de herramientas visuales y gratuitas para crear líneas del tiempo, mapas narrativos, comparativas visuales, gráficos y situaciones de aprendizaje en clase.">
+  <meta name="description" content="Selección visual de herramientas gratuitas con ejemplos reales de aula para crear líneas del tiempo, cartografía temática, análisis de textos, pizarras interactivas, gráficos y REA.">
   <meta name="theme-color" content="#1B365D">
   <link rel="canonical" href="https://orevir98-coder.github.io/recursos-geografia-historia-arte/curso/">
   <link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">
@@ -12,14 +12,14 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:title" content="Herramientas para el aula · Recursos de Geografía, Historia e Historia del Arte">
-  <meta property="og:description" content="Repertorio de herramientas gratuitas para líneas del tiempo, cartografía interactiva, gráficos vectoriales y creación de materiales de aula.">
+  <meta property="og:description" content="24 herramientas gratuitas organizadas en 5 bloques didácticos con fotografías reales, filtros combinables, 4 secuencias listas para clase y fichas paso a paso.">
   <meta property="og:url" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/curso/">
   <meta property="og:image" content="https://orevir98-coder.github.io/recursos-geografia-historia-arte/assets/img/hero-cartografia.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/estilos.css?v=20261224u4">
-  <link rel="stylesheet" href="./curso.css?v=20261224u4">
+  <link rel="stylesheet" href="./curso.css?v=20261225c3">
 </head>
 <body class="curso-app">
   <a class="skip-link" href="#contenido-curso">Saltar a las herramientas para el aula</a>
@@ -43,16 +43,52 @@
   <section class="franja-editorial" aria-labelledby="titulo-curso">
     <div class="franja-editorial-inner">
       <h1 id="titulo-curso" class="franja-titulo">Herramientas para el aula</h1>
-      <p class="franja-subtitulo">Selección práctica de herramientas visuales y gratuitas para crear líneas del tiempo, mapas narrativos, comparativas visuales, gráficos y materiales interactivos en clase.</p>
-      <p id="curso-meta-resumen" class="franja-meta">9 herramientas gratuitas · 4 bloques didácticos · uso directo en clase</p>
+      <p class="franja-subtitulo">Selección visual de herramientas gratuitas con ejemplos reales de clase, requisitos claros y secuencias paso a paso para crear líneas del tiempo, cartografía temática, análisis de textos, pizarras interactivas, gráficos y REA.</p>
+      <p id="curso-meta-resumen" class="franja-meta">Cargando resumen del repertorio…</p>
     </div>
   </section>
 
-  <section class="barra-filtros" aria-label="Filtros por bloque didáctico">
+  <section class="barra-filtros" aria-label="Filtros de herramientas">
     <div class="barra-filtros-inner">
       <div class="filtros-disciplinas" id="filtros-bloques" role="group" aria-label="Filtrar herramientas por bloque didáctico"></div>
+
+      <div class="curso-filtros-fila">
+        <div class="curso-buscar-wrap">
+          <label for="curso-buscar" class="sr-only">Buscar herramienta o ejemplo de aula</label>
+          <svg class="curso-buscar-icono" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input type="search" id="curso-buscar" class="curso-buscar-input" placeholder="Buscar herramienta o ejemplo (Cartagena, CSV, APA)…" autocomplete="off">
+        </div>
+
+        <div class="filtro-par">
+          <label for="select-disciplina-curso" class="filtro-label">Disciplina</label>
+          <select id="select-disciplina-curso" class="filtro-select">
+            <option value="todas">Todas las disciplinas</option>
+            <option value="Geografía">Geografía</option>
+            <option value="Historia">Historia</option>
+            <option value="Historia del Arte">Historia del Arte</option>
+            <option value="Transversal">Transversal</option>
+          </select>
+        </div>
+
+        <div class="filtro-par">
+          <label for="select-acceso-curso" class="filtro-label">Acceso</label>
+          <select id="select-acceso-curso" class="filtro-select">
+            <option value="todos">Todos los accesos</option>
+            <option value="sin_registro">Sin registro</option>
+            <option value="sin_programacion">Sin programación</option>
+            <option value="fuente_oficial">Fuente oficial abierta</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-limpiar-curso" class="btn-limpiar-filtros" hidden>Restablecer</button>
+      </div>
+
       <div class="filtros-resumen">
         <p class="contador-resultados" id="contador-curso" aria-live="polite"></p>
+        <a href="#secuencias-aula" id="ancla-secuencias" class="curso-ancla-secuencias">Ver secuencias listas para clase ↓</a>
       </div>
     </div>
   </section>
@@ -60,6 +96,21 @@
   <main class="catalogo-contenedor" id="contenido-curso" tabindex="-1">
     <div id="estado-carga-curso" class="estado-mensaje" role="status" aria-live="polite">Cargando herramientas para el aula…</div>
     <div id="listado-curso" class="listado-catalogo"></div>
+    <div id="estado-vacio-curso" class="estado-vacio" hidden>
+      <p>No hay herramientas que coincidan con los filtros seleccionados.</p>
+      <button type="button" id="btn-vacio-limpiar" class="btn-secundario">Mostrar todas las herramientas</button>
+    </div>
+
+    <section id="secuencias-aula" class="curso-secuencias-seccion" aria-labelledby="titulo-secuencias-aula" hidden>
+      <div class="categoria-cabecera">
+        <div class="categoria-meta">
+          <p class="categoria-disciplina">Itinerarios didácticos</p>
+          <h2 id="titulo-secuencias-aula" class="categoria-titulo">Cómo combinarlas: secuencias listas para clase</h2>
+          <p id="desc-secuencias-aula" class="categoria-descripcion">Propuestas breves que encadenan dos o tres herramientas gratuitas para resolver un proyecto completo de Geografía, Historia o Historia del Arte en pocas sesiones.</p>
+        </div>
+      </div>
+      <ol id="lista-secuencias" class="curso-secuencias-grid"></ol>
+    </section>
 
     <section id="seccion-destacados-catalogo" class="curso-destacados-seccion" aria-labelledby="titulo-destacados-catalogo" hidden>
       <div class="categoria-cabecera">
@@ -74,6 +125,68 @@
     </section>
   </main>
 
+  <!-- Modal: ficha didáctica detallada con ejemplo de aula y pasos rápidos -->
+  <dialog class="modal modal-ancho modal-herramienta" id="modal-herramienta" aria-labelledby="mh-titulo">
+    <div class="modal-cabecera">
+      <h2 id="mh-titulo" class="modal-titulo">Ficha didáctica</h2>
+      <button type="button" class="btn-cerrar" id="btn-cerrar-mh" aria-label="Cerrar ficha didáctica">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-cuerpo mh-cuerpo">
+      <div class="mh-imagen-wrap">
+        <img id="mh-imagen" alt="" decoding="async">
+      </div>
+      <p id="mh-credito" class="ficha-credito"></p>
+      <div id="mh-badges" class="ficha-etiquetas"></div>
+      <p id="mh-uso" class="ficha-descripcion"></p>
+
+      <div class="mh-datos-grid">
+        <div class="mh-dato">
+          <span class="mh-dato-label">Etapa recomendada</span>
+          <p id="mh-etapa" class="mh-dato-valor"></p>
+        </div>
+        <div class="mh-dato">
+          <span class="mh-dato-label">Tiempo estimado</span>
+          <p id="mh-tiempo" class="mh-dato-valor"></p>
+        </div>
+        <div class="mh-dato">
+          <span class="mh-dato-label">Registro necesario</span>
+          <p id="mh-registro" class="mh-dato-valor"></p>
+        </div>
+      </div>
+
+      <p id="mh-codigo-abierto" class="mh-nota-abierta" hidden>Proyecto de código abierto · uso gratuito en el aula</p>
+
+      <div class="mh-bloque-ejemplo">
+        <h3 class="mh-subtitulo">Ejemplo concreto para el aula</h3>
+        <p id="mh-ejemplo" class="mh-texto"></p>
+      </div>
+
+      <div class="mh-dos-col">
+        <div class="mh-mini-bloque">
+          <h3 class="mh-subtitulo">Qué necesitas</h3>
+          <p id="mh-necesitas" class="mh-texto"></p>
+        </div>
+        <div class="mh-mini-bloque">
+          <h3 class="mh-subtitulo">Resultado que obtienes</h3>
+          <p id="mh-resultado" class="mh-texto"></p>
+        </div>
+      </div>
+
+      <div class="mh-pasos-bloque">
+        <h3 class="mh-subtitulo">Pasos rápidos para empezar</h3>
+        <ol id="mh-pasos" class="mh-pasos-lista"></ol>
+      </div>
+    </div>
+    <div class="modal-pie">
+      <button type="button" class="btn-secundario" id="btn-cerrar-mh-pie">Cerrar</button>
+      <a class="btn-primario btn-enlace-modal" id="mh-enlace" href="#" target="_blank" rel="noopener noreferrer">Abrir herramienta</a>
+    </div>
+  </dialog>
+
   <footer class="pie-editorial">
     <div class="pie-inner">
       <div class="pie-info">
@@ -83,7 +196,7 @@
           </a>
           <div class="pie-textos">
             <p class="pie-titulo">Recursos de Geografía, Historia e Historia del Arte</p>
-            <p class="pie-nota">Selección de herramientas visuales y gratuitas para el aula del Centro de Profesores y Recursos de la Región de Murcia.</p>
+            <p class="pie-nota">Selección de herramientas visuales y gratuitas para el aula del Centro de Profesores y Recursos de la Región de Murcia. Todas las fotografías proceden de Wikimedia Commons bajo dominio público o licencias abiertas.</p>
             <div class="pie-licencia">
               <a class="pie-licencia-iconos" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" aria-label="Licencia Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)">
                 <svg class="pie-licencia-icono" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -109,13 +222,13 @@
               </a>
               <p class="pie-licencia-texto">Selección y textos propios bajo licencia <a class="pie-licencia-enlace" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>, salvo el logotipo institucional, las imágenes con crédito propio y los recursos externos enlazados · <a class="pie-licencia-enlace" href="../licencias/">Guía de licencias del portal</a></p>
             </div>
-            <p class="pie-actualizacion" id="curso-actualizacion">Última actualización: 2026-12-24</p>
+            <p class="pie-actualizacion" id="curso-actualizacion">Última actualización: 2026-12-25</p>
           </div>
         </div>
       </div>
     </div>
   </footer>
 
-  <script src="./curso.js?v=20261224u4" defer></script>
+  <script src="./curso.js?v=20261225c3" defer></script>
 </body>
 </html>
